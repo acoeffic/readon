@@ -9,5 +9,8 @@ struct LexDayWidgetExtensionBundle: WidgetBundle {
         if #available(iOS 16.1, *) {
             ReadingLiveActivity()
         }
+        if #available(iOS 18.0, *) {
+            StartReadingControl()
+        }
     }
 }

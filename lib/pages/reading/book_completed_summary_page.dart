@@ -29,6 +29,7 @@ import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/cached_book_cover.dart';
 import '../../widgets/constrained_content.dart';
+import '../../widgets/book_series_card.dart';
 import 'book_finished_share_service.dart';
 
 class BookCompletedSummaryPage extends StatefulWidget {
@@ -354,6 +355,7 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
                                 const SizedBox(height: 24),
                                 _buildBookCard(isDark),
                                 const SizedBox(height: 16),
+                                NextVolumeCard(book: widget.book, isDark: isDark),
                                 if (_myRating != null) ...[
                                   _buildMyRatingCard(isDark),
                                   const SizedBox(height: 16),

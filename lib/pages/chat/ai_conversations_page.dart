@@ -74,13 +74,17 @@ class _AiConversationsPageState extends State<AiConversationsPage> {
   void _startNewConversation() {
     Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => const AiChatPage()))
-        .then((_) => _loadConversations());
+        .then((_) {
+          FocusManager.instance.primaryFocus?.unfocus();
+          _loadConversations();
+        });
   }
 
   /// Tap sur le champ de saisie : on ouvre directement la vraie page de
   /// conversation (plein écran, sans FAB ni barre d'onglets) avec le
   /// clavier ouvert, plutôt que de taper dans l'onglet.
   void _openComposerAsPage() {
+    FocusManager.instance.primaryFocus?.unfocus();
     final draft = _composerController.text.trim();
     _composerController.clear();
     if (_searchMode) {
@@ -90,7 +94,10 @@ class _AiConversationsPageState extends State<AiConversationsPage> {
           .push(MaterialPageRoute(
             builder: (_) => SearchUsersPage(initialBookQuery: draft),
           ))
-          .then((_) => _loadConversations());
+          .then((_) {
+          FocusManager.instance.primaryFocus?.unfocus();
+          _loadConversations();
+        });
       return;
     }
     Navigator.of(context)
@@ -100,7 +107,10 @@ class _AiConversationsPageState extends State<AiConversationsPage> {
             initialDraft: draft.isNotEmpty ? draft : null,
           ),
         ))
-        .then((_) => _loadConversations());
+        .then((_) {
+          FocusManager.instance.primaryFocus?.unfocus();
+          _loadConversations();
+        });
   }
 
   void _openConversation(AiConversation conv) {
@@ -111,7 +121,10 @@ class _AiConversationsPageState extends State<AiConversationsPage> {
             initialTitle: conv.title,
           ),
         ))
-        .then((_) => _loadConversations());
+        .then((_) {
+          FocusManager.instance.primaryFocus?.unfocus();
+          _loadConversations();
+        });
   }
 
   Future<void> _deleteConversation(AiConversation conv) async {
@@ -339,6 +352,10 @@ class _AiConversationsPageState extends State<AiConversationsPage> {
               textCapitalization: TextCapitalization.sentences,
               controller: _composerController,
               readOnly: true,
+              // Simple déclencheur : il ne doit jamais prendre le focus,
+              // sinon le clavier peut rester ouvert/bloqué au retour de
+              // la page de conversation.
+              canRequestFocus: false,
               showCursor: false,
               onTap: _openComposerAsPage,
               minLines: 1,

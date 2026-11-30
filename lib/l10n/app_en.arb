@@ -1217,6 +1217,9 @@
   "museGiftChip": "🎁 A book to gift",
   "museFollowLessKnown": "Less well-known picks",
   "museFollowShorter": "Shorter, under 250 pages",
+  "museAlreadyRead": "Already read",
+  "museNotForMe": "Not for me",
+  "museFeedbackNoted": "Noted, I won't suggest it again.",
   "museFollowSameAuthor": "Another book by the same author",
   "museStarterAfterReading": "I'm reading “{title}”, what should I read next?",
   "@museStarterAfterReading": {
@@ -2334,6 +2337,8 @@
   },
   "generateMySheet": "Generate my sheet",
   "regenerate": "Regenerate",
+  "sheetTakeaways": "Key takeaways",
+  "sheetOpenQuestions": "Open questions",
   "sheetSentToNotion": "Sheet sent to Notion!",
   "aiSummaryLabel": "AI summary",
   "summarizing": "Summarizing...",
@@ -2693,5 +2698,228 @@
       "title": {"type": "String"}
     }
   },
-  "firstSessionBannerCta": "Read now"
+  "firstSessionBannerCta": "Read now",
+  "shelfScanCta": "Scan my bookshelf",
+  "shelfScanTitle": "Scan my bookshelf",
+  "shelfScanIntroTitle": "Build your library with one photo",
+  "shelfScanIntroBody": "Photograph a shelf: we spot the books, you review them, and they join your library under “Read”.",
+  "shelfScanTip1": "One shelf at a time",
+  "shelfScanTip2": "Straight on, with good light",
+  "shelfScanTip3": "Spines must be readable",
+  "shelfScanTakePhoto": "Take a photo",
+  "shelfScanFromGallery": "Choose from gallery",
+  "shelfScanAnalyzing": "Reading the spines…",
+  "shelfScanResolving": "Finding the books ({done}/{total})",
+  "@shelfScanResolving": {
+    "placeholders": {
+      "done": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "shelfScanNothingFound": "No book recognised in this photo. Get closer, avoid glare and try again.",
+  "shelfScanFoundSummary": "{found} books spotted · {selected} selected",
+  "@shelfScanFoundSummary": {
+    "placeholders": {
+      "found": {"type": "int"},
+      "selected": {"type": "int"}
+    }
+  },
+  "shelfScanReviewHint": "Tap a cover to remove it.",
+  "shelfScanAlreadyInLibrary": "Already in your library",
+  "shelfScanNotFound": "Not found — search for it",
+  "shelfScanUncertain": "Uncertain reading",
+  "shelfScanWrongBook": "Wrong book?",
+  "shelfScanAddCount": "Add {count} books",
+  "@shelfScanAddCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "shelfScanAdding": "Adding ({done}/{total})",
+  "@shelfScanAdding": {
+    "placeholders": {
+      "done": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "shelfScanAddedTitle": "{count} books added",
+  "@shelfScanAddedTitle": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "shelfScanAddedFailed": "{count} could not be added.",
+  "@shelfScanAddedFailed": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "shelfScanStartTonight": "Which one are you starting tonight?",
+  "shelfScanDone": "Done",
+  "shelfScanAnother": "Scan another shelf",
+  "shelfScanLimitReached": "You've reached your monthly shelf-scan limit.",
+  "shelfScanSeePremium": "See Premium",
+  "shelfScanError": "The scan failed. Please try again shortly.",
+  "quickCommentGreatRead": "Great read! 📚",
+  "quickCommentOnMyList": "On my list 🔖",
+  "quickCommentDidYouLikeIt": "Did you like it?",
+  "quickCommentBravo": "Well done 👏",
+  "buddyReadTitle": "Read together",
+  "buddyReadInviteCta": "Read together",
+  "buddyReadInvited": "Invitation sent",
+  "buddyReadInviteSent": "Invitation sent to {name}",
+  "@buddyReadInviteSent": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "buddyReadInviteError": "Couldn't send the invitation.",
+  "buddyReadActionError": "Something went wrong. Please try again in a moment.",
+  "buddyReadInvitedYou": "{name} invites you to read \"{title}\" together",
+  "@buddyReadInvitedYou": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "title": {"type": "String"}
+    }
+  },
+  "buddyReadAccept": "Accept",
+  "buddyReadDecline": "Decline",
+  "buddyReadWaiting": "Waiting for {name} to read \"{title}\" together",
+  "@buddyReadWaiting": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "title": {"type": "String"}
+    }
+  },
+  "buddyReadCancelInvite": "Cancel invitation",
+  "buddyReadStop": "Stop reading together",
+  "buddyReadYou": "You",
+  "buddyReadNotStarted": "Not started yet",
+  "buddyReadPageProgress": "p. {current} / {total}",
+  "@buddyReadPageProgress": {
+    "placeholders": {
+      "current": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "buddyReadPageOnly": "p. {current}",
+  "@buddyReadPageOnly": {
+    "placeholders": {
+      "current": {"type": "int"}
+    }
+  },
+  "buddyReadMinutesWeek": "{minutes} min this week",
+  "@buddyReadMinutesWeek": {
+    "placeholders": {
+      "minutes": {"type": "int"}
+    }
+  },
+  "challengeDuoTitle": "Duo challenge",
+  "challengeDuoRules": "{minutes} min a day for {days} days",
+  "@challengeDuoRules": {
+    "placeholders": {
+      "minutes": {"type": "int"},
+      "days": {"type": "int"}
+    }
+  },
+  "challengeDuoCta": "Challenge {name}",
+  "@challengeDuoCta": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "challengeDuoInviteSent": "Challenge sent to {name}",
+  "@challengeDuoInviteSent": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "challengeDuoInviteError": "Couldn't send the challenge.",
+  "challengeDuoActionError": "Something went wrong. Please try again in a moment.",
+  "challengeDuoInvitedYou": "{name} challenges you: {minutes} min of reading a day for {days} days",
+  "@challengeDuoInvitedYou": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "minutes": {"type": "int"},
+      "days": {"type": "int"}
+    }
+  },
+  "challengeDuoAccept": "Accept the challenge",
+  "challengeDuoDecline": "Decline",
+  "challengeDuoWaiting": "Waiting for {name}",
+  "@challengeDuoWaiting": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "challengeDuoCancelInvite": "Cancel the challenge",
+  "challengeDuoStop": "Quit the challenge",
+  "challengeDuoYou": "You",
+  "challengeDuoDayOf": "Day {current} of {total}",
+  "@challengeDuoDayOf": {
+    "placeholders": {
+      "current": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "challengeDuoDaysProgress": "{done} / {total} days",
+  "@challengeDuoDaysProgress": {
+    "placeholders": {
+      "done": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "challengeDuoTodayLeft": "{minutes} more min today",
+  "@challengeDuoTodayLeft": {
+    "placeholders": {
+      "minutes": {"type": "int"}
+    }
+  },
+  "challengeDuoTodayDone": "Today's goal reached ✓",
+  "challengeDuoFinished": "Challenge over",
+  "challengeDuoSuccess": "Challenge completed 🎉",
+  "challengeDuoProfilePending": "Challenge sent · waiting for a reply",
+  "challengeDuoProfileActive": "Challenge in progress · {done} / {total} days",
+  "@challengeDuoProfileActive": {
+    "placeholders": {
+      "done": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "importPastReadsTitle": "Already read books elsewhere?",
+  "importPastReadsBody": "Import your Goodreads or StoryGraph export: your books join your library and stats, without showing up in your friends' feed.",
+  "importPastReadsCta": "Import my past reads",
+  "importPastReadsSettingsLabel": "Import from Goodreads / StoryGraph",
+  "dataSection": "My data",
+  "bookSeriesTitle": "Series",
+  "bookSeriesEmptyTitle": "No series yet",
+  "bookSeriesEmptyBody": "Group the volumes of a saga to track your progress and know which book to read next. Open a book in your library and choose “Add to a series”.",
+  "bookSeriesProgress": "{read}/{total} read",
+  "bookSeriesVolume": "Book {n}",
+  "bookSeriesNextVolume": "Next book",
+  "bookSeriesStartVolume": "Start book {n}",
+  "bookSeriesMissingVolume": "Book {n} · not in your library",
+  "bookSeriesNextMissing": "Book {n} isn't in your library",
+  "bookSeriesSuggestTitle": "Add to a series?",
+  "bookSeriesSuggestBody": "“{name}”: looks like book {n}.",
+  "bookSeriesSuggestBodyNoName": "Looks like book {n} of a series.",
+  "bookSeriesAddCta": "Add to a series",
+  "bookSeriesInSeries": "{name} · Book {n}",
+  "bookSeriesEdit": "Edit series",
+  "bookSeriesSheetTitle": "Put in a series",
+  "bookSeriesNameLabel": "Series name",
+  "bookSeriesAuthorLabel": "Author",
+  "bookSeriesVolumeLabel": "Book number",
+  "bookSeriesTotalLabel": "Number of books (optional)",
+  "bookSeriesYourSeries": "Your series",
+  "bookSeriesNew": "New series",
+  "bookSeriesSave": "Save",
+  "bookSeriesRemoveBook": "Remove from series",
+  "bookSeriesDelete": "Delete series",
+  "bookSeriesDeleteConfirm": "Your books stay in your library; only the grouping is deleted.",
+  "bookSeriesCompleted": "Series completed",
+  "bookSeriesReminderTitle": "Keep the story going?",
+  "bookSeriesReminderBody": "Ready for book {n} of {name}?",
+  "bookSeriesInvalidVolume": "Invalid book number",
+  "bookSeriesNameRequired": "Give the series a name"
 }

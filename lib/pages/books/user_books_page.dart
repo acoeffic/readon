@@ -24,7 +24,14 @@ import '../reading/book_completed_summary_page.dart';
 import '../curated_lists/custom_list_detail_page.dart';
 import '../curated_lists/add_book_to_list_page.dart';
 import '../../widgets/cached_book_cover.dart';
+import '../../widgets/book_series_card.dart';
+import '../../services/series_reminder_service.dart';
+import '../series/my_series_page.dart';
 import '../../widgets/constrained_content.dart';
+import '../../widgets/shelf_scan_promo_card.dart';
+import '../../widgets/import_past_reads_promo_card.dart';
+import '../../services/analytics_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../theme/app_theme.dart';
 import '../bookstores/nearby_bookstores_page.dart';
 import '../../models/annotation_model.dart';
@@ -39,6 +46,7 @@ import '../../services/ai_service.dart';
 import '../../services/notion_service.dart';
 import '../../services/native_paywall_service.dart';
 import 'scan_book_cover_page.dart';
+import 'scan_bookshelf_page.dart';
 import '../../services/google_books_service.dart';
 import 'reading_sheet_share_service.dart';
 
@@ -106,6 +114,8 @@ class _UserBooksPageState extends State<UserBooksPage> {
   void initState() {
     super.initState();
     _loadAll();
+    _loadShelfBannerPref();
+    _loadImportBannerPref();
   }
 
   @override
@@ -299,13 +309,28 @@ class _UserBooksPageState extends State<UserBooksPage> {
           // offrir le moyen de le faire. Aucun point d'entrée d'ajout de livre
           // n'existait dans cette page.
           const SizedBox(height: 20),
-          FilledButton.icon(
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: ShelfScanPromoCard(onTap: _scanShelf),
+          ),
+          const SizedBox(height: 12),
+          TextButton(
+            onPressed: () => openImportPastReads('library_empty'),
+            child: Text(
+              l10n.importPastReadsSettingsLabel,
+              style: const TextStyle(
+                  fontFamily: 'Inter',
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.sageGreen),
+            ),
+          ),
+          OutlinedButton.icon(
             onPressed: _scanAndAddBook,
             icon: const Icon(LucideIcons.camera, size: 18),
             label: Text(l10n.scanBookCta),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.sageGreen,
-              foregroundColor: Colors.white,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.sageGreen,
+              side: const BorderSide(color: AppColors.sageGreen),
               padding:
                   const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             ),
@@ -332,6 +357,80 @@ class _UserBooksPageState extends State<UserBooksPage> {
         SnackBar(content: Text('Erreur: $e'), backgroundColor: Colors.red),
       );
     }
+  }
+
+  /// Création de bibliothèque par photo d'étagère, puis rechargement.
+  Future<void> _scanShelf() async {
+    final added = await Navigator.push<List<Book>>(
+      context,
+      MaterialPageRoute(builder: (_) => const ScanBookshelfPage()),
+    );
+    if (!mounted) return;
+    if (added != null && added.isNotEmpty) {
+      _dismissShelfBanner();
+      await _loadBooks();
+    }
+  }
+
+  static const _kShelfBannerDismissed = 'shelf_scan_banner_dismissed';
+  // Au-delà, la bibliothèque est déjà bien remplie : la carte n'a plus de sens.
+  static const _kShelfBannerMaxBooks = 25;
+  static const _kImportBannerMaxBooks = 4;
+  bool _shelfBannerDismissed = true; // masquée tant que la préférence n'est pas lue
+
+  Future<void> _loadShelfBannerPref() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() =>
+        _shelfBannerDismissed = prefs.getBool(_kShelfBannerDismissed) ?? false);
+  }
+
+  Future<void> _dismissShelfBanner() async {
+    if (mounted) setState(() => _shelfBannerDismissed = true);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kShelfBannerDismissed, true);
+  }
+
+  static const _kImportBannerDismissed = 'import_past_reads_banner_dismissed';
+  bool _importBannerDismissed = true; // masquée tant que la préférence n'est pas lue
+
+  Future<void> _loadImportBannerPref() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _importBannerDismissed =
+        prefs.getBool(_kImportBannerDismissed) ?? false);
+  }
+
+  Future<void> _dismissImportBanner() async {
+    if (mounted) setState(() => _importBannerDismissed = true);
+    AnalyticsService().track(AnalyticsEvent.importPromoDismissed,
+        properties: {'source': 'library_banner'});
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kImportBannerDismissed, true);
+  }
+
+  Widget _buildImportBanner() {
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        child: ImportPastReadsPromoCard(
+          onTap: () => openImportPastReads('library_banner'),
+          onDismiss: _dismissImportBanner,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildShelfBanner() {
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        child: ShelfScanPromoCard(
+          onTap: _scanShelf,
+          onDismiss: _dismissShelfBanner,
+        ),
+      ),
+    );
   }
 
   Widget _buildHeaderWidget(AppLocalizations l10n) {
@@ -366,6 +465,19 @@ class _UserBooksPageState extends State<UserBooksPage> {
                     )),
               ],
             ),
+          ),
+          IconButton(
+            tooltip: l10n.bookSeriesTitle,
+            icon: const Icon(LucideIcons.layers, color: AppColors.sageGreen),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const MySeriesPage()),
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.shelfScanCta,
+            icon: const Icon(LucideIcons.library, color: AppColors.sageGreen),
+            onPressed: _scanShelf,
           ),
           IconButton(
             icon: Icon(
@@ -499,6 +611,16 @@ class _UserBooksPageState extends State<UserBooksPage> {
         return _buildListsSectionFull(l10n);
       default:
         return [
+          if (!_shelfBannerDismissed &&
+              (_readingBooksData.length + _finishedBooksData.length) <
+                  _kShelfBannerMaxBooks)
+            _buildShelfBanner(),
+          // Bibliothèque quasi vide + jamais fermée : on suggère de
+          // rapatrier les lectures passées. Jamais dans l'onboarding.
+          if (!_importBannerDismissed &&
+              (_readingBooksData.length + _finishedBooksData.length) <
+                  _kImportBannerMaxBooks)
+            _buildImportBanner(),
           if (_readingBooksData.isNotEmpty) ..._buildReadingSection(l10n),
           if (_finishedBooksData.isNotEmpty) ..._buildFinishedSection(l10n),
           if (_userLists.isNotEmpty) ..._buildListsSection(l10n),
@@ -1722,6 +1844,10 @@ class _BookDetailPageState extends State<BookDetailPage> {
     if (confirm == true) {
       try {
         await _booksService.updateBookStatus(widget.book.id, 'finished');
+        if (mounted) {
+          SeriesReminderService.scheduleAfterFinish(
+              widget.book.id, AppLocalizations.of(context));
+        }
         if (!mounted) return;
 
         setState(() => _bookStatus = 'finished');
@@ -1874,6 +2000,13 @@ class _BookDetailPageState extends State<BookDetailPage> {
             // (ouvert depuis une liste ou le feed) : « Commencer une lecture »
             // l'ajoutera automatiquement en "reading".
             if (!_isLoading) _buildReadingSessionSection(),
+            if (!_isLoading &&
+                widget.sharedByUserId == null &&
+                _bookStatus != null)
+              BookSeriesCard(
+                key: ValueKey('series_${widget.book.id}_$_bookStatus'),
+                book: widget.book,
+              ),
             if (_stats != null && _stats!.sessionsCount > 0) _buildStatsSection(),
             if (!_isLoading &&
                 widget.sharedByUserId == null &&
@@ -2656,6 +2789,46 @@ class _BookDetailPageState extends State<BookDetailPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Summary
+        if (sheet.summary.isNotEmpty) ...[
+          Text(
+            sheet.summary,
+            style: TextStyle(
+              fontSize: 14,
+              height: 1.5,
+              fontStyle: FontStyle.italic,
+              color: isDark ? Colors.white : Colors.black87,
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+
+        // Takeaways
+        if (sheet.takeaways.isNotEmpty) ...[
+          _buildSheetSubheader(AppLocalizations.of(context).sheetTakeaways, Icons.bookmark_outline),
+          const SizedBox(height: 8),
+          ...sheet.takeaways.map((t) => Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('• ', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
+                    Expanded(
+                      child: Text(
+                        t,
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.4,
+                          color: isDark ? Colors.white70 : Colors.black87,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              )),
+          const SizedBox(height: 16),
+        ],
+
         // Themes
         if (sheet.themes.isNotEmpty) ...[
           _buildSheetSubheader('Thèmes principaux', Icons.category_outlined),
@@ -2776,6 +2949,32 @@ class _BookDetailPageState extends State<BookDetailPage> {
                 ),
               )),
           const SizedBox(height: 8),
+        ],
+
+        // Open questions
+        if (sheet.readerQuestions.isNotEmpty) ...[
+          _buildSheetSubheader(AppLocalizations.of(context).sheetOpenQuestions, Icons.help_outline),
+          const SizedBox(height: 8),
+          ...sheet.readerQuestions.map((q) => Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('• ', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
+                    Expanded(
+                      child: Text(
+                        q,
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.4,
+                          color: isDark ? Colors.white70 : Colors.black87,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              )),
+          const SizedBox(height: 16),
         ],
 
         // Progression

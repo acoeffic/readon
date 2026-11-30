@@ -6,4 +6,7 @@ preferred-supported-locales:
   - fr
   - en
   - es
+  - de
+  - it
+  - pt
 nullable-getter: false

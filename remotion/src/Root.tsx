@@ -17,8 +17,12 @@ import { AdPacteS3, AD_PACTE_S3_DURATION } from './compositions/ad-pacte-s3/AdPa
 import { AdPacteS4, AD_PACTE_S4_DURATION } from './compositions/ad-pacte-s4/AdPacteS4';
 import { AdPacteS5, AD_PACTE_S5_DURATION } from './compositions/ad-pacte-s5/AdPacteS5';
 import { AdPacteS6, AD_PACTE_S6_DURATION } from './compositions/ad-pacte-s6/AdPacteS6';
+import { AdPacteS7, AD_PACTE_S7_DURATION } from './compositions/ad-pacte-s7/AdPacteS7';
+import { AdBlackFriday, AD_BLACK_FRIDAY_DURATION } from './compositions/ad-black-friday/AdBlackFriday';
+import { AdOffreLivre, AD_OFFRE_LIVRE_DURATION } from './compositions/ad-offre-livre/AdOffreLivre';
 import { AdPrix2026, AD_PRIX_2026_DURATION } from './compositions/ad-prix-2026/AdPrix2026';
 import { AdStats120, AD_STATS_120_DURATION } from './compositions/ad-stats-120/AdStats120';
+import { AdParrainage, AD_PARRAINAGE_DURATION } from './compositions/ad-parrainage/AdParrainage';
 import { AdHalloween, AD_HALLOWEEN_DURATION } from './compositions/ad-halloween/AdHalloween';
 import { AdMuseGift, AD_MUSE_GIFT_DURATION } from './compositions/ad-muse-gift/AdMuseGift';
 import {
@@ -326,6 +330,36 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={{}}
       />
 
+      <Composition
+        id="AdPacteS7"
+        component={AdPacteS7}
+        durationInFrames={AD_PACTE_S7_DURATION}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={{}}
+      />
+
+      <Composition
+        id="AdBlackFriday"
+        component={AdBlackFriday}
+        durationInFrames={AD_BLACK_FRIDAY_DURATION}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={{}}
+      />
+
+      <Composition
+        id="AdOffreLivre"
+        component={AdOffreLivre}
+        durationInFrames={AD_OFFRE_LIVRE_DURATION}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={{}}
+      />
+
       {/* Pub TikTok — « Grands prix 2026 : 0/6 » (9:16, 15 s) */}
       <Composition
         id="AdPrix2026"
@@ -342,6 +376,17 @@ export const RemotionRoot: React.FC = () => {
         id="AdStats120"
         component={AdStats120}
         durationInFrames={AD_STATS_120_DURATION}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={{}}
+      />
+
+      {/* Pub TikTok — « Parrainage : 14 jours offerts pour toi ET ton ami » (9:16, 15 s) */}
+      <Composition
+        id="AdParrainage"
+        component={AdParrainage}
+        durationInFrames={AD_PARRAINAGE_DURATION}
         fps={FPS}
         width={1080}
         height={1920}

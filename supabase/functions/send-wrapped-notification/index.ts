@@ -1,5 +1,16 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { type Lang, normLang } from '../_shared/i18n.ts'
+
+const INTL_LOCALE: Record<Lang, string> = { fr: 'fr-FR', en: 'en-US', es: 'es-ES', de: 'de-DE', it: 'it-IT', pt: 'pt-BR' }
+const WRAPPED_TEXT: Record<Lang, { title: string, body: (m: string, y: number) => string }> = {
+  fr: { title: '📚 Ton Wrapped est prêt !', body: (m, y) => `Découvre ton résumé de lecture de ${m} ${y}` },
+  en: { title: '📚 Your Wrapped is ready!', body: (m, y) => `Discover your reading recap for ${m} ${y}` },
+  es: { title: '📚 ¡Tu Wrapped está listo!', body: (m, y) => `Descubre tu resumen de lectura de ${m} de ${y}` },
+  de: { title: '📚 Dein Wrapped ist da!', body: (m, y) => `Entdecke deinen Leserückblick für ${m} ${y}` },
+  it: { title: '📚 Il tuo Wrapped è pronto!', body: (m, y) => `Scopri il tuo riepilogo di lettura di ${m} ${y}` },
+  pt: { title: '📚 Seu Wrapped está pronto!', body: (m, y) => `Descubra seu resumo de leitura de ${m} de ${y}` },
+}
 
 const FCM_SERVICE_ACCOUNT = JSON.parse(Deno.env.get('FCM_SERVICE_ACCOUNT')!)
 
@@ -87,14 +98,13 @@ serve(async (req) => {
 
   const now = new Date()
   const prevMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1)
-  const monthName = prevMonth.toLocaleString('fr-FR', { month: 'long' })
   const year = prevMonth.getFullYear()
 
-  const profiles = await fetchAllRows<{ id: string; display_name: string; fcm_token: string }>(
+  const profiles = await fetchAllRows<{ id: string; display_name: string; fcm_token: string; locale: string | null }>(
     (from, to) =>
       supabase
         .from('profiles')
-        .select('id, display_name, fcm_token')
+        .select('id, display_name, fcm_token, locale')
         .eq('notifications_enabled', true)
         .not('fcm_token', 'is', null)
         .order('id', { ascending: true })
@@ -119,6 +129,9 @@ serve(async (req) => {
 
   for (const user of profiles) {
     try {
+      const lang = normLang(user.locale)
+      const monthName = prevMonth.toLocaleString(INTL_LOCALE[lang], { month: 'long' })
+      const txt = WRAPPED_TEXT[lang]
       const res = await fetch(
         `https://fcm.googleapis.com/v1/projects/${FCM_SERVICE_ACCOUNT.project_id}/messages:send`,
         {
@@ -131,8 +144,8 @@ serve(async (req) => {
             message: {
               token: user.fcm_token,
               notification: {
-                title: '📚 Ton Wrapped est prêt !',
-                body: `Découvre ton résumé de lecture de ${monthName} ${year}`,
+                title: txt.title,
+                body: txt.body(monthName, year),
               },
               data: { type: 'monthly_wrapped', month: String(prevMonth.getMonth() + 1), year: String(year) },
               apns: { payload: { aps: { sound: 'default' } } },

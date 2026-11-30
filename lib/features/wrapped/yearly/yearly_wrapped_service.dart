@@ -326,6 +326,7 @@ class YearlyWrappedService {
           .select('book_id, updated_at')
           .eq('user_id', userId)
           .eq('status', 'finished')
+          .eq('kindle_auto_finished', false) // livres importés sans lecture : hors stats
           .gte('updated_at', startIso)
           .lt('updated_at', endIso);
 
@@ -377,6 +378,7 @@ class YearlyWrappedService {
             .select('book_id')
             .eq('user_id', userId)
             .eq('status', 'finished')
+            .eq('kindle_auto_finished', false) // livres importés sans lecture : hors stats
             .gte('updated_at', startIso)
             .lt('updated_at', endIso),
         _getAllTimeSessionCountsPerBook(userId),

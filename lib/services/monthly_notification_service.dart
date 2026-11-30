@@ -11,6 +11,7 @@ import '../features/wrapped/monthly/monthly_wrapped_screen.dart';
 import 'deep_link_service.dart';
 import 'first_session_reminder_service.dart';
 import 'notification_permission.dart';
+import 'series_reminder_service.dart';
 import 'wrapped_banner_service.dart';
 
 class MonthlyNotificationService {
@@ -479,6 +480,12 @@ class MonthlyNotificationService {
     // Rappel de fin d'onboarding : ouvre le démarrage de session (route `read`).
     if (payload == FirstSessionReminderService.payload) {
       FirstSessionReminderService.handleTap();
+      return;
+    }
+
+    // Rappel « tome suivant » : même route que le rappel de première lecture.
+    if (payload == SeriesReminderService.payload) {
+      SeriesReminderService.handleTap();
       return;
     }
 

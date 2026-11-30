@@ -11,6 +11,7 @@ import '../../models/book.dart';
 import '../../models/reading_session.dart';
 import '../../theme/app_theme.dart';
 import 'package:lexday/features/badges/services/badges_service.dart';
+import '../../services/friend_challenge_service.dart';
 import '../../services/moderation_service.dart';
 import '../../services/mutual_friends_service.dart';
 import '../../widgets/badges_grid.dart';
@@ -21,6 +22,7 @@ import '../../widgets/mutual_friends_badge.dart';
 import '../../widgets/report_sheet.dart';
 import '../../widgets/require_account_sheet.dart';
 import '../../widgets/star_rating.dart';
+import '../feed/feed_page.dart';
 import '../sessions/session_detail_page.dart';
 import 'friend_book_detail_page.dart';
 
@@ -59,9 +61,19 @@ class _FriendProfilePageState extends State<FriendProfilePage> {
   int _friendCount = 0;
   List<UserBadge> _badges = [];
   String? _friendshipStatus; // 'accepted', 'pending', null
+  // Demande en attente : l'autre personne nous l'a envoyée (→ Accepter/Refuser)
+  // plutôt que nous (→ Annuler la demande).
+  bool _incomingRequest = false;
+  String? _friendRowId;
+  bool _respondingToRequest = false;
   bool _isProfilePrivate = false;
   bool _canViewDetails = false; // true si public OU ami accepté
   MutualFriendsSummary _mutualFriends = MutualFriendsSummary.empty;
+
+  // Défi à deux ouvert (invitation, en cours) avec cet ami, s'il y en a un.
+  final _challengeService = FriendChallengeService();
+  FriendChallenge? _duoChallenge;
+  bool _duoBusy = false;
 
   // Données du nouveau design (RPC get_friend_profile_v2)
   Map<String, dynamic>? _currentReading;
@@ -96,6 +108,9 @@ class _FriendProfilePageState extends State<FriendProfilePage> {
 
     // Puis charger le statut d'amitié (qui dépend de is_profile_private)
     await _loadFriendshipStatus();
+
+    // Défi à deux avec cet ami (best-effort, uniquement entre amis)
+    if (_friendshipStatus == 'accepted') await _loadDuoChallenge();
 
     // Amis communs (utile dès qu'on regarde un profil, peu importe le statut)
     final mutualFuture = MutualFriendsService().getSummary(widget.userId);
@@ -275,19 +290,26 @@ class _FriendProfilePageState extends State<FriendProfilePage> {
 
       final result = await supabase
           .from('friends')
-          .select('status')
+          .select('id, status, requester_id')
           .or('and(requester_id.eq.$currentUserId,addressee_id.eq.${widget.userId}),'
               'and(requester_id.eq.${widget.userId},addressee_id.eq.$currentUserId)')
           .limit(1);
 
       if (mounted) {
         String? status;
+        var incoming = false;
+        String? rowId;
         if ((result as List).isNotEmpty) {
           status = result[0]['status'] as String?;
+          rowId = result[0]['id']?.toString();
+          incoming = status == 'pending' &&
+              result[0]['requester_id']?.toString() == widget.userId;
         }
 
         setState(() {
           _friendshipStatus = status;
+          _incomingRequest = incoming;
+          _friendRowId = rowId;
           // On peut voir les détails si:
           // 1. Le profil est public (!_isProfilePrivate)
           // 2. OU si on est ami accepté (status == 'accepted')
@@ -325,14 +347,20 @@ class _FriendProfilePageState extends State<FriendProfilePage> {
         'status': 'pending',
       });
 
-      setState(() => _friendshipStatus = 'pending');
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l.requestSent)),
-        );
-      }
+      if (!mounted) return;
+      setState(() {
+        _friendshipStatus = 'pending';
+        _incomingRequest = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l.requestSent)),
+      );
     } catch (e) {
       debugPrint('Erreur _addFriend: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l.actionImpossible)),
+      );
     }
   }
 
@@ -349,14 +377,52 @@ class _FriendProfilePageState extends State<FriendProfilePage> {
           .eq('addressee_id', widget.userId)
           .eq('status', 'pending');
 
+      if (!mounted) return;
       setState(() => _friendshipStatus = null);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l.requestCancelled)),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l.requestCancelled)),
+      );
     } catch (e) {
       debugPrint('Erreur _cancelFriendRequest: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l.actionImpossible)),
+      );
+    }
+  }
+
+  /// Demande REÇUE : l'accepter (devient ami) ou la refuser (supprimée).
+  Future<void> _respondToIncomingRequest(bool accept) async {
+    final rowId = _friendRowId;
+    if (rowId == null || _respondingToRequest) return;
+    final l = AppLocalizations.of(context);
+    setState(() => _respondingToRequest = true);
+    try {
+      if (accept) {
+        await supabase
+            .from('friends')
+            .update({'status': 'accepted'}).eq('id', rowId);
+      } else {
+        await supabase.from('friends').delete().eq('id', rowId);
+      }
+      if (!mounted) return;
+      setState(() {
+        _friendshipStatus = accept ? 'accepted' : null;
+        _incomingRequest = false;
+        _canViewDetails = !_isProfilePrivate || accept;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(accept ? l.friendAdded : l.requestDeclined)),
+      );
+      if (accept) FeedPage.notifyFriendsChanged();
+    } catch (e) {
+      debugPrint('Erreur _respondToIncomingRequest: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l.actionImpossible)),
+      );
+    } finally {
+      if (mounted) setState(() => _respondingToRequest = false);
     }
   }
 
@@ -503,6 +569,13 @@ class _FriendProfilePageState extends State<FriendProfilePage> {
                           _buildPrivateCard(l, colors)
                         else ...[
                           _buildStatsRow(l, colors),
+                          if (supabase.auth.currentUser?.id != widget.userId &&
+                              _friendshipStatus == 'accepted')
+                            Padding(
+                              padding:
+                                  const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                              child: _buildDuoChallengeAction(l),
+                            ),
                           // « Retirer des amis » vit dans le menu ⋮ ; ici
                           // uniquement ajouter / annuler la demande.
                           if (supabase.auth.currentUser?.id != widget.userId &&
@@ -1698,6 +1771,143 @@ class _FriendProfilePageState extends State<FriendProfilePage> {
     );
   }
 
+  // --- DÉFI À DEUX ------------------------------------------------------------
+
+  Future<void> _loadDuoChallenge() async {
+    final all = await _challengeService.fetchMine();
+    if (!mounted) return;
+    FriendChallenge? found;
+    for (final c in all) {
+      if (c.partnerId == widget.userId && !c.isFinished) {
+        found = c;
+        break;
+      }
+    }
+    setState(() => _duoChallenge = found);
+  }
+
+  Future<void> _inviteDuoChallenge() async {
+    if (_duoBusy) return;
+    final l = AppLocalizations.of(context);
+    setState(() => _duoBusy = true);
+    final ok = await _challengeService.invite(friendId: widget.userId);
+    if (!mounted) return;
+    setState(() => _duoBusy = false);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(
+          ok ? l.challengeDuoInviteSent(_userName) : l.challengeDuoInviteError),
+    ));
+    if (ok) await _loadDuoChallenge();
+  }
+
+  Future<void> _respondDuoChallenge(bool accept) async {
+    final c = _duoChallenge;
+    if (c == null || _duoBusy) return;
+    final l = AppLocalizations.of(context);
+    setState(() => _duoBusy = true);
+    final ok = await _challengeService.respond(c, accept: accept);
+    if (!mounted) return;
+    setState(() => _duoBusy = false);
+    if (!ok) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.challengeDuoActionError)));
+      return;
+    }
+    await _loadDuoChallenge();
+  }
+
+  Widget _buildDuoChallengeAction(AppLocalizations l) {
+    final c = _duoChallenge;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final secondary = isDark ? Colors.white70 : Colors.black54;
+
+    // Invitation reçue de cet ami : réponse directe depuis son profil.
+    if (c != null && c.isPendingForMe) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l.challengeDuoInvitedYou(c.partnerName, c.minutesPerDay, c.days),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              FilledButton(
+                onPressed: _duoBusy ? null : () => _respondDuoChallenge(true),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                ),
+                child: Text(l.challengeDuoAccept),
+              ),
+              const SizedBox(width: 8),
+              TextButton(
+                onPressed: _duoBusy ? null : () => _respondDuoChallenge(false),
+                child: Text(l.challengeDuoDecline,
+                    style: TextStyle(color: secondary)),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
+    // Invitation envoyée ou défi en cours : simple état, le détail est dans
+    // la carte « Défi à deux » du feed.
+    if (c != null) {
+      final label = c.isActive
+          ? l.challengeDuoProfileActive(c.myDays ?? 0, c.days)
+          : l.challengeDuoProfilePending;
+      return Row(
+        children: [
+          const Text('🎯', style: TextStyle(fontSize: 16)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: secondary,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    // Aucun défi ouvert : un tap envoie « 15 min par jour pendant 7 jours ».
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        OutlinedButton.icon(
+          onPressed: _duoBusy ? null : _inviteDuoChallenge,
+          icon: const Text('🎯', style: TextStyle(fontSize: 16)),
+          label: Text(l.challengeDuoCta(_userName)),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.primary,
+            side: BorderSide(color: AppColors.primary.withValues(alpha: 0.6)),
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(999),
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          l.challengeDuoRules(FriendChallengeService.defaultMinutesPerDay,
+              FriendChallengeService.defaultDays),
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 12, color: secondary),
+        ),
+      ],
+    );
+  }
+
   // --- ACTION AMI -------------------------------------------------------------
 
   Widget _buildFriendAction(AppLocalizations l) {
@@ -1705,6 +1915,44 @@ class _FriendProfilePageState extends State<FriendProfilePage> {
         _friendshipStatus == 'accepted') {
       // Ami accepté : l'action « retirer » est dans le menu ⋮.
       return const SizedBox.shrink();
+    }
+    if (_friendshipStatus == 'pending' && _incomingRequest) {
+      return Row(
+        children: [
+          Expanded(
+            child: OutlinedButton(
+              onPressed: _respondingToRequest
+                  ? null
+                  : () => _respondToIncomingRequest(false),
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              child: Text(l.reject),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: ElevatedButton(
+              onPressed: _respondingToRequest
+                  ? null
+                  : () => _respondToIncomingRequest(true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              child: Text(l.accept),
+            ),
+          ),
+        ],
+      );
     }
     if (_friendshipStatus == 'pending') {
       return SizedBox(

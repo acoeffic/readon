@@ -5,9 +5,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
 import 'app_localizations_es.dart';
 import 'app_localizations_fr.dart';
+import 'app_localizations_it.dart';
+import 'app_localizations_pt.dart';
 
 // ignore_for_file: type=lint
 
@@ -98,6 +101,9 @@ abstract class AppLocalizations {
     Locale('fr'),
     Locale('en'),
     Locale('es'),
+    Locale('de'),
+    Locale('it'),
+    Locale('pt'),
   ];
 
   /// No description provided for @navFeed.
@@ -4252,6 +4258,24 @@ abstract class AppLocalizations {
   /// **'Plus court, moins de 250 pages'**
   String get museFollowShorter;
 
+  /// No description provided for @museAlreadyRead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà lu'**
+  String get museAlreadyRead;
+
+  /// No description provided for @museNotForMe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas pour moi'**
+  String get museNotForMe;
+
+  /// No description provided for @museFeedbackNoted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Noté, je ne te le reproposerai pas.'**
+  String get museFeedbackNoted;
+
   /// No description provided for @museFollowSameAuthor.
   ///
   /// In fr, this message translates to:
@@ -7960,6 +7984,18 @@ abstract class AppLocalizations {
   /// **'Régénérer'**
   String get regenerate;
 
+  /// No description provided for @sheetTakeaways.
+  ///
+  /// In fr, this message translates to:
+  /// **'Idées à retenir'**
+  String get sheetTakeaways;
+
+  /// No description provided for @sheetOpenQuestions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Questions ouvertes'**
+  String get sheetOpenQuestions;
+
   /// No description provided for @sheetSentToNotion.
   ///
   /// In fr, this message translates to:
@@ -8857,7 +8893,7 @@ abstract class AppLocalizations {
   /// No description provided for @referralProgressHint.
   ///
   /// In fr, this message translates to:
-  /// **'Un ami compte dès qu'il a terminé sa première session de lecture.'**
+  /// **'Un ami compte dès qu\'il a terminé sa première session de lecture.'**
   String get referralProgressHint;
 
   /// No description provided for @referralProgressDone.
@@ -9321,6 +9357,474 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ajouter ({count})'**
   String addSelectionCount(int count);
+
+  /// No description provided for @firstSessionBannerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commence ta première session'**
+  String get firstSessionBannerTitle;
+
+  /// No description provided for @firstSessionBannerSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvre « {title} » : 5 minutes suffisent, tu t’arrêtes quand tu veux.'**
+  String firstSessionBannerSubtitle(String title);
+
+  /// No description provided for @firstSessionBannerCta.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire maintenant'**
+  String get firstSessionBannerCta;
+
+  /// No description provided for @shelfScanCta.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner mon étagère'**
+  String get shelfScanCta;
+
+  /// No description provided for @shelfScanTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner mon étagère'**
+  String get shelfScanTitle;
+
+  /// No description provided for @shelfScanIntroTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Crée ta bibliothèque en une photo'**
+  String get shelfScanIntroTitle;
+
+  /// No description provided for @shelfScanIntroBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photographie une étagère : on repère les livres, tu valides, et ils rejoignent ta bibliothèque dans « Lus ».'**
+  String get shelfScanIntroBody;
+
+  /// No description provided for @shelfScanTip1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une étagère à la fois'**
+  String get shelfScanTip1;
+
+  /// No description provided for @shelfScanTip2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bien de face, avec de la lumière'**
+  String get shelfScanTip2;
+
+  /// No description provided for @shelfScanTip3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les tranches doivent être lisibles'**
+  String get shelfScanTip3;
+
+  /// No description provided for @shelfScanTakePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get shelfScanTakePhoto;
+
+  /// No description provided for @shelfScanFromGallery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir dans la galerie'**
+  String get shelfScanFromGallery;
+
+  /// No description provided for @shelfScanAnalyzing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture des tranches…'**
+  String get shelfScanAnalyzing;
+
+  /// No description provided for @shelfScanResolving.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche des livres ({done}/{total})'**
+  String shelfScanResolving(int done, int total);
+
+  /// No description provided for @shelfScanNothingFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun livre reconnu sur cette photo. Rapproche-toi, évite les reflets et réessaie.'**
+  String get shelfScanNothingFound;
+
+  /// No description provided for @shelfScanFoundSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'{found} livres repérés · {selected} sélectionnés'**
+  String shelfScanFoundSummary(int found, int selected);
+
+  /// No description provided for @shelfScanReviewHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touche une couverture pour la retirer.'**
+  String get shelfScanReviewHint;
+
+  /// No description provided for @shelfScanAlreadyInLibrary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà dans ta bibliothèque'**
+  String get shelfScanAlreadyInLibrary;
+
+  /// No description provided for @shelfScanNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non retrouvé — cherche-le'**
+  String get shelfScanNotFound;
+
+  /// No description provided for @shelfScanUncertain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture incertaine'**
+  String get shelfScanUncertain;
+
+  /// No description provided for @shelfScanWrongBook.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas le bon livre ?'**
+  String get shelfScanWrongBook;
+
+  /// No description provided for @shelfScanAddCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter {count} livres'**
+  String shelfScanAddCount(int count);
+
+  /// No description provided for @shelfScanAdding.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajout en cours ({done}/{total})'**
+  String shelfScanAdding(int done, int total);
+
+  /// No description provided for @shelfScanAddedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} livres ajoutés'**
+  String shelfScanAddedTitle(int count);
+
+  /// No description provided for @shelfScanAddedFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} n\'ont pas pu être ajoutés.'**
+  String shelfScanAddedFailed(int count);
+
+  /// No description provided for @shelfScanStartTonight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par lequel commences-tu ce soir ?'**
+  String get shelfScanStartTonight;
+
+  /// No description provided for @shelfScanDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer'**
+  String get shelfScanDone;
+
+  /// No description provided for @shelfScanAnother.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner une autre étagère'**
+  String get shelfScanAnother;
+
+  /// No description provided for @shelfScanLimitReached.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu as atteint ta limite de scans d\'étagère ce mois-ci.'**
+  String get shelfScanLimitReached;
+
+  /// No description provided for @shelfScanSeePremium.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir Premium'**
+  String get shelfScanSeePremium;
+
+  /// No description provided for @shelfScanError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le scan a échoué. Réessaie dans un instant.'**
+  String get shelfScanError;
+
+  /// No description provided for @quickCommentGreatRead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Belle lecture ! 📚'**
+  String get quickCommentGreatRead;
+
+  /// No description provided for @quickCommentOnMyList.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il est dans ma liste 🔖'**
+  String get quickCommentOnMyList;
+
+  /// No description provided for @quickCommentDidYouLikeIt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu as aimé ?'**
+  String get quickCommentDidYouLikeIt;
+
+  /// No description provided for @quickCommentBravo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bravo 👏'**
+  String get quickCommentBravo;
+
+  /// No description provided for @buddyReadTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire ensemble'**
+  String get buddyReadTitle;
+
+  /// No description provided for @buddyReadInviteCta.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire ensemble'**
+  String get buddyReadInviteCta;
+
+  /// No description provided for @buddyReadInvited.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitation envoyée'**
+  String get buddyReadInvited;
+
+  /// No description provided for @buddyReadInviteSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitation envoyée à {name}'**
+  String buddyReadInviteSent(String name);
+
+  /// No description provided for @buddyReadInviteError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'envoyer l\'invitation.'**
+  String get buddyReadInviteError;
+
+  /// No description provided for @buddyReadActionError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur est survenue. Réessaie dans un instant.'**
+  String get buddyReadActionError;
+
+  /// No description provided for @buddyReadInvitedYou.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} t\'invite à lire « {title} » ensemble'**
+  String buddyReadInvitedYou(String name, String title);
+
+  /// No description provided for @buddyReadAccept.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter'**
+  String get buddyReadAccept;
+
+  /// No description provided for @buddyReadDecline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get buddyReadDecline;
+
+  /// No description provided for @buddyReadWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de {name} pour lire « {title} » ensemble'**
+  String buddyReadWaiting(String name, String title);
+
+  /// No description provided for @buddyReadCancelInvite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler l\'invitation'**
+  String get buddyReadCancelInvite;
+
+  /// No description provided for @buddyReadStop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêter la lecture commune'**
+  String get buddyReadStop;
+
+  /// No description provided for @buddyReadYou.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toi'**
+  String get buddyReadYou;
+
+  /// No description provided for @buddyReadNotStarted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore commencé'**
+  String get buddyReadNotStarted;
+
+  /// No description provided for @buddyReadPageProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'p. {current} / {total}'**
+  String buddyReadPageProgress(int current, int total);
+
+  /// No description provided for @buddyReadPageOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'p. {current}'**
+  String buddyReadPageOnly(int current);
+
+  /// No description provided for @buddyReadMinutesWeek.
+  ///
+  /// In fr, this message translates to:
+  /// **'{minutes} min cette semaine'**
+  String buddyReadMinutesWeek(int minutes);
+
+  /// No description provided for @challengeDuoTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Défi à deux'**
+  String get challengeDuoTitle;
+
+  /// No description provided for @challengeDuoRules.
+  ///
+  /// In fr, this message translates to:
+  /// **'{minutes} min par jour pendant {days} jours'**
+  String challengeDuoRules(int minutes, int days);
+
+  /// No description provided for @challengeDuoCta.
+  ///
+  /// In fr, this message translates to:
+  /// **'Défier {name}'**
+  String challengeDuoCta(String name);
+
+  /// No description provided for @challengeDuoInviteSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Défi envoyé à {name}'**
+  String challengeDuoInviteSent(String name);
+
+  /// No description provided for @challengeDuoInviteError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'envoyer le défi.'**
+  String get challengeDuoInviteError;
+
+  /// No description provided for @challengeDuoActionError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur est survenue. Réessaie dans un instant.'**
+  String get challengeDuoActionError;
+
+  /// No description provided for @challengeDuoInvitedYou.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} te défie : {minutes} min de lecture par jour pendant {days} jours'**
+  String challengeDuoInvitedYou(String name, int minutes, int days);
+
+  /// No description provided for @challengeDuoAccept.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relever le défi'**
+  String get challengeDuoAccept;
+
+  /// No description provided for @challengeDuoDecline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get challengeDuoDecline;
+
+  /// No description provided for @challengeDuoWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de {name}'**
+  String challengeDuoWaiting(String name);
+
+  /// No description provided for @challengeDuoCancelInvite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler le défi'**
+  String get challengeDuoCancelInvite;
+
+  /// No description provided for @challengeDuoStop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abandonner le défi'**
+  String get challengeDuoStop;
+
+  /// No description provided for @challengeDuoYou.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toi'**
+  String get challengeDuoYou;
+
+  /// No description provided for @challengeDuoDayOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour {current} sur {total}'**
+  String challengeDuoDayOf(int current, int total);
+
+  /// No description provided for @challengeDuoDaysProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'{done} / {total} jours'**
+  String challengeDuoDaysProgress(int done, int total);
+
+  /// No description provided for @challengeDuoTodayLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encore {minutes} min aujourd\'hui'**
+  String challengeDuoTodayLeft(int minutes);
+
+  /// No description provided for @challengeDuoTodayDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Objectif du jour atteint ✓'**
+  String get challengeDuoTodayDone;
+
+  /// No description provided for @challengeDuoFinished.
+  ///
+  /// In fr, this message translates to:
+  /// **'Défi terminé'**
+  String get challengeDuoFinished;
+
+  /// No description provided for @challengeDuoSuccess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Défi réussi 🎉'**
+  String get challengeDuoSuccess;
+
+  /// No description provided for @challengeDuoProfilePending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Défi envoyé · en attente de réponse'**
+  String get challengeDuoProfilePending;
+
+  /// No description provided for @challengeDuoProfileActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Défi en cours · {done} / {total} jours'**
+  String challengeDuoProfileActive(int done, int total);
+
+  /// No description provided for @importPastReadsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu as déjà des livres lus ailleurs ?'**
+  String get importPastReadsTitle;
+
+  /// No description provided for @importPastReadsBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importe ton export Goodreads ou StoryGraph : tes livres rejoignent ta bibliothèque et tes stats, sans apparaître dans le feed de tes amis.'**
+  String get importPastReadsBody;
+
+  /// No description provided for @importPastReadsCta.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importer mes lectures'**
+  String get importPastReadsCta;
+
+  /// No description provided for @importPastReadsSettingsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importer depuis Goodreads / StoryGraph'**
+  String get importPastReadsSettingsLabel;
+
+  /// No description provided for @dataSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes données'**
+  String get dataSection;
 }
 
 class _AppLocalizationsDelegate
@@ -9333,8 +9837,14 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'es', 'fr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'en',
+    'es',
+    'fr',
+    'it',
+    'pt',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -9343,12 +9853,18 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'de':
+      return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
     case 'es':
       return AppLocalizationsEs();
     case 'fr':
       return AppLocalizationsFr();
+    case 'it':
+      return AppLocalizationsIt();
+    case 'pt':
+      return AppLocalizationsPt();
   }
 
   throw FlutterError(

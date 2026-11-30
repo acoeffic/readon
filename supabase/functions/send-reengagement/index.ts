@@ -46,6 +46,8 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { type Lang, normLang } from '../_shared/i18n.ts'
+import { buildActivationMessage as buildActMsg, buildEmailTexts, buildFinishedBookMessage as buildFinMsg, buildMessage as buildMsg } from './messages.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -216,6 +218,7 @@ interface ActivationBook {
  * que buildActivationMessage (0 = premier contact, 2 = dernier).
  */
 function buildActivationEmail(
+  lang: Lang,
   step: number,
   displayName: string | null,
   book: ActivationBook,
@@ -223,38 +226,13 @@ function buildActivationEmail(
 ): { subject: string; html: string } {
   // « Hier » n'est vrai que pour un vrai J+1 ; un inscrit rattrapé plus tard
   // (déploiement, token mort) reçoit une formulation neutre.
-  const when = daysSince <= 1 ? 'Hier' : 'Il y a quelques jours'
-  const name = escapeHtml((displayName ?? '').trim() || 'toi')
   const title = escapeHtml(book.title)
   const author = book.author ? escapeHtml(book.author) : null
   const cover = book.cover_url && /^https:\/\//.test(book.cover_url)
     ? book.cover_url.replace(/"/g, '')
     : null
-
-  let subject: string
-  let kicker: string
-  let headline: string
-  let paragraph: string
-  let cta: string
-  if (step >= 2) {
-    subject = `Pas le bon moment pour « ${book.title} » ?`
-    kicker = 'Dernier rappel'
-    headline = `« ${title} »<br>reste dans ta bibliothèque`
-    paragraph = `On arrête de te relancer, promis. Si l'envie revient, ton livre t'attend au même endroit — et 5 minutes suffisent pour la première session.`
-    cta = 'Reprendre quand je veux'
-  } else if (step === 1) {
-    subject = `« ${book.title} » n'a pas bougé`
-    kicker = 'Ta première session'
-    headline = `Cinq minutes,<br>c'est tout ce qu'il faut`
-    paragraph = `Tu as ajouté « <strong style="color:#1a1a1a;">${title}</strong> » mais tu n'as pas encore lancé de session. Ouvre l'app, appuie sur Lire, pose ton téléphone : LexDay chronomètre le reste.`
-    cta = 'Lire 5 minutes'
-  } else {
-    subject = `« ${book.title} » t'attend`
-    kicker = 'Ta première session'
-    headline = `Et si tu lisais<br>5 minutes ce soir ?`
-    paragraph = `${when} tu as ajouté « <strong style="color:#1a1a1a;">${title}</strong> » dans LexDay. Il ne manque que la première session — 5 minutes suffisent, tu peux t'arrêter quand tu veux.`
-    cta = 'Lire 5 minutes maintenant'
-  }
+  const tx = buildEmailTexts(lang, step, book.title, title, displayName, escapeHtml, daysSince <= 1)
+  const { subject, kicker, headline, paragraph, cta } = tx
 
   const coverCell = cover
     ? `<td style="width:56px;vertical-align:top;"><img src="${cover}" width="56" height="84" alt="" style="display:block;width:56px;height:84px;object-fit:cover;border-radius:6px;"></td>`
@@ -262,7 +240,7 @@ function buildActivationEmail(
 
   const html = `
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="${lang}">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
 <body style="margin:0;padding:0;background:#F0E8D8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
 <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px;">
@@ -284,14 +262,14 @@ function buildActivationEmail(
           <td style="padding-left:16px;vertical-align:middle;">
             <div style="font-size:16px;font-weight:500;color:#1a1a1a;">${title}</div>
             ${author ? `<div style="font-size:13px;color:#999;margin-top:2px;">${author}</div>` : ''}
-            <div style="font-size:12px;color:#6B988D;margin-top:8px;">0 session · en attente</div>
+            <div style="font-size:12px;color:#6B988D;margin-top:8px;">${tx.pending}</div>
           </td>
         </tr></table>
       </td></tr>
     </table>
 
     <p style="font-size:15px;color:#555;line-height:1.7;margin:0 0 28px 0;">
-      Salut <strong style="color:#1a1a1a;">${name}</strong>&nbsp;! ${paragraph}
+      ${tx.hello} ${paragraph}
     </p>
 
     <p style="text-align:center;margin:0;">
@@ -300,8 +278,8 @@ function buildActivationEmail(
   </td></tr>
 
   <tr><td style="background:#F0E8D8;padding:20px 32px;border-radius:0 0 12px 12px;border:0.5px solid rgba(107,152,141,0.15);border-top:none;text-align:center;">
-    <p style="font-size:12px;color:#6B988D;font-style:italic;margin:0 0 8px 0;">Lis. Partage. Reviens demain.</p>
-    <p style="font-size:11px;color:#999;margin:0;line-height:1.6;">Tu reçois cet e-mail parce que tu as créé un compte LexDay et ajouté un livre.<br>Au maximum trois rappels, puis plus rien. Tu peux aussi désactiver les notifications dans les réglages de l'app.</p>
+    <p style="font-size:12px;color:#6B988D;font-style:italic;margin:0 0 8px 0;">${tx.tagline}</p>
+    <p style="font-size:11px;color:#999;margin:0;line-height:1.6;">${tx.footer}</p>
   </td></tr>
 
 </table>
@@ -378,138 +356,10 @@ function streakEndingAt(
 
 // ── Messages ──
 
-function buildMessage(
-  bucket: number,
-  lostStreak: number,
-  bookTitle: string | null
-): { title: string, body: string } {
-  // Personnalisation par flow perdu si présent.
-  if (lostStreak >= 3) {
-    if (bucket >= 14) {
-      return {
-        title: `📚 Ton flow de ${lostStreak} jours t'attend toujours`,
-        body: 'Reprends quand tu veux — une seule page suffit pour repartir.',
-      }
-    }
-    if (bucket >= 7) {
-      return {
-        title: `🔥 Tu avais un flow de ${lostStreak} jours !`,
-        body: 'Ça se reconstruit vite. Et si tu repartais ce soir ?',
-      }
-    }
-    return {
-      title: `📖 Ton flow de ${lostStreak} jours s'est mis en pause`,
-      body: bookTitle
-        ? `Reprends « ${bookTitle} » et relance ta série.`
-        : 'Quelques pages aujourd\'hui et c\'est reparti.',
-    }
-  }
-
-  // Sans flow notable : on parle du livre en cours.
-  if (bucket >= 14) {
-    return {
-      title: '📚 Et si on reprenait la lecture ?',
-      body: bookTitle
-        ? `« ${bookTitle} » n'attend que toi.`
-        : 'Ton prochain chapitre est à portée de main.',
-    }
-  }
-  if (bucket >= 7) {
-    return {
-      title: '📖 Ça fait un moment !',
-      body: bookTitle
-        ? `Reprends « ${bookTitle} » là où tu t'es arrêté.`
-        : 'Reprends ta lecture là où tu t\'es arrêté.',
-    }
-  }
-  return {
-    title: '📖 Ton livre t\'attend',
-    body: bookTitle
-      ? `Quelques pages de « ${bookTitle} » aujourd'hui ?`
-      : 'Prends un moment pour lire quelques pages aujourd\'hui.',
-  }
-}
-
-/**
- * Messages "activation" : l'utilisateur s'est inscrit et n'a JAMAIS démarré de
- * session. On ne lui parle jamais de flow (il n'en a pas) — on lui parle du
- * livre qu'il a ajouté, parce que c'est la seule chose qu'il a faite chez nous
- * et que la nommer prouve qu'on s'en souvient. Le dernier message assume de le
- * laisser partir plutôt que de continuer à insister.
- *
- * ⚠️ Indexé sur `step` (0, 1, 2 = combien de messages ont DÉJÀ été envoyés),
- * PAS sur l'ancienneté du compte. Un inscrit découvert au 15e jour doit
- * recevoir le message d'accueil en premier, jamais l'adieu en guise de
- * premier contact.
- */
-function buildActivationMessage(
-  step: number,
-  bookTitle: string | null,
-  daysSince: number,
-): { title: string, body: string } {
-  const when = daysSince <= 1 ? 'Hier' : 'L\'autre jour'
-  if (bookTitle) {
-    if (step >= 2) {
-      return {
-        title: '📚 Pas le bon moment ?',
-        body: `« ${bookTitle} » reste dans ta bibliothèque. On arrête de te relancer — reviens quand tu veux.`,
-      }
-    }
-    if (step === 1) {
-      return {
-        title: `📖 « ${bookTitle} » n'a pas bougé`,
-        body: 'Une session de 5 minutes suffit pour t\'y remettre. On chronomètre le reste.',
-      }
-    }
-    return {
-      title: `📖 « ${bookTitle} » t'attend`,
-      body: `${when} tu l'as ajouté — 5 minutes de lecture ce soir ? Lance ta première session, on chronomètre le reste.`,
-    }
-  }
-
-  // Aucun livre ajouté : c'est l'étape d'avant qu'il faut débloquer.
-  if (step >= 2) {
-    return {
-      title: '📚 On te laisse tranquille',
-      body: 'Si l\'envie revient : un livre scanné et tu peux commencer.',
-    }
-  }
-  if (step === 1) {
-    return {
-      title: '📚 Ajoute le livre que tu lis',
-      body: 'Scanne sa couverture, et LexDay chronomètre ta prochaine lecture.',
-    }
-  }
-  return {
-    title: '📚 Quel livre lis-tu en ce moment ?',
-    body: 'Ajoute-le en 10 secondes pour démarrer ta première session.',
-  }
-}
-
 /** Tronque un titre pour qu'il tienne dans une notification. */
 function clip(title: string, max = 38): string {
   const t = title.trim()
   return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t
-}
-
-/**
- * Message "livre terminé" : nomme le livre fini, propose le suivant de la
- * liste « à lire » quand il y en a un. Jamais de flow, jamais de culpabilité.
- */
-function buildFinishedBookMessage(
-  finishedTitle: string,
-  nextTitle: string | null,
-): { title: string, body: string } {
-  if (nextTitle) {
-    return {
-      title: `📖 Après « ${clip(finishedTitle)} », on enchaîne ?`,
-      body: `« ${clip(nextTitle)} » t'attend dans ta liste. Cinq minutes ce soir suffisent pour t'y mettre.`,
-    }
-  }
-  return {
-    title: `🎉 Bravo pour « ${clip(finishedTitle)} » !`,
-    body: 'Quel sera le prochain ? Ajoute-le et on chronomètre la suite.',
-  }
 }
 
 // deno-lint-ignore no-explicit-any
@@ -590,6 +440,7 @@ interface Profile {
   reengagement_last_bucket: number
   reengagement_last_sent_at: string | null
   created_at: string
+  locale: string | null
 }
 
 // ── Main handler ──
@@ -622,7 +473,7 @@ serve(async (req) => {
     const profiles = await fetchAllRows<Profile>((from, to) =>
       supabase
         .from('profiles')
-        .select('id, display_name, email, fcm_token, timezone, reengagement_last_bucket, reengagement_last_sent_at, created_at')
+        .select('id, display_name, email, fcm_token, timezone, reengagement_last_bucket, reengagement_last_sent_at, created_at, locale')
         .eq('notifications_enabled', true)
         // Plus de filtre sur fcm_token : la piste "activation" a un canal
         // e-mail. La piste win-back reste push-only (filtrée plus bas).
@@ -727,7 +578,7 @@ serve(async (req) => {
           // relancer par e-mail un compte vide serait du spam).
           let channel: 'push' | 'email' | null = null
           if (user.fcm_token) {
-            const { title, body } = buildActivationMessage(step, bookTitle, daysSince)
+            const { title, body } = buildActMsg(normLang(user.locale), step, bookTitle, daysSince)
             if (!accessToken) accessToken = await getAccessToken()
             const result = await sendFCMNotification(accessToken, user.fcm_token, title, body, {
               type: 'activation',
@@ -743,7 +594,7 @@ serve(async (req) => {
             }
           }
           if (!channel && user.email && bookRow?.title) {
-            const { subject, html } = buildActivationEmail(step, user.display_name, bookRow, daysSince)
+            const { subject, html } = buildActivationEmail(normLang(user.locale), step, user.display_name, bookRow, daysSince)
             await sendActivationEmail(user.email, subject, html)
             channel = 'email'
           }
@@ -790,7 +641,7 @@ serve(async (req) => {
           const state = await getBetweenBooksState(supabase, user.id, lastSession.book_id)
           const finishedTitle = state ? await fetchBookTitle(supabase, lastSession.book_id) : null
           if (state && finishedTitle) {
-            const { title, body } = buildFinishedBookMessage(finishedTitle, state.nextTitle)
+            const { title, body } = buildFinMsg(normLang(user.locale), finishedTitle, state.nextTitle, clip)
             if (!accessToken) accessToken = await getAccessToken()
             const result = await sendFCMNotification(accessToken, user.fcm_token, title, body, {
               type: 'book_finished_next',
@@ -856,7 +707,7 @@ serve(async (req) => {
 
         const bookTitle = await fetchBookTitle(supabase, lastSession.book_id)
 
-        const { title, body } = buildMessage(target, lostStreak, bookTitle)
+        const { title, body } = buildMsg(normLang(user.locale), target, lostStreak, bookTitle)
 
         if (!accessToken) accessToken = await getAccessToken()
         const result = await sendFCMNotification(accessToken, user.fcm_token, title, body, {

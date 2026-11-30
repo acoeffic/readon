@@ -97,6 +97,7 @@ class AnniversaryService {
             .select('book_id')
             .eq('user_id', userId)
             .eq('status', 'finished')
+            .eq('kindle_auto_finished', false) // livres importés sans lecture : hors stats
             .gte('updated_at', twelveMonthsAgo),
         // Sessions de lecture complètes (12 derniers mois)
         _supabase

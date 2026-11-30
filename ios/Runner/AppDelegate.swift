@@ -42,6 +42,17 @@ let laCoverLog = Logger(subsystem: "fr.lexday.app", category: "LACover")
     // même avant que le moteur Flutter ne soit prêt.
     WatchConnectivityManager.shared.activate()
 
+    // Commande « start / stop » émise par un App Intent (bouton Action, Siri,
+    // Centre de contrôle, widget) : même file que la Watch, relayée à Flutter
+    // pour traitement immédiat (sinon dépilée au retour au premier plan).
+    NotificationCenter.default.addObserver(
+      forName: ReadingSessionCommandQueue.relayNotification,
+      object: nil,
+      queue: .main
+    ) { _ in
+      WatchConnectivityManager.shared.onCommandReceived?()
+    }
+
     // Sync Kindle en arrière-plan (workmanager → BGAppRefreshTask).
     // L'identifiant doit être dans Info.plist (BGTaskSchedulerPermittedIdentifiers).
     // Le moteur headless a besoin des plugins ET du channel cookies.

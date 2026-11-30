@@ -12,6 +12,7 @@
 
 import Foundation
 import WatchConnectivity
+import WatchKit
 
 /// État de lecture tel que connu par la Watch (miroir de l'iPhone).
 struct WatchReadingState: Equatable {
@@ -44,9 +45,21 @@ final class WatchSessionManager: NSObject, ObservableObject, WCSessionDelegate {
     /// Commandes émises avant l'activation de la session, rejouées ensuite.
     private var pendingBeforeActivation: [[String: Any]] = []
     private var syncInFlight = false
+    /// Anti double-tap : le bouton change de rôle sous le doigt (Pause → Reprendre).
+    private var lastSendAt = Date.distantPast
+    /// Après une commande, un état plus ancien qu'elle (poussé avant, livré après)
+    /// ne doit pas faire revenir l'UI en arrière. Limité dans le temps pour ne
+    /// jamais bloquer la convergence.
+    private var rejectStatesBefore: Double = 0
+    private var rejectUntil = Date.distantPast
+
+    private static let persistKey = "lexday.watch.lastState"
 
     private override init() {
         super.init()
+        // Affiche immédiatement le dernier état connu (livre, couverture, stats)
+        // au lancement, sans attendre l'activation de WCSession.
+        restoreLastState()
         guard WCSession.isSupported() else { return }
         let session = WCSession.default
         session.delegate = self
@@ -61,12 +74,28 @@ final class WatchSessionManager: NSObject, ObservableObject, WCSessionDelegate {
     }
 
     func send(_ command: Command) {
+        let now = Date()
+        guard now.timeIntervalSince(lastSendAt) > 0.4 else { return }
+        lastSendAt = now
+
+        let timestamp = now.timeIntervalSince1970
         let payload: [String: Any] = [
             "command": command.rawValue,
             "id": UUID().uuidString,
             "sessionId": state.sessionId,
-            "timestamp": Date().timeIntervalSince1970,
+            "timestamp": timestamp,
         ]
+
+        // Retour haptique immédiat : confirme le tap sans attendre l'iPhone.
+        switch command {
+        case .start, .resume: WKInterfaceDevice.current().play(.start)
+        case .pause: WKInterfaceDevice.current().play(.click)
+        case .stop: WKInterfaceDevice.current().play(.stop)
+        }
+
+        // Marge d'une seconde pour tolérer un léger décalage d'horloge Watch/iPhone.
+        rejectStatesBefore = timestamp - 1
+        rejectUntil = now.addingTimeInterval(5)
 
         // Mise à jour optimiste de l'UI pour une sensation de réactivité.
         applyOptimistic(command)
@@ -122,6 +151,11 @@ final class WatchSessionManager: NSObject, ObservableObject, WCSessionDelegate {
     /// premier plan). Sans effet si l'iPhone n'est pas joignable : on retombe
     /// alors sur le dernier applicationContext reçu.
     func requestSync() {
+        // Toujours sur le main thread : lit `state` et `syncInFlight`.
+        DispatchQueue.main.async { self.performSync() }
+    }
+
+    private func performSync() {
         let session = WCSession.default
         guard session.activationState == .activated else { return }
 
@@ -132,7 +166,12 @@ final class WatchSessionManager: NSObject, ObservableObject, WCSessionDelegate {
 
         guard session.isReachable, !syncInFlight else { return }
         syncInFlight = true
-        session.sendMessage(["command": "sync"], replyHandler: { [weak self] reply in
+        // `haveCoverFor` : l'iPhone omet la couverture si on a déjà celle de ce livre.
+        let message: [String: Any] = [
+            "command": "sync",
+            "haveCoverFor": state.coverData != nil ? state.bookTitle : "",
+        ]
+        session.sendMessage(message, replyHandler: { [weak self] reply in
             DispatchQueue.main.async { self?.syncInFlight = false }
             self?.apply(context: reply)
         }, errorHandler: { [weak self] _ in
@@ -151,6 +190,8 @@ final class WatchSessionManager: NSObject, ObservableObject, WCSessionDelegate {
         DispatchQueue.main.async {
             // État plus ancien que celui déjà affiché : on ne régresse pas.
             if ts > 0 && ts < self.lastAppliedTs { return }
+            // État antérieur à la dernière commande : il écraserait l'UI optimiste.
+            if ts > 0 && ts < self.rejectStatesBefore && Date() < self.rejectUntil { return }
             if ts > 0 { self.lastAppliedTs = ts }
 
             var newState = WatchReadingState()
@@ -171,8 +212,45 @@ final class WatchSessionManager: NSObject, ObservableObject, WCSessionDelegate {
                 newState.coverData = self.state.coverData
             }
 
-            if newState != self.state { self.state = newState }
+            if newState != self.state {
+                self.state = newState
+                self.persist(newState, ts: self.lastAppliedTs)
+            }
         }
+    }
+
+    // MARK: - Persistance du dernier état (démarrage instantané)
+
+    private func persist(_ s: WatchReadingState, ts: Double) {
+        var dict: [String: Any] = [
+            "bookTitle": s.bookTitle,
+            "bookAuthor": s.bookAuthor,
+            "todayMinutes": s.todayMinutes,
+            "streak": s.streak,
+            "progressPercent": s.progressPercent,
+            "isReading": s.isReading,
+            "isPaused": s.isPaused,
+            "sessionId": s.sessionId,
+            "ts": ts,
+        ]
+        if let cover = s.coverData { dict["cover"] = cover }
+        UserDefaults.standard.set(dict, forKey: Self.persistKey)
+    }
+
+    private func restoreLastState() {
+        guard let d = UserDefaults.standard.dictionary(forKey: Self.persistKey) else { return }
+        var s = WatchReadingState()
+        s.bookTitle = d["bookTitle"] as? String ?? ""
+        s.bookAuthor = d["bookAuthor"] as? String ?? ""
+        s.todayMinutes = d["todayMinutes"] as? Int ?? 0
+        s.streak = d["streak"] as? Int ?? 0
+        s.progressPercent = d["progressPercent"] as? Double ?? 0
+        s.isReading = d["isReading"] as? Bool ?? false
+        s.isPaused = d["isPaused"] as? Bool ?? false
+        s.sessionId = d["sessionId"] as? String ?? ""
+        s.coverData = d["cover"] as? Data
+        state = s
+        lastAppliedTs = d["ts"] as? Double ?? 0
     }
 
     // MARK: - WCSessionDelegate

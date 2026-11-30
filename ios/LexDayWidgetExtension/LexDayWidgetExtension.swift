@@ -1,5 +1,6 @@
 import WidgetKit
 import SwiftUI
+import AppIntents
 
 // MARK: - Data Model
 
@@ -96,6 +97,24 @@ struct BookCoverView: View {
     }
 }
 
+// MARK: - Bouton « Commencer à lire »
+
+/// Démarre une session sur le livre en cours sans naviguer dans l'app
+/// (StartReadingIntent, partagé avec le Centre de contrôle / Siri). Le reste
+/// du widget garde son `widgetURL` (ouverture sur le livre en cours).
+struct StartReadingButton: View {
+    let size: CGFloat
+
+    var body: some View {
+        Button(intent: StartReadingIntent()) {
+            Image(systemName: "play.circle.fill")
+                .font(.system(size: size))
+                .foregroundColor(.lexstaGreen)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 // MARK: - Small Widget
 
 struct SmallWidgetView: View {
@@ -116,6 +135,7 @@ struct SmallWidgetView: View {
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
+                StartReadingButton(size: 22)
             }
             Spacer(minLength: 0)
             GeometryReader { geo in
@@ -161,10 +181,14 @@ struct MediumWidgetView: View {
             BookCoverView(image: entry.coverImage, width: 70, height: 105)
 
             VStack(alignment: .leading, spacing: 3) {
-                Text("EN COURS")
-                    .font(.system(size: 8, weight: .bold))
-                    .foregroundColor(.lexstaGreen.opacity(0.7))
-                    .tracking(1.2)
+                HStack(spacing: 0) {
+                    Text("EN COURS")
+                        .font(.system(size: 8, weight: .bold))
+                        .foregroundColor(.lexstaGreen.opacity(0.7))
+                        .tracking(1.2)
+                    Spacer(minLength: 0)
+                    StartReadingButton(size: 24)
+                }
                 Text(entry.currentBook)
                     .font(.system(size: 13, weight: .semibold, design: .serif))
                     .foregroundColor(.lexstaGreenDark)

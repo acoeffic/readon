@@ -2351,6 +2351,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get museFollowShorter => 'Plus court, moins de 250 pages';
 
   @override
+  String get museAlreadyRead => 'Déjà lu';
+
+  @override
+  String get museNotForMe => 'Pas pour moi';
+
+  @override
+  String get museFeedbackNoted => 'Noté, je ne te le reproposerai pas.';
+
+  @override
   String get museFollowSameAuthor => 'Un autre livre du même auteur';
 
   @override
@@ -4458,6 +4467,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get regenerate => 'Régénérer';
 
   @override
+  String get sheetTakeaways => 'Idées à retenir';
+
+  @override
+  String get sheetOpenQuestions => 'Questions ouvertes';
+
+  @override
   String get sheetSentToNotion => 'Fiche envoyée vers Notion !';
 
   @override
@@ -5007,10 +5022,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get referralReward5 => '+3 mois de premium offerts';
 
   @override
-  String get referralProgressHint => 'Un ami compte dès qu\'il a terminé sa première session de lecture.';
+  String get referralProgressHint =>
+      'Un ami compte dès qu\'il a terminé sa première session de lecture.';
 
   @override
-  String get referralProgressDone => 'Tous les paliers sont atteints. Merci de faire grandir LexDay 🎉';
+  String get referralProgressDone =>
+      'Tous les paliers sont atteints. Merci de faire grandir LexDay 🎉';
 
   @override
   String get referralPageHeadline =>
@@ -5269,4 +5286,290 @@ class AppLocalizationsFr extends AppLocalizations {
   String addSelectionCount(int count) {
     return 'Ajouter ($count)';
   }
+
+  @override
+  String get firstSessionBannerTitle => 'Commence ta première session';
+
+  @override
+  String firstSessionBannerSubtitle(String title) {
+    return 'Ouvre « $title » : 5 minutes suffisent, tu t’arrêtes quand tu veux.';
+  }
+
+  @override
+  String get firstSessionBannerCta => 'Lire maintenant';
+
+  @override
+  String get shelfScanCta => 'Scanner mon étagère';
+
+  @override
+  String get shelfScanTitle => 'Scanner mon étagère';
+
+  @override
+  String get shelfScanIntroTitle => 'Crée ta bibliothèque en une photo';
+
+  @override
+  String get shelfScanIntroBody =>
+      'Photographie une étagère : on repère les livres, tu valides, et ils rejoignent ta bibliothèque dans « Lus ».';
+
+  @override
+  String get shelfScanTip1 => 'Une étagère à la fois';
+
+  @override
+  String get shelfScanTip2 => 'Bien de face, avec de la lumière';
+
+  @override
+  String get shelfScanTip3 => 'Les tranches doivent être lisibles';
+
+  @override
+  String get shelfScanTakePhoto => 'Prendre une photo';
+
+  @override
+  String get shelfScanFromGallery => 'Choisir dans la galerie';
+
+  @override
+  String get shelfScanAnalyzing => 'Lecture des tranches…';
+
+  @override
+  String shelfScanResolving(int done, int total) {
+    return 'Recherche des livres ($done/$total)';
+  }
+
+  @override
+  String get shelfScanNothingFound =>
+      'Aucun livre reconnu sur cette photo. Rapproche-toi, évite les reflets et réessaie.';
+
+  @override
+  String shelfScanFoundSummary(int found, int selected) {
+    return '$found livres repérés · $selected sélectionnés';
+  }
+
+  @override
+  String get shelfScanReviewHint => 'Touche une couverture pour la retirer.';
+
+  @override
+  String get shelfScanAlreadyInLibrary => 'Déjà dans ta bibliothèque';
+
+  @override
+  String get shelfScanNotFound => 'Non retrouvé — cherche-le';
+
+  @override
+  String get shelfScanUncertain => 'Lecture incertaine';
+
+  @override
+  String get shelfScanWrongBook => 'Pas le bon livre ?';
+
+  @override
+  String shelfScanAddCount(int count) {
+    return 'Ajouter $count livres';
+  }
+
+  @override
+  String shelfScanAdding(int done, int total) {
+    return 'Ajout en cours ($done/$total)';
+  }
+
+  @override
+  String shelfScanAddedTitle(int count) {
+    return '$count livres ajoutés';
+  }
+
+  @override
+  String shelfScanAddedFailed(int count) {
+    return '$count n\'ont pas pu être ajoutés.';
+  }
+
+  @override
+  String get shelfScanStartTonight => 'Par lequel commences-tu ce soir ?';
+
+  @override
+  String get shelfScanDone => 'Terminer';
+
+  @override
+  String get shelfScanAnother => 'Scanner une autre étagère';
+
+  @override
+  String get shelfScanLimitReached =>
+      'Tu as atteint ta limite de scans d\'étagère ce mois-ci.';
+
+  @override
+  String get shelfScanSeePremium => 'Voir Premium';
+
+  @override
+  String get shelfScanError => 'Le scan a échoué. Réessaie dans un instant.';
+
+  @override
+  String get quickCommentGreatRead => 'Belle lecture ! 📚';
+
+  @override
+  String get quickCommentOnMyList => 'Il est dans ma liste 🔖';
+
+  @override
+  String get quickCommentDidYouLikeIt => 'Tu as aimé ?';
+
+  @override
+  String get quickCommentBravo => 'Bravo 👏';
+
+  @override
+  String get buddyReadTitle => 'Lire ensemble';
+
+  @override
+  String get buddyReadInviteCta => 'Lire ensemble';
+
+  @override
+  String get buddyReadInvited => 'Invitation envoyée';
+
+  @override
+  String buddyReadInviteSent(String name) {
+    return 'Invitation envoyée à $name';
+  }
+
+  @override
+  String get buddyReadInviteError => 'Impossible d\'envoyer l\'invitation.';
+
+  @override
+  String get buddyReadActionError =>
+      'Une erreur est survenue. Réessaie dans un instant.';
+
+  @override
+  String buddyReadInvitedYou(String name, String title) {
+    return '$name t\'invite à lire « $title » ensemble';
+  }
+
+  @override
+  String get buddyReadAccept => 'Accepter';
+
+  @override
+  String get buddyReadDecline => 'Refuser';
+
+  @override
+  String buddyReadWaiting(String name, String title) {
+    return 'En attente de $name pour lire « $title » ensemble';
+  }
+
+  @override
+  String get buddyReadCancelInvite => 'Annuler l\'invitation';
+
+  @override
+  String get buddyReadStop => 'Arrêter la lecture commune';
+
+  @override
+  String get buddyReadYou => 'Toi';
+
+  @override
+  String get buddyReadNotStarted => 'Pas encore commencé';
+
+  @override
+  String buddyReadPageProgress(int current, int total) {
+    return 'p. $current / $total';
+  }
+
+  @override
+  String buddyReadPageOnly(int current) {
+    return 'p. $current';
+  }
+
+  @override
+  String buddyReadMinutesWeek(int minutes) {
+    return '$minutes min cette semaine';
+  }
+
+  @override
+  String get challengeDuoTitle => 'Défi à deux';
+
+  @override
+  String challengeDuoRules(int minutes, int days) {
+    return '$minutes min par jour pendant $days jours';
+  }
+
+  @override
+  String challengeDuoCta(String name) {
+    return 'Défier $name';
+  }
+
+  @override
+  String challengeDuoInviteSent(String name) {
+    return 'Défi envoyé à $name';
+  }
+
+  @override
+  String get challengeDuoInviteError => 'Impossible d\'envoyer le défi.';
+
+  @override
+  String get challengeDuoActionError =>
+      'Une erreur est survenue. Réessaie dans un instant.';
+
+  @override
+  String challengeDuoInvitedYou(String name, int minutes, int days) {
+    return '$name te défie : $minutes min de lecture par jour pendant $days jours';
+  }
+
+  @override
+  String get challengeDuoAccept => 'Relever le défi';
+
+  @override
+  String get challengeDuoDecline => 'Refuser';
+
+  @override
+  String challengeDuoWaiting(String name) {
+    return 'En attente de $name';
+  }
+
+  @override
+  String get challengeDuoCancelInvite => 'Annuler le défi';
+
+  @override
+  String get challengeDuoStop => 'Abandonner le défi';
+
+  @override
+  String get challengeDuoYou => 'Toi';
+
+  @override
+  String challengeDuoDayOf(int current, int total) {
+    return 'Jour $current sur $total';
+  }
+
+  @override
+  String challengeDuoDaysProgress(int done, int total) {
+    return '$done / $total jours';
+  }
+
+  @override
+  String challengeDuoTodayLeft(int minutes) {
+    return 'Encore $minutes min aujourd\'hui';
+  }
+
+  @override
+  String get challengeDuoTodayDone => 'Objectif du jour atteint ✓';
+
+  @override
+  String get challengeDuoFinished => 'Défi terminé';
+
+  @override
+  String get challengeDuoSuccess => 'Défi réussi 🎉';
+
+  @override
+  String get challengeDuoProfilePending =>
+      'Défi envoyé · en attente de réponse';
+
+  @override
+  String challengeDuoProfileActive(int done, int total) {
+    return 'Défi en cours · $done / $total jours';
+  }
+
+  @override
+  String get importPastReadsTitle => 'Tu as déjà des livres lus ailleurs ?';
+
+  @override
+  String get importPastReadsBody =>
+      'Importe ton export Goodreads ou StoryGraph : tes livres rejoignent ta bibliothèque et tes stats, sans apparaître dans le feed de tes amis.';
+
+  @override
+  String get importPastReadsCta => 'Importer mes lectures';
+
+  @override
+  String get importPastReadsSettingsLabel =>
+      'Importer depuis Goodreads / StoryGraph';
+
+  @override
+  String get dataSection => 'Mes données';
 }

@@ -109,20 +109,29 @@ class _HeartButtonState extends State<_HeartButton>
 
   @override
   Widget build(BuildContext context) {
+    // Zone de tap ≥ 44 px (HIG/Material) autour d'une icône plus grande et
+    // plus contrastée ; le flux (tap = toggle, appui long = picker) est inchangé.
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: _handleTap,
       onLongPress: widget.onLongPress,
-      child: ScaleTransition(
-        scale: _scaleAnimation,
-        child: Icon(
-          widget.isActive ? Icons.favorite : Icons.favorite_border,
-          size: 22,
-          color: widget.isActive
-              ? Colors.red
-              : Theme.of(context)
-                  .colorScheme
-                  .onSurface
-                  .withValues(alpha: 0.4),
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: Center(
+          child: ScaleTransition(
+            scale: _scaleAnimation,
+            child: Icon(
+              widget.isActive ? Icons.favorite : Icons.favorite_border,
+              size: 28,
+              color: widget.isActive
+                  ? Colors.red
+                  : Theme.of(context)
+                      .colorScheme
+                      .onSurface
+                      .withValues(alpha: 0.65),
+            ),
+          ),
         ),
       ),
     );

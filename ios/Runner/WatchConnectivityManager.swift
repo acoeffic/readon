@@ -48,6 +48,9 @@ final class WatchConnectivityManager: NSObject, WCSessionDelegate {
     /// Cache de la couverture redimensionnée (évite de ré-encoder à chaque push).
     private var coverCacheKey: Int = 0
     private var coverCacheValue: String?
+    /// URL de la couverture qui a produit `coverCacheValue` : permet de reconnaître
+    /// le cache sans relire (et hasher) la couverture complète dans l'App Group.
+    private var coverCacheUrl: String = ""
 
     /// Notifie Flutter (via le MethodChannel, câblé dans AppDelegate) qu'une
     /// commande vient d'arriver. Toujours appelé sur le main thread.
@@ -126,9 +129,14 @@ final class WatchConnectivityManager: NSObject, WCSessionDelegate {
             NSLog("WatchConnectivity: updateApplicationContext a échoué: \(error)")
         }
 
-        // Si la Watch est joignable, on pousse aussi en temps réel.
+        // Si la Watch est joignable, on pousse aussi en temps réel — sans la
+        // couverture (elle voyage déjà dans le contexte ci-dessus et la Watch
+        // garde celle qu'elle a pour le même livre) : message bien plus léger,
+        // donc livré plus vite.
         if session.isReachable {
-            session.sendMessage(context, replyHandler: nil, errorHandler: { error in
+            var light = context
+            light.removeValue(forKey: "coverBase64")
+            session.sendMessage(light, replyHandler: nil, errorHandler: { error in
                 NSLog("WatchConnectivity: sendMessage état a échoué: \(error)")
             })
         }
@@ -137,7 +145,7 @@ final class WatchConnectivityManager: NSObject, WCSessionDelegate {
     /// Construit le contexte (livre + stats depuis l'App Group, état de session
     /// mémorisé). `ts` permet à la Watch d'ignorer un état plus ancien que celui
     /// déjà appliqué.
-    private func buildContext() -> [String: Any] {
+    private func buildContext(includeCover: Bool = true) -> [String: Any] {
         lock.lock()
         let s = lastSession ?? (false, false, "")
         lock.unlock()
@@ -155,17 +163,39 @@ final class WatchConnectivityManager: NSObject, WCSessionDelegate {
             "ts": Date().timeIntervalSince1970,
         ]
 
-        if let cover = resizedCoverBase64(from: d?.string(forKey: "coverBase64")) {
+        if includeCover, let cover = coverForContext(d) {
             context["coverBase64"] = cover
         }
         return context
+    }
+
+    /// Couverture prête à envoyer. Si l'URL de couverture n'a pas changé depuis
+    /// le dernier envoi, le cache est servi sans relire le gros base64 stocké
+    /// dans l'App Group (coûteux à chaque push).
+    private func coverForContext(_ d: UserDefaults?) -> String? {
+        let url = d?.string(forKey: "coverUrl") ?? ""
+        lock.lock()
+        if !url.isEmpty, url == coverCacheUrl, let cached = coverCacheValue {
+            lock.unlock()
+            return cached
+        }
+        lock.unlock()
+
+        guard let encoded = resizedCoverBase64(from: d?.string(forKey: "coverBase64")) else {
+            return nil
+        }
+        lock.lock()
+        coverCacheUrl = url
+        lock.unlock()
+        return encoded
     }
 
     /// Redimensionne la couverture (reste sous la limite de taille du contexte)
     /// et met le résultat en cache tant que la source ne change pas.
     private func resizedCoverBase64(from source: String?) -> String? {
         guard let base64 = source, !base64.isEmpty else { return nil }
-        let key = base64.count &* 31 &+ base64.prefix(64).hashValue &+ base64.suffix(64).hashValue
+        // utf8.count est O(1) ; String.count parcourait toute la chaîne.
+        let key = base64.utf8.count &* 31 &+ base64.prefix(64).hashValue &+ base64.suffix(64).hashValue
         lock.lock()
         if key == coverCacheKey, let cached = coverCacheValue {
             lock.unlock()
@@ -194,9 +224,13 @@ final class WatchConnectivityManager: NSObject, WCSessionDelegate {
         guard let command = payload["command"] as? String else { return ["ok": false] }
 
         // La Watch demande l'état courant : réponse immédiate, pas de file.
+        // L'état n'est construit qu'une fois et renvoyé dans la réponse (pas de
+        // push supplémentaire, qui doublait le trafic). La couverture est
+        // omise si la Watch indique déjà avoir celle de ce livre.
         if command == "sync" {
-            pushLastState()
-            return buildContext()
+            let title = defaults?.string(forKey: "currentBook") ?? ""
+            let have = payload["haveCoverFor"] as? String ?? ""
+            return buildContext(includeCover: have.isEmpty || have != title)
         }
 
         let id = payload["id"] as? String ?? UUID().uuidString

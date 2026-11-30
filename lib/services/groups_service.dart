@@ -3,6 +3,23 @@ import '../models/reading_group.dart';
 import '../models/feature_flags.dart';
 import 'subscription_service.dart';
 
+/// Retry une fois sur erreur réseau transitoire (socket périmé après retour
+/// d'arrière-plan sur iOS : "Bad file descriptor", errno 9).
+Future<T> _retryOnNetwork<T>(Future<T> Function() fn) async {
+  try {
+    return await fn();
+  } catch (e) {
+    final s = e.toString();
+    final transient = s.contains('SocketException') ||
+        s.contains('Bad file descriptor') ||
+        s.contains('Connection reset') ||
+        s.contains('Connection closed');
+    if (!transient) rethrow;
+    await Future.delayed(const Duration(milliseconds: 400));
+    return await fn();
+  }
+}
+
 class GroupsService {
   final SupabaseClient _supabase = Supabase.instance.client;
   final SubscriptionService _subscriptionService = SubscriptionService();
@@ -64,8 +81,8 @@ class GroupsService {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) throw Exception('User not authenticated');
 
-    final response = await _supabase
-        .rpc('get_user_groups', params: {'p_user_id': userId});
+    final response = await _retryOnNetwork(() => _supabase
+        .rpc('get_user_groups', params: {'p_user_id': userId}));
 
     return (response as List)
         .map((json) => ReadingGroup.fromJson(json))
@@ -77,10 +94,11 @@ class GroupsService {
     int limit = 20,
     int offset = 0,
   }) async {
-    final response = await _supabase.rpc('get_public_groups', params: {
-      'p_limit': limit,
-      'p_offset': offset,
-    });
+    final response = await _retryOnNetwork(
+        () => _supabase.rpc('get_public_groups', params: {
+              'p_limit': limit,
+              'p_offset': offset,
+            }));
 
     return (response as List)
         .map((json) => ReadingGroup.fromJson(json))

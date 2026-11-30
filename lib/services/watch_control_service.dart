@@ -21,6 +21,7 @@ import 'books_service.dart';
 import 'reading_session_service.dart';
 import 'session_pause_service.dart';
 import 'watch_session_draft_service.dart';
+import 'widget_service.dart';
 
 class WatchControlService {
   static final WatchControlService _instance = WatchControlService._internal();
@@ -44,6 +45,43 @@ class WatchControlService {
   bool _activeKnown = false;
   bool _pushing = false;
   bool _pushDirty = false;
+
+  /// Livre en cours (livre + page courante) mis en cache : le recalculer coûte
+  /// plusieurs allers-retours Supabase, or il est nécessaire pour démarrer une
+  /// session depuis la Watch. Invalidé à chaque changement de session et au
+  /// retour au premier plan (la page peut avoir été corrigée entre-temps) ;
+  /// TTL court en filet de sécurité.
+  Map<String, dynamic>? _cachedBook;
+  DateTime? _cachedBookAt;
+  Future<Map<String, dynamic>?>? _bookInFlight;
+  static const Duration _bookCacheTtl = Duration(seconds: 60);
+
+  Future<Map<String, dynamic>?> _currentBook({bool force = false}) {
+    if (!force) {
+      final at = _cachedBookAt;
+      if (_cachedBook != null &&
+          at != null &&
+          DateTime.now().difference(at) < _bookCacheTtl) {
+        return Future.value(_cachedBook);
+      }
+      final inflight = _bookInFlight;
+      if (inflight != null) return inflight;
+    }
+    final fetch = _books.getCurrentReadingBook().then((data) {
+      _cachedBook = data;
+      _cachedBookAt = data == null ? null : DateTime.now();
+      return data;
+    });
+    _bookInFlight = fetch;
+    return fetch.whenComplete(() {
+      if (identical(_bookInFlight, fetch)) _bookInFlight = null;
+    });
+  }
+
+  void _invalidateBook() {
+    _cachedBook = null;
+    _cachedBookAt = null;
+  }
 
   bool get _isIOS => defaultTargetPlatform == TargetPlatform.iOS;
 
@@ -74,14 +112,23 @@ class WatchControlService {
     // (démarrage / fin / annulation / pause / reprise) sans polling lourd.
     ReadingSessionService.activeSessionsVersion.addListener(_onSessionsChanged);
     ReadingSessionService.pauseStateVersion.addListener(_onPauseChanged);
+    // Préchauffe le livre en cours : le premier « Lancer » de la Watch n'attend
+    // alors pas les requêtes Supabase.
+    unawaited(_currentBook());
     // Pousse l'état initial pour que la Watch ne reste pas vide au démarrage.
     await pushState();
   }
 
   // Session créée / terminée / annulée : on relit l'état réel.
   void _onSessionsChanged() {
+    _invalidateBook();
+    // Pendant le traitement d'une commande Watch, c'est le handler qui met le
+    // cache de session à jour (session renvoyée par startSession, etc.) puis
+    // repousse l'état : relire le réseau ici ne ferait que doubler l'attente.
+    if (_handling) return;
     _activeKnown = false;
     pushState();
+    unawaited(_currentBook()); // préchauffe pour le prochain « Lancer »
   }
 
   // Pause / reprise : seule la pause change, le cache de session suffit
@@ -100,6 +147,9 @@ class WatchControlService {
   /// Repousse aussi l'état à la Watch (stats du jour, session) : au retour au
   /// premier plan, la Watch a pu rater un push pendant que l'app était suspendue.
   Future<void> pollNow() async {
+    // Retour au premier plan : la page courante a pu être corrigée (dialogue de
+    // rattrapage, saisie manuelle) — on ne se fie plus au cache.
+    _invalidateBook();
     await _pollOnce();
     await pushState();
   }
@@ -253,7 +303,7 @@ class WatchControlService {
     final existing = await _activeSession();
     if (existing != null) return; // déjà une session en cours
 
-    final data = await _books.getCurrentReadingBook();
+    final data = await _currentBook();
     if (data == null) return; // aucun livre en cours
 
     final book = data['book'] as Book;
@@ -261,11 +311,14 @@ class WatchControlService {
     final startPage = currentPage > 0 ? currentPage : 1;
 
     try {
-      await _sessions.startSession(
+      final started = await _sessions.startSession(
         bookId: book.id.toString(),
         manualPageNumber: startPage,
       );
-      _activeKnown = false; // relu au prochain push
+      // La session créée est directement connue : pas de relecture réseau
+      // avant de confirmer l'état à la Watch.
+      _cachedActive = started;
+      _activeKnown = true;
     } catch (e) {
       debugPrint('WatchControl.start error: $e');
     }
@@ -299,7 +352,10 @@ class WatchControlService {
     int endPage = session.startPage;
     String? bookTitle;
     try {
-      final data = await _books.getCurrentReadingBook();
+      // Lecture fraîche (la page a pu bouger, ex. progression Kindle). Rapide
+      // depuis la parallélisation de getCurrentReadingBook ; elle reste dans la
+      // durée enregistrée car end_time est pris à l'appel d'endSession.
+      final data = await _currentBook(force: true);
       final currentPage = (data?['current_page'] as int?) ?? 0;
       if (currentPage > endPage) endPage = currentPage;
       bookTitle = (data?['book'] as Book?)?.title;
@@ -312,6 +368,11 @@ class WatchControlService {
       );
       _cachedActive = null;
       _activeKnown = true;
+      _invalidateBook();
+      // Met à jour les stats (minutes du jour, flow, progression) dans l'App
+      // Group puis les repousse à la Watch : sans cela, un stop depuis la Watch
+      // laissait ses stats périmées jusqu'à la prochaine ouverture de l'app.
+      unawaited(WidgetService().updateWidget());
       await WatchSessionDraftService().save(WatchSessionDraft(
         sessionId: ended.id,
         startPage: ended.startPage,

@@ -28,7 +28,8 @@ enum AmazonClickSource {
   curatedList,
   chatCardChip,
   chatBuySheet,
-  searchPreview;
+  searchPreview,
+  seriesMissing;
 
   String get analyticsValue {
     switch (this) {
@@ -46,6 +47,8 @@ enum AmazonClickSource {
         return 'chat_buy_sheet';
       case AmazonClickSource.searchPreview:
         return 'search_preview';
+      case AmazonClickSource.seriesMissing:
+        return 'series_missing';
     }
   }
 }

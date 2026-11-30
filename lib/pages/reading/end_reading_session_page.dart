@@ -1,5 +1,6 @@
 // lib/pages/reading/end_reading_session_page.dart
 
+import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -12,6 +13,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../services/reading_session_service.dart';
 import '../../services/ocr_service.dart';
 import '../../services/books_service.dart';
+import '../../services/series_reminder_service.dart';
 import 'package:lexday/features/badges/services/badges_service.dart';
 import '../../services/flow_service.dart';
 import '../../services/lexday_sync_service.dart';
@@ -530,6 +532,9 @@ class _EndReadingSessionPageState extends State<EndReadingSessionPage> {
         if (bookIdInt != null) {
           try {
             await _booksService.updateBookStatus(bookIdInt, 'finished');
+            // Tome suivant de la série (rappel local lendemain 19h), non bloquant.
+            unawaited(SeriesReminderService.scheduleAfterFinish(
+                bookIdInt, AppLocalizations.of(context)));
           } catch (e) {
             debugPrint('Erreur updateBookStatus (non bloquante): $e');
           }

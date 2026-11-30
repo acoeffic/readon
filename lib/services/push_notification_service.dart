@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show PlatformDispatcher;
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -227,7 +228,12 @@ class PushNotificationService {
 
       await Supabase.instance.client
           .from('profiles')
-          .upsert({'id': userId, 'fcm_token': token});
+          .upsert({
+        'id': userId,
+        'fcm_token': token,
+        // Langue de l'app : les push/emails serveur sont localisés avec.
+        'locale': PlatformDispatcher.instance.locale.languageCode,
+      });
 
       debugPrint('FCM token saved');
     } catch (e) {

@@ -1,21 +1,38 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.44.4";
 
-// Récompense un parrainage : accorde 14 jours de premium au parrain ET au
-// filleul via un *promotional entitlement* RevenueCat, puis marque le
-// parrainage comme récompensé.
+// Récompense un parrainage via un *promotional entitlement* RevenueCat, puis
+// marque le parrainage comme récompensé.
 //
 // Appelée par le trigger SQL `trg_referral_reward_on_session` (service_role
 // en Bearer) quand le filleul termine sa première session de lecture.
-// Idempotente : on grant par `end_time_ms` (expiration absolue), donc une
-// ré-exécution ne fait que réappliquer la même date d'expiration.
+//
+// Règles (09/11/2026) :
+//  - Filleul : 14 jours à partir de max(maintenant, premium_until actuel).
+//  - Parrain : 14 jours, CUMULÉS sur son premium_until actuel (avant, un 2e
+//    parrainage rapproché ne rajoutait que la différence), plus un bonus aux
+//    paliers : 3e filleul récompensé → +30 j, 5e → +90 j.
+//  - Idempotence : le parrainage est « réclamé » atomiquement (pending →
+//    rewarded) AVANT les grants. Deux exécutions concurrentes ne peuvent donc
+//    pas récompenser deux fois, même si les jours se cumulent.
+//
+// 14/11/2026 : si RevenueCat échoue pour le FILLEUL (premier grant), le
+// parrainage repasse en `pending` — sinon il restait `rewarded` sans que
+// personne n'ait rien reçu, et le trigger ne retentait jamais. Il sera
+// retenté à la prochaine session terminée du filleul. Si seul le PARRAIN
+// échoue (après un retry), on ne revient PAS en arrière : le filleul a déjà
+// ses jours et un retry les cumulerait une 2e fois ; l'échec est loggué.
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 const RC_SECRET = Deno.env.get("REVENUECAT_SECRET_API_KEY");
-// Identifiant de ton entitlement RevenueCat (celui qui débloque le premium).
+// Identifiant de l'entitlement RevenueCat qui débloque le premium.
 const RC_ENTITLEMENT = Deno.env.get("REVENUECAT_ENTITLEMENT_ID") ?? "premium";
 const REWARD_DAYS = Number(Deno.env.get("REFERRAL_REWARD_DAYS") ?? "14");
+const BONUS_DAYS_AT_3 = Number(Deno.env.get("REFERRAL_BONUS_DAYS_3") ?? "30");
+const BONUS_DAYS_AT_5 = Number(Deno.env.get("REFERRAL_BONUS_DAYS_5") ?? "90");
+
+const DAY_MS = 86400000;
 
 if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
   throw new Error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
@@ -59,7 +76,9 @@ async function grantPromo(appUserId: string, endTimeMs: number): Promise<boolean
     body: JSON.stringify({ end_time_ms: endTimeMs }),
   });
   if (!res.ok) {
-    console.error(`RevenueCat grant failed for ${appUserId}: ${res.status} ${await res.text()}`);
+    console.error(
+      `RevenueCat grant failed for ${appUserId} (entitlement "${RC_ENTITLEMENT}"): ${res.status} ${await res.text()}`,
+    );
     return false;
   }
   return true;
@@ -83,73 +102,125 @@ serve(async (req) => {
     global: { fetch },
   });
 
+  /** premium_until courant (ms) du profil, 0 si absent ou passé. */
+  async function premiumUntilMs(uid: string): Promise<number> {
+    const { data: p } = await supabase
+      .from("profiles")
+      .select("premium_until")
+      .eq("id", uid)
+      .maybeSingle();
+    const t = p?.premium_until ? new Date(p.premium_until).getTime() : 0;
+    return Number.isFinite(t) ? t : 0;
+  }
+
+  /** Accorde `days` jours EN PLUS du premium actuel, et miroite le profil. */
+  async function extendPremium(uid: string, days: number): Promise<{ ok: boolean; untilMs: number }> {
+    const base = Math.max(Date.now(), await premiumUntilMs(uid));
+    const untilMs = base + days * DAY_MS;
+    const ok = await grantPromo(uid, untilMs);
+    if (ok) {
+      await supabase
+        .from("profiles")
+        .update({ is_premium: true, premium_until: new Date(untilMs).toISOString() })
+        .eq("id", uid);
+    }
+    return { ok, untilMs };
+  }
+
+  // Parrainage réclamé, et indicateur « le filleul a déjà reçu ses jours »
+  // (dernier point où l'on peut encore annuler la réclamation sans risque).
+  let claimedId: number | null = null;
+  let referredGranted = false;
+
+  /** Rend le parrainage réclamable à nouveau (aucun jour n'a été accordé). */
+  async function releaseClaim() {
+    if (claimedId == null || referredGranted) return;
+    const { error } = await supabase
+      .from("referrals")
+      .update({ status: "pending", rewarded_at: null })
+      .eq("id", claimedId)
+      .eq("status", "rewarded");
+    if (error) console.error("releaseClaim error:", error);
+  }
+
   try {
     const { referred_id } = await req.json();
     if (!referred_id) {
       return jsonResponse({ error: "referred_id requis" }, 400);
     }
 
-    // Parrainage en attente pour ce filleul ?
+    // Réclamation atomique : seul l'appel qui fait passer pending → rewarded
+    // poursuit. Évite tout double octroi (les jours se cumulent désormais).
     const { data: referral } = await supabase
       .from("referrals")
-      .select("id, referrer_id, referred_id, status")
+      .update({ status: "rewarded", rewarded_at: new Date().toISOString() })
       .eq("referred_id", referred_id)
       .eq("status", "pending")
+      .select("id, referrer_id, referred_id")
       .maybeSingle();
 
     if (!referral) {
       return jsonResponse({ skipped: true, reason: "no_pending_referral" });
     }
+    claimedId = referral.id;
 
-    const endTimeMs = Date.now() + REWARD_DAYS * 86400000;
-    const endIso = new Date(endTimeMs).toISOString();
+    // Rang de CE parrainage parmi les récompensés du parrain, ordonnés par
+    // (rewarded_at, id) : déterministe même si deux réclamations du même
+    // parrain s'exécutent en parallèle (un simple count les verrait toutes
+    // deux au même rang et sauterait ou doublerait un palier).
+    const { data: rewardedRows } = await supabase
+      .from("referrals")
+      .select("id")
+      .eq("referrer_id", referral.referrer_id)
+      .eq("status", "rewarded")
+      .order("rewarded_at", { ascending: true })
+      .order("id", { ascending: true });
+    const position = (rewardedRows ?? []).findIndex(
+      (r: { id: unknown }) => r.id === referral.id,
+    );
+    const rewardedCount = position >= 0 ? position + 1 : (rewardedRows?.length ?? 1);
 
-    // Grant aux deux (idempotent via end_time_ms).
-    const okReferrer = await grantPromo(referral.referrer_id, endTimeMs);
-    const okReferred = await grantPromo(referral.referred_id, endTimeMs);
+    // `===` et non `>=` : chaque palier ne se déclenche qu'une fois.
+    let bonusDays = 0;
+    if (rewardedCount === 3) bonusDays = BONUS_DAYS_AT_3;
+    else if (rewardedCount === 5) bonusDays = BONUS_DAYS_AT_5;
 
-    // Miroir immédiat du cache profiles pour que l'app reflète le premium
-    // sans attendre la resync RevenueCat. On n'écrase pas un premium plus long.
-    for (const [uid, ok] of [
-      [referral.referrer_id, okReferrer],
-      [referral.referred_id, okReferred],
-    ] as [string, boolean][]) {
-      if (!ok) continue;
-      const { data: p } = await supabase
-        .from("profiles")
-        .select("premium_until")
-        .eq("id", uid)
-        .maybeSingle();
-      const current = p?.premium_until ? new Date(p.premium_until).getTime() : 0;
-      const until = Math.max(current, endTimeMs);
-      await supabase
-        .from("profiles")
-        .update({ is_premium: true, premium_until: new Date(until).toISOString() })
-        .eq("id", uid);
-    }
-
-    // Si un grant a échoué, on laisse le parrainage en « pending » pour qu'un
-    // prochain appel puisse le retenter (sinon la récompense serait perdue).
-    if (!okReferrer || !okReferred) {
+    // 1) Filleul d'abord : en cas d'échec, rien n'est accordé → on annule.
+    const referredResult = await extendPremium(referral.referred_id, REWARD_DAYS);
+    if (!referredResult.ok) {
+      await releaseClaim();
       return jsonResponse(
-        { success: false, referrer_ok: okReferrer, referred_ok: okReferred },
+        { success: false, reason: "referred_grant_failed", retry: "next_session" },
         502,
       );
     }
+    referredGranted = true;
 
-    await supabase
-      .from("referrals")
-      .update({ status: "rewarded", rewarded_at: new Date().toISOString() })
-      .eq("id", referral.id);
+    // 2) Parrain : un retry, mais jamais d'annulation (le filleul est servi).
+    const referrerDays = REWARD_DAYS + bonusDays;
+    let referrerResult = await extendPremium(referral.referrer_id, referrerDays);
+    if (!referrerResult.ok) {
+      referrerResult = await extendPremium(referral.referrer_id, referrerDays);
+    }
+    if (!referrerResult.ok) {
+      console.error(
+        `REFERRER GRANT FAILED — referral ${referral.id}, parrain ${referral.referrer_id}, ${referrerDays} j à accorder manuellement`,
+      );
+    }
 
     return jsonResponse({
       success: true,
-      granted_until: endIso,
-      referrer_ok: okReferrer,
-      referred_ok: okReferred,
+      rewarded_count: rewardedCount,
+      referrer_days: referrerDays,
+      bonus_days: bonusDays,
+      referrer_until: new Date(referrerResult.untilMs).toISOString(),
+      referred_until: new Date(referredResult.untilMs).toISOString(),
+      referrer_ok: referrerResult.ok,
+      referred_ok: referredResult.ok,
     });
   } catch (error) {
     console.error("grant-referral-reward error:", error);
+    await releaseClaim();
     return jsonResponse({ error: "Erreur interne" }, 500);
   }
 });

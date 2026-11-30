@@ -81,12 +81,12 @@ class _CommentsSheetState extends State<CommentsSheet> {
     return [for (final root in rootOrder) ...grouped[root]!];
   }
 
-  Future<void> _sendComment() async {
+  Future<void> _sendComment({String? preset}) async {
     if (Supabase.instance.client.auth.currentUser == null) {
       await showRequireAccountSheet(context, source: 'send_comment');
       return;
     }
-    final content = _controller.text.trim();
+    final content = (preset ?? _controller.text).trim();
     if (content.isEmpty || _isSending) return;
 
     setState(() => _isSending = true);
@@ -100,7 +100,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
     if (!mounted) return;
 
     if (comment != null) {
-      _controller.clear();
+      if (preset == null) _controller.clear();
       setState(() {
         _comments = _sortThreaded([..._comments, comment]);
         _replyingTo = null;
@@ -118,20 +118,17 @@ class _CommentsSheetState extends State<CommentsSheet> {
     }
   }
 
-  String _getTimeAgo(DateTime dateTime) {
+  String _getTimeAgo(DateTime dateTime, AppLocalizations l10n) {
     final difference = DateTime.now().difference(dateTime);
 
     if (difference.inSeconds < 60) {
-      return 'À l\'instant';
+      return l10n.justNow;
     } else if (difference.inMinutes < 60) {
-      return 'Il y a ${difference.inMinutes} min';
+      return l10n.timeAgoMinutes(difference.inMinutes);
     } else if (difference.inHours < 24) {
-      return 'Il y a ${difference.inHours}h';
-    } else if (difference.inDays < 7) {
-      return 'Il y a ${difference.inDays}j';
+      return l10n.timeAgoHours(difference.inHours);
     } else {
-      final weeks = (difference.inDays / 7).floor();
-      return 'Il y a ${weeks}sem';
+      return l10n.timeAgoDays(difference.inDays);
     }
   }
 
@@ -211,12 +208,47 @@ class _CommentsSheetState extends State<CommentsSheet> {
             // Bandeau "Réponse à X"
             if (_replyingTo != null) _buildReplyBanner(isDark, l10n),
 
+            // Réponses rapides : 1 tap pour commenter (abaisse la friction)
+            if (!_isLoading && _replyingTo == null)
+              _buildQuickComments(isDark, l10n),
+
             // Input bar
             _buildInputBar(isDark, l10n),
             SizedBox(height: keyboardHeight),
           ],
         );
       },
+    );
+  }
+
+  Widget _buildQuickComments(bool isDark, AppLocalizations l10n) {
+    final suggestions = [
+      l10n.quickCommentGreatRead,
+      l10n.quickCommentOnMyList,
+      l10n.quickCommentDidYouLikeIt,
+      l10n.quickCommentBravo,
+    ];
+    return SizedBox(
+      height: 44,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        itemCount: suggestions.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final text = suggestions[index];
+          return ActionChip(
+            label: Text(text, style: const TextStyle(fontSize: 13)),
+            onPressed: _isSending ? null : () => _sendComment(preset: text),
+            backgroundColor: AppColors.primary.withValues(
+              alpha: isDark ? 0.18 : 0.1,
+            ),
+            side: BorderSide.none,
+            shape: const StadiumBorder(),
+            visualDensity: VisualDensity.compact,
+          );
+        },
+      ),
     );
   }
 
@@ -300,7 +332,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      _getTimeAgo(comment.createdAt),
+                      _getTimeAgo(comment.createdAt, l10n),
                       style: TextStyle(
                         fontSize: 12,
                         color: Theme.of(context)

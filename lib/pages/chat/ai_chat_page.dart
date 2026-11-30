@@ -66,6 +66,9 @@ class _AiChatPageState extends State<AiChatPage> {
   final Map<String, GoogleBook?> _verified = {};
   final Set<String> _verifying = {};
 
+  /// Feedback déjà donné sur les cartes de recommandation (rec_id → statut).
+  final Map<int, String> _recStatus = {};
+
   /// Livre en cours / dernier livre terminé : sert aux amorces de l'accueil.
   String? _readingTitle;
   String? _finishedTitle;
@@ -155,9 +158,21 @@ class _AiChatPageState extends State<AiChatPage> {
       _scrollToBottom();
       final assistant = messages.where((m) => m.role == 'assistant').toList();
       for (final m in assistant.reversed.take(2)) {
-        _verifyMentions(m.content);
+        // Les messages structurés sont déjà vérifiés côté serveur.
+        if (m.recommendations.isEmpty) _verifyMentions(m.content);
       }
+      _loadRecStatuses(messages);
     }
+  }
+
+  Future<void> _loadRecStatuses(List<AiMessage> messages) async {
+    final ids = <int>[
+      for (final m in messages)
+        for (final r in m.recommendations)
+          if (r.recId != null) r.recId!,
+    ];
+    final statuses = await _chatService.getRecommendationStatuses(ids);
+    if (mounted && statuses.isNotEmpty) setState(() => _recStatus.addAll(statuses));
   }
 
   static String _mentionKey(String title, String author) =>
@@ -235,21 +250,31 @@ class _AiChatPageState extends State<AiChatPage> {
       if (mounted) {
         final newConvId = result['conversation_id'] as int?;
         final aiResponse = result['message'] as String? ?? '';
+        final meta = result['metadata'];
+        final aiMessage = AiMessage(
+          id: (result['message_id'] as num?)?.toInt() ?? -2,
+          conversationId: _conversationId ?? -1,
+          role: 'assistant',
+          content: aiResponse,
+          createdAt: DateTime.now(),
+          metadata: meta is Map ? Map<String, dynamic>.from(meta) : null,
+        );
 
         setState(() {
           _conversationId = newConvId ?? _conversationId;
-          _messages.add(AiMessage(
-            id: -2,
-            conversationId: _conversationId ?? -1,
-            role: 'assistant',
-            content: aiResponse,
-            createdAt: DateTime.now(),
-          ));
+          _messages.add(aiMessage);
           _isSending = false;
         });
         _scrollToBottom();
         _loadMessageQuota();
-        _verifyMentions(aiResponse);
+        if (aiMessage.recommendations.isEmpty) {
+          _verifyMentions(aiResponse);
+        } else {
+          for (final r in aiMessage.recommendations) {
+            RecoEventsService.trackRaw('shown', 'chat',
+                title: r.title, author: r.author);
+          }
+        }
       }
     } on ChatLimitReachedException {
       if (mounted) {
@@ -315,15 +340,18 @@ class _AiChatPageState extends State<AiChatPage> {
                                 }
                                 final msg = _messages[index];
                                 final bubble = _buildMessageBubble(msg, isDark);
-                                if (index == _messages.length - 1 &&
-                                    _showFollowUps(msg)) {
-                                  return Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [bubble, _buildFollowUps()],
-                                  );
-                                }
-                                return bubble;
+                                final cards = _buildRecommendationCards(msg, isDark);
+                                final followUps = index == _messages.length - 1 &&
+                                    _showFollowUps(msg);
+                                if (cards.isEmpty && !followUps) return bubble;
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    bubble,
+                                    ...cards,
+                                    if (followUps) _buildFollowUps(),
+                                  ],
+                                );
                               },
                             ),
             ),
@@ -631,6 +659,8 @@ class _AiChatPageState extends State<AiChatPage> {
 
   Widget _buildMessageBubble(AiMessage message, bool isDark) {
     final isUser = message.isUser;
+    final shownText = isUser ? message.content : message.bubbleText;
+    if (shownText.isEmpty) return const SizedBox.shrink();
     final textColor = isUser
         ? Colors.white
         : isDark
@@ -673,9 +703,148 @@ class _AiChatPageState extends State<AiChatPage> {
                   height: 1.4,
                 ),
               )
-            : _buildRichMessageText(message.content, textColor),
+            : _buildRichMessageText(shownText, textColor),
       ),
     );
+  }
+
+  /// Cartes des livres recommandés (réponses structurées de Muse). Une carte
+  /// refusée ("Pas pour moi") disparaît ; "Déjà lu" la grise.
+  List<Widget> _buildRecommendationCards(AiMessage message, bool isDark) {
+    if (!message.isAssistant) return const [];
+    return [
+      for (final rec in message.recommendations)
+        if (_recStatus[rec.recId] != 'dismissed') _buildRecommendationCard(rec, isDark),
+    ];
+  }
+
+  Widget _buildRecommendationCard(MuseBookRec rec, bool isDark) {
+    final l = AppLocalizations.of(context);
+    final status = rec.recId != null ? _recStatus[rec.recId] : null;
+    final done = status == 'already_read';
+    final muted = (isDark ? AppColors.textSecondaryDark : Colors.black54);
+    return Opacity(
+      opacity: done ? 0.55 : 1,
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: AppSpace.xs),
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.9,
+        ),
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.surfaceDark : Colors.white,
+          borderRadius: BorderRadius.circular(AppRadius.l),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 4,
+              offset: const Offset(0, 1),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(AppRadius.l),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.l),
+            onTap: () => _onBookMentionTap(rec.title, rec.author),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpace.s + 2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CachedBookCover(
+                        imageUrl: rec.coverUrl,
+                        googleId: rec.googleId,
+                        title: rec.title,
+                        author: rec.author,
+                        width: 56,
+                        height: 84,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      const SizedBox(width: AppSpace.s + 2),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              rec.title,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                height: 1.25,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              rec.pageCount != null
+                                  ? '${rec.author} · ${rec.pageCount} p.'
+                                  : rec.author,
+                              style: TextStyle(fontSize: 12, color: muted),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            if (rec.reason.isNotEmpty) ...[
+                              const SizedBox(height: AppSpace.xs + 2),
+                              Text(
+                                rec.reason,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  height: 1.35,
+                                  color: isDark
+                                      ? AppColors.textPrimaryDark
+                                      : Colors.black87,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (rec.recId != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpace.xs),
+                      child: Row(
+                        children: [
+                          TextButton.icon(
+                            onPressed: done
+                                ? null
+                                : () => _onRecFeedback(rec, 'already_read'),
+                            icon: const Icon(Icons.check_circle_outline, size: 16),
+                            label: Text(l.museAlreadyRead,
+                                style: const TextStyle(fontSize: 12)),
+                          ),
+                          TextButton.icon(
+                            onPressed: () => _onRecFeedback(rec, 'dismissed'),
+                            icon: const Icon(Icons.not_interested, size: 16),
+                            label: Text(l.museNotForMe,
+                                style: const TextStyle(fontSize: 12)),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _onRecFeedback(MuseBookRec rec, String status) async {
+    final id = rec.recId;
+    if (id == null) return;
+    setState(() => _recStatus[id] = status);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context).museFeedbackNoted)),
+    );
+    await _chatService.setRecommendationFeedback(id, status);
   }
 
   /// Construit un RichText qui rend les mentions de livres ("Titre" de Auteur) cliquables

@@ -62,6 +62,9 @@ function divider() {
 interface Theme { title: string; description: string }
 interface Quote { text: string; page: number | null; comment: string }
 interface ReadingSheet {
+  summary?: string;
+  takeaways?: string[];
+  reader_questions?: string[];
   themes: Theme[];
   quotes: Quote[];
   progression: string;
@@ -71,6 +74,24 @@ interface ReadingSheet {
 
 function buildNotionBlocks(sheet: ReadingSheet): Record<string, unknown>[] {
   const blocks: Record<string, unknown>[] = [];
+
+  // Summary
+  if (sheet.summary) {
+    blocks.push(paragraph(sheet.summary));
+  }
+
+  // Takeaways
+  if (sheet.takeaways && sheet.takeaways.length > 0) {
+    blocks.push(heading2("Idées à retenir"));
+    for (const t of sheet.takeaways) {
+      blocks.push({
+        object: "block",
+        type: "bulleted_list_item",
+        bulleted_list_item: { rich_text: richText(t) },
+      });
+    }
+    blocks.push(divider());
+  }
 
   // Themes
   if (sheet.themes?.length > 0) {
@@ -89,6 +110,19 @@ function buildNotionBlocks(sheet: ReadingSheet): Record<string, unknown>[] {
       blocks.push(quoteBlock(quote.text));
       const pageInfo = quote.page ? ` (p. ${quote.page})` : "";
       if (quote.comment) blocks.push(paragraph(`${quote.comment}${pageInfo}`));
+    }
+    blocks.push(divider());
+  }
+
+  // Reader questions
+  if (sheet.reader_questions && sheet.reader_questions.length > 0) {
+    blocks.push(heading2("Questions ouvertes"));
+    for (const q of sheet.reader_questions) {
+      blocks.push({
+        object: "block",
+        type: "bulleted_list_item",
+        bulleted_list_item: { rich_text: richText(q) },
+      });
     }
     blocks.push(divider());
   }

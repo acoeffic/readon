@@ -62,7 +62,10 @@ class _GroupsPageState extends State<GroupsPage> {
       if (!mounted) return;
       setState(() => _isLoadingMyGroups = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur: $e')),
+        SnackBar(
+            content: Text(e.toString().contains('SocketException')
+                ? 'Connexion instable, réessaie dans un instant.'
+                : 'Erreur: $e')),
       );
     }
   }
@@ -80,7 +83,10 @@ class _GroupsPageState extends State<GroupsPage> {
       if (!mounted) return;
       setState(() => _isLoadingPublic = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur: $e')),
+        SnackBar(
+            content: Text(e.toString().contains('SocketException')
+                ? 'Connexion instable, réessaie dans un instant.'
+                : 'Erreur: $e')),
       );
     }
   }

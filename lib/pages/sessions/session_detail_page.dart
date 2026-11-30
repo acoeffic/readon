@@ -811,7 +811,11 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
                   Row(
                     children: [
                       Text(
-                        _formatTime(startTime),
+                        // Session Kindle : l'heure réelle de lecture est
+                        // inconnue (c'est celle de la synchro) → pas d'heure.
+                        widget.session.isFromKindle
+                            ? '--:--'
+                            : _formatTime(startTime),
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
@@ -834,7 +838,9 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
                       Text('\u{1F4C5}', style: const TextStyle(fontSize: 14)),
                       const SizedBox(width: 4),
                       Text(
-                        '${_formatDateFull(startTime)} \u00B7 ${_getDayPeriod(startTime)}',
+                        widget.session.isFromKindle
+                            ? _formatDateFull(startTime)
+                            : '${_formatDateFull(startTime)} \u00B7 ${_getDayPeriod(startTime)}',
                         style: TextStyle(
                           fontSize: 12,
                           color: subtitleColor,
@@ -894,7 +900,9 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
               ),
               const SizedBox(width: 14),
               Text(
-                endTime != null ? _formatTime(endTime) : '--:--',
+                endTime != null && !widget.session.isFromKindle
+                    ? _formatTime(endTime)
+                    : '--:--',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,

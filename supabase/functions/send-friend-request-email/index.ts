@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { normLang } from "../_shared/i18n.ts";
+import { FRIEND_TX } from "../_shared/email_i18n.ts";
 
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
@@ -75,7 +77,7 @@ serve(async (req) => {
 
     // Profils
     const [{ data: recipient }, { data: sender }] = await Promise.all([
-      supabase.from("profiles").select("display_name, email_friend_requests").eq("id", recipientId).single(),
+      supabase.from("profiles").select("display_name, email_friend_requests, locale").eq("id", recipientId).single(),
       supabase.from("profiles").select("display_name").eq("id", senderId).single(),
     ]);
 
@@ -95,15 +97,17 @@ serve(async (req) => {
       return new Response("No email found", { status: 200 });
     }
 
-    const senderName = escapeHtml(sender.display_name ?? "Un lecteur");
-    const recipientName = escapeHtml(recipient.display_name ?? "Lecteur");
+    const lang = normLang(recipient.locale);
+    const tx = FRIEND_TX[lang];
+    const senderName = escapeHtml(sender.display_name ?? tx.unknownSender);
+    const recipientName = escapeHtml(recipient.display_name ?? tx.reader);
     const senderInitial = escapeHtml(
       (sender.display_name?.charAt(0) ?? "?").toUpperCase(),
     );
 
     const htmlContent = `
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="${lang}">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
 <body style="margin:0;padding:0;background:#F0E8D8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
 <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px;">
@@ -115,8 +119,8 @@ serve(async (req) => {
   </td></tr>
 
   <tr><td style="background:#FAF3E8;padding:36px 32px 28px;border-left:1px solid rgba(107,152,141,0.15);border-right:1px solid rgba(107,152,141,0.15);">
-    <p style="font-size:13px;font-weight:500;color:#6B988D;letter-spacing:0.08em;text-transform:uppercase;margin:0 0 10px 0;">Nouvelle demande d'ami</p>
-    <h1 style="font-size:26px;font-weight:400;color:#1a1a1a;margin:0 0 24px 0;line-height:1.3;">${senderName} veut<br>te suivre sur LexDay</h1>
+    <p style="font-size:13px;font-weight:500;color:#6B988D;letter-spacing:0.08em;text-transform:uppercase;margin:0 0 10px 0;">${tx.kicker}</p>
+    <h1 style="font-size:26px;font-weight:400;color:#1a1a1a;margin:0 0 24px 0;line-height:1.3;">${tx.headline(senderName)}</h1>
 
     <table width="100%" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;border:0.5px solid rgba(0,0,0,0.07);margin-bottom:28px;">
       <tr><td style="padding:18px 20px;">
@@ -124,27 +128,27 @@ serve(async (req) => {
           <td style="width:52px;height:52px;border-radius:50%;background:#6B988D;text-align:center;vertical-align:middle;font-size:20px;font-weight:500;color:#FAF3E8;">${senderInitial}</td>
           <td style="padding-left:16px;">
             <div style="font-size:16px;font-weight:500;color:#1a1a1a;">${senderName}</div>
-            <div style="font-size:13px;color:#999;margin-top:2px;">souhaite suivre tes lectures</div>
+            <div style="font-size:13px;color:#999;margin-top:2px;">${tx.sub}</div>
           </td>
         </tr></table>
       </td></tr>
     </table>
 
     <p style="font-size:15px;color:#555;line-height:1.7;margin:0 0 28px 0;">
-      Salut <strong style="color:#1a1a1a;">${recipientName}</strong>&nbsp;! Accepte la demande pour partager vos lectures, commenter vos sessions et vous motiver mutuellement.
+      ${tx.hello(recipientName)} ${tx.body}
     </p>
 
     <p style="text-align:center;margin:0 0 12px 0;">
-      <a href="https://www.lexday.fr/redirect?to=friends/requests" style="display:inline-block;background:#6B988D;color:#FAF3E8;text-decoration:none;font-size:15px;font-weight:500;padding:14px 36px;border-radius:50px;">Accepter la demande</a>
+      <a href="https://www.lexday.fr/redirect?to=friends/requests" style="display:inline-block;background:#6B988D;color:#FAF3E8;text-decoration:none;font-size:15px;font-weight:500;padding:14px 36px;border-radius:50px;">${tx.cta}</a>
     </p>
     <p style="text-align:center;margin:0;">
-      <a href="https://www.lexday.fr/redirect?to=friends/requests" style="font-size:13px;color:#6B988D;text-decoration:none;">Refuser</a>
+      <a href="https://www.lexday.fr/redirect?to=friends/requests" style="font-size:13px;color:#6B988D;text-decoration:none;">${tx.decline}</a>
     </p>
   </td></tr>
 
   <tr><td style="background:#F0E8D8;padding:20px 32px;border-radius:0 0 12px 12px;border:0.5px solid rgba(107,152,141,0.15);border-top:none;text-align:center;">
-    <p style="font-size:12px;color:#6B988D;font-style:italic;margin:0 0 8px 0;">Lis. Partage. Reviens demain.</p>
-    <p style="font-size:11px;color:#999;margin:0;line-height:1.6;">Tu reçois cet email car les notifications sont activées sur LexDay.<br>Tu peux les désactiver dans les réglages de l'app.</p>
+    <p style="font-size:12px;color:#6B988D;font-style:italic;margin:0 0 8px 0;">${tx.tagline}</p>
+    <p style="font-size:11px;color:#999;margin:0;line-height:1.6;">${tx.footer}</p>
   </td></tr>
 
 </table>
@@ -161,7 +165,7 @@ serve(async (req) => {
       body: JSON.stringify({
         from: "LexDay <hello@lexday.fr>",
         to: recipientEmail,
-        subject: `${sender.display_name} veut t'ajouter comme ami sur LexDay`,
+        subject: tx.subject(sender.display_name ?? tx.unknownSender),
         html: htmlContent,
       }),
     });

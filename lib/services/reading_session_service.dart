@@ -11,6 +11,7 @@ import 'analytics_service.dart';
 import 'books_service.dart';
 import 'challenge_service.dart';
 import 'first_session_reminder_service.dart';
+import 'series_reminder_service.dart';
 import 'last_page_cache.dart';
 import 'live_activity_service.dart';
 import 'ocr_service.dart';
@@ -120,6 +121,7 @@ class ReadingSessionService {
   }) async {
     // Il lit : le rappel « reprends ton livre » de l'onboarding n'a plus lieu d'être.
     unawaited(FirstSessionReminderService.cancel());
+    unawaited(SeriesReminderService.cancel());
     try {
       int? pageNumber = manualPageNumber;
 
@@ -518,8 +520,9 @@ class ReadingSessionService {
           pagesRead: session.pagesRead,
           durationMinutes: session.durationMinutes,
         );
-      } catch (_) {
+      } catch (e, st) {
         // Ne pas bloquer la fin de session si la mise à jour des défis échoue
+        AnalyticsService().reportError('challenge_progress_end_session', e, stack: st);
       }
 
       _notifyActiveSessionsChanged();
@@ -928,7 +931,14 @@ class ReadingSessionService {
           pagesRead: session.pagesRead,
           durationMinutes: session.durationMinutes,
         );
-      } catch (_) {}
+      } catch (e, st) {
+        AnalyticsService().reportError(
+          'challenge_progress_past_session',
+          e,
+          stack: st,
+          extra: {'source': source ?? 'manual'},
+        );
+      }
 
       _notifyActiveSessionsChanged();
       return session;
@@ -989,8 +999,9 @@ class ReadingSessionService {
             pagesRead: deltaPages,
             durationMinutes: 0,
           );
-        } catch (_) {
+        } catch (e, st) {
           // Ne pas bloquer la correction si la mise à jour des défis échoue.
+          AnalyticsService().reportError('challenge_progress_edit_session', e, stack: st);
         }
       }
 

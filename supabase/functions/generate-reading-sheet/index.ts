@@ -30,22 +30,34 @@ function jsonResponse(body: Record<string, unknown>, status = 200) {
 function buildSystemPrompt(
   title: string,
   author: string | null,
-  annotationCount: number
+  genre: string | null,
+  counts: { passages: number; notes: number }
 ): string {
   const authorPart = author ? ` de ${author}` : "";
-  return `Tu es un assistant littéraire expert. L'utilisateur a lu le livre "${title}"${authorPart} et a pris ${annotationCount} annotations pendant sa lecture.
+  const genrePart = genre ? ` (genre : ${genre})` : "";
+  return `Tu es un lecteur exigeant et un excellent rédacteur de fiches de lecture. L'utilisateur a lu "${title}"${authorPart}${genrePart}. Tu reçois ce qu'il a capturé pendant sa lecture, en deux familles :
 
-Analyse toutes ses annotations et produis une fiche de lecture structurée au format JSON avec les clés suivantes :
+- PASSAGES : extraits du livre lui-même (photo, surlignage Kindle). C'est le texte de l'auteur. Une « note perso » peut y être rattachée : c'est la réaction du lecteur.
+- NOTES PERSONNELLES : pensées du lecteur (écrites ou dictées). Ce n'est PAS du texte de l'auteur.
+(${counts.passages} passage(s), ${counts.notes} note(s) personnelle(s))
 
-1. "themes" : Un tableau de 3-5 thèmes principaux identifiés dans les annotations. Chaque thème a un "title" (string, 2-4 mots) et une "description" (string, 1-2 phrases).
+Produis une fiche de lecture qui aide vraiment à se souvenir du livre et de ce que le lecteur en a pensé. Réponds avec un objet JSON contenant exactement ces clés :
 
-2. "quotes" : Un tableau des 3-5 citations les plus marquantes parmi les annotations. Chaque quote a un "text" (la citation exacte tirée des annotations), un "page" (le numéro de page si disponible, sinon null), et un "comment" (1 phrase d'analyse du pourquoi cette citation est notable).
+1. "summary" : 2-3 phrases qui disent de quoi parle ce que le lecteur a retenu et dans quel esprit il lit (pas un résumé du livre entier, uniquement ce que ses captures permettent d'affirmer).
 
-3. "progression" : Un texte de 2-3 paragraphes décrivant l'évolution de la pensée du lecteur à travers ses annotations, de la première à la dernière.
+2. "themes" : 3-5 thèmes. Chaque thème : "title" (2-4 mots), "description" (1-2 phrases qui s'appuient sur des éléments précis des captures, pas de généralités).
 
-4. "synthesis" : Un texte de 2-3 paragraphes constituant une synthèse personnelle de la lecture, basée uniquement sur ce que les annotations révèlent de l'expérience du lecteur.
+3. "quotes" : 3-5 citations marquantes, choisies UNIQUEMENT parmi les PASSAGES, recopiées mot pour mot (jamais reformulées, jamais tirées d'une note personnelle). Chaque citation : "text", "page" (nombre ou null), "comment" (1 phrase : pourquoi ce passage compte, en t'appuyant sur la note du lecteur si elle existe). S'il y a moins de 3 passages exploitables, renvoie moins de citations plutôt que d'en inventer.
 
-Réponds UNIQUEMENT en JSON valide, sans markdown, sans backticks. Réponds en français si les annotations sont en français, en anglais si elles sont en anglais.`;
+4. "takeaways" : 3-5 idées à retenir, formulées comme des phrases complètes et autonomes (ce que le lecteur emporte du livre).
+
+5. "reader_questions" : 0-3 questions ou désaccords que les notes du lecteur laissent ouverts. Tableau vide si rien n'en ressort.
+
+6. "progression" : 2 paragraphes maximum sur l'évolution de l'attention et de la pensée du lecteur, du début à la fin de ses captures (utilise l'ordre chronologique et les pages).
+
+7. "synthesis" : 2 paragraphes maximum, à la première personne du lecteur ("j'ai…", "ce livre m'a…") ou neutre si c'est plus naturel, strictement fondés sur ses captures.
+
+Règles : n'invente aucun fait sur le livre qui ne figure pas dans les captures ; pas de remplissage ni de formules creuses ("ce livre est une réflexion profonde sur…") ; style simple et précis. Réponds dans la langue dominante des captures du lecteur. Réponds UNIQUEMENT avec le JSON valide.`;
 }
 
 serve(async (req) => {
@@ -141,7 +153,7 @@ serve(async (req) => {
     // --- Fetch all annotations ---
     const { data: annotations, error: annotationsError } = await supabase
       .from("annotations")
-      .select("content, page_number, ai_summary, created_at")
+      .select("content, page_number, ai_summary, created_at, type, note")
       .eq("user_id", user.id)
       .eq("book_id", book_id)
       .order("page_number", { ascending: true, nullsFirst: false })
@@ -161,16 +173,73 @@ serve(async (req) => {
       }, 400);
     }
 
-    // --- Build user message with all annotations ---
-    const annotationTexts = annotations.map((a: { content: string; page_number: number | null; ai_summary: string | null }, i: number) => {
-      const pageInfo = a.page_number ? ` (page ${a.page_number})` : "";
-      return `[Annotation ${i + 1}${pageInfo}]\n${a.content}`;
-    });
+    // --- Build user message: passages (book text) vs personal notes ---
+    type Annotation = {
+      content: string | null;
+      page_number: number | null;
+      ai_summary: string | null;
+      created_at: string | null;
+      type: string | null;
+      note: string | null;
+    };
 
-    const userMessage = annotationTexts.join("\n\n");
+    const MAX_ITEM_CHARS = 700;
+    const MAX_TOTAL_CHARS = 24000;
+    const clip = (t: string) =>
+      t.length > MAX_ITEM_CHARS ? t.slice(0, MAX_ITEM_CHARS) + "…" : t;
+    const dateOf = (a: Annotation) =>
+      a.created_at ? a.created_at.slice(0, 10) : "";
+
+    const all = (annotations as Annotation[]).filter(
+      (a) => (a.content ?? "").trim().length > 0
+    );
+    // Passages = texte du livre (photo OCR, Kindle) ; le reste = pensées du lecteur.
+    const passages = all.filter((a) => a.type === "photo" || a.type === "kindle");
+    const notes = all.filter((a) => !(a.type === "photo" || a.type === "kindle"));
+
+    if (all.length < MIN_ANNOTATIONS) {
+      return jsonResponse({
+        error: "not_enough_annotations",
+        message: `Il faut au moins ${MIN_ANNOTATIONS} annotations pour générer une fiche de lecture.`,
+        min_required: MIN_ANNOTATIONS,
+        current_count: all.length,
+      }, 400);
+    }
+
+    const fmtPassage = (a: Annotation, i: number) => {
+      const meta = [a.page_number ? `page ${a.page_number}` : "", dateOf(a)]
+        .filter(Boolean)
+        .join(", ");
+      const reaction = a.note?.trim() ? `\nNote perso : ${clip(a.note.trim())}` : "";
+      return `[Passage ${i + 1}${meta ? ` — ${meta}` : ""}]\n${clip(a.content!.trim())}${reaction}`;
+    };
+    const fmtNote = (a: Annotation, i: number) => {
+      const meta = [a.page_number ? `page ${a.page_number}` : "", dateOf(a)]
+        .filter(Boolean)
+        .join(", ");
+      const kind = a.type === "voice" ? "dictée" : "écrite";
+      return `[Note ${i + 1} (${kind})${meta ? ` — ${meta}` : ""}]\n${clip(a.content!.trim())}`;
+    };
+
+    let passagesBlock = passages.map(fmtPassage).join("\n\n");
+    let notesBlock = notes.map(fmtNote).join("\n\n");
+    // Garde-fou de taille : on répartit le budget entre les deux familles.
+    const half = Math.floor(MAX_TOTAL_CHARS / 2);
+    if (passagesBlock.length + notesBlock.length > MAX_TOTAL_CHARS) {
+      const pBudget = notesBlock.length < half ? MAX_TOTAL_CHARS - notesBlock.length : half;
+      const nBudget = passagesBlock.length < half ? MAX_TOTAL_CHARS - passagesBlock.length : half;
+      passagesBlock = passagesBlock.slice(0, pBudget);
+      notesBlock = notesBlock.slice(0, nBudget);
+    }
+
+    const userMessage =
+      `=== PASSAGES DU LIVRE ===\n${passagesBlock || "(aucun)"}\n\n=== NOTES PERSONNELLES DU LECTEUR ===\n${notesBlock || "(aucune)"}`;
 
     // --- Call OpenAI API ---
-    const systemPrompt = buildSystemPrompt(book.title, book.author, annotations.length);
+    const systemPrompt = buildSystemPrompt(book.title, book.author, book.genre, {
+      passages: passages.length,
+      notes: notes.length,
+    });
 
     const openaiResponse = await fetch(
       "https://api.openai.com/v1/chat/completions",
@@ -182,8 +251,8 @@ serve(async (req) => {
         },
         body: JSON.stringify({
           model: "gpt-4o-mini",
-          max_tokens: 2000,
-          temperature: 0.4,
+          max_tokens: 3000,
+          temperature: 0.3,
           response_format: { type: "json_object" },
           messages: [
             { role: "system", content: systemPrompt },
@@ -216,7 +285,7 @@ serve(async (req) => {
     }
 
     // Add metadata
-    readingSheet.annotation_count = annotations.length;
+    readingSheet.annotation_count = all.length;
 
     // --- Store in user_books ---
     await supabase

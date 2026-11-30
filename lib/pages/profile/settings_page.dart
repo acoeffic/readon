@@ -16,6 +16,7 @@ import 'blocked_users_page.dart';
 import 'notification_settings_page.dart';
 import 'kindle_login_page.dart';
 import 'referral_page.dart';
+import '../../widgets/import_past_reads_promo_card.dart';
 import 'manage_subscription_page.dart';
 import 'reading_goals_page.dart';
 import 'focus_mode_guide_page.dart';
@@ -934,6 +935,22 @@ if (!allowedExtensions.contains(fileExtension)) {
                         builder: (_) => const ReferralPage(),
                       ),
                     ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: AppSpace.m),
+
+              // --- Section Mes données ---
+              //
+              // Import des lectures passées (export Goodreads / StoryGraph) :
+              // fait sur le web, l'export de ces services s'y fait aussi.
+              _SettingsSection(
+                title: l10n.dataSection,
+                items: [
+                  _SettingsItem(
+                    label: l10n.importPastReadsSettingsLabel,
+                    onTap: () => openImportPastReads('settings'),
                   ),
                 ],
               ),

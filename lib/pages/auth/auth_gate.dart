@@ -119,6 +119,17 @@
 
         final completed = profile['onboarding_completed'] == true;
 
+        // Langue de l'app → profiles.locale (push/emails serveur localisés).
+        // Best-effort, sans bloquer le routage.
+        Supabase.instance.client
+            .from('profiles')
+            .update({
+              'locale': WidgetsBinding.instance.platformDispatcher.locale
+                  .languageCode,
+            })
+            .eq('id', userId)
+            .then((_) {}, onError: (_) {});
+
         if (!mounted) return;
         if (completed) FeedPrefetcher.start();
         setState(() {

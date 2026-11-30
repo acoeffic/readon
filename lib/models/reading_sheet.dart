@@ -33,6 +33,9 @@ class ReadingSheetQuote {
 }
 
 class ReadingSheet {
+  final String summary;
+  final List<String> takeaways;
+  final List<String> readerQuestions;
   final List<ReadingSheetTheme> themes;
   final List<ReadingSheetQuote> quotes;
   final String progression;
@@ -41,6 +44,9 @@ class ReadingSheet {
   final DateTime? generatedAt;
 
   const ReadingSheet({
+    this.summary = '',
+    this.takeaways = const [],
+    this.readerQuestions = const [],
     required this.themes,
     required this.quotes,
     required this.progression,
@@ -50,7 +56,15 @@ class ReadingSheet {
   });
 
   factory ReadingSheet.fromJson(Map<String, dynamic> json, {DateTime? generatedAt}) {
+    List<String> strings(dynamic v) => (v as List<dynamic>?)
+            ?.whereType<String>()
+            .where((e) => e.trim().isNotEmpty)
+            .toList() ??
+        [];
     return ReadingSheet(
+      summary: json['summary'] as String? ?? '',
+      takeaways: strings(json['takeaways']),
+      readerQuestions: strings(json['reader_questions']),
       themes: (json['themes'] as List<dynamic>?)
               ?.map((e) => ReadingSheetTheme.fromJson(e as Map<String, dynamic>))
               .toList() ??

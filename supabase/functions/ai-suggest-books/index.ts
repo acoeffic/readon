@@ -39,6 +39,9 @@ const LANG_NAMES: Record<string, string> = {
   fr: "français",
   en: "anglais",
   es: "espagnol",
+  de: "allemand",
+  it: "italien",
+  pt: "portugais (Brésil)",
 };
 
 const SYSTEM_PROMPT = `Tu es un moteur de recommandation de livres ultra-pertinent. On te donne le profil de lecture complet d'un utilisateur avec des signaux d'engagement.

@@ -144,6 +144,43 @@ class ChatService {
     throw Exception(message);
   }
 
+  /// Feedback sur une recommandation de Muse : `already_read`, `dismissed`
+  /// ou `added`. Exclut ensuite le livre des futures suggestions.
+  /// Best-effort : une erreur ne doit jamais gêner la lecture.
+  Future<void> setRecommendationFeedback(int recId, String status) async {
+    try {
+      await _supabase
+          .from('muse_recommendations')
+          .update({
+            'status': status,
+            'updated_at': DateTime.now().toUtc().toIso8601String(),
+          })
+          .eq('id', recId);
+    } catch (e) {
+      debugPrint('Erreur setRecommendationFeedback: $e');
+    }
+  }
+
+  /// Statuts déjà enregistrés pour des recommandations (rec_id → status),
+  /// pour griser les cartes déjà traitées quand on rouvre une conversation.
+  Future<Map<int, String>> getRecommendationStatuses(Iterable<int> recIds) async {
+    final ids = recIds.toList();
+    if (ids.isEmpty) return {};
+    try {
+      final rows = await _supabase
+          .from('muse_recommendations')
+          .select('id, status')
+          .inFilter('id', ids);
+      return {
+        for (final r in rows as List)
+          (r['id'] as num).toInt(): r['status'] as String,
+      };
+    } catch (e) {
+      debugPrint('Erreur getRecommendationStatuses: $e');
+      return {};
+    }
+  }
+
   /// Supprimer une conversation
   Future<void> deleteConversation(int conversationId) async {
     await _supabase

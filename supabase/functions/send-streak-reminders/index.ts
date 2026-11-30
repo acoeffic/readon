@@ -17,6 +17,7 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { type Lang, normLang } from '../_shared/i18n.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -191,6 +192,7 @@ interface Profile {
   notification_reminder_time: string
   notification_days: number[] | null
   timezone: string | null
+  locale: string | null
 }
 
 // ── État "entre deux livres" ──
@@ -235,39 +237,79 @@ async function isBetweenBooks(
 // Indépendante de l'heure de rappel choisie par l'utilisateur.
 const LAST_CHANCE_TIME = '21:30'
 
-function getLastChanceMessage(streak: number): { title: string, body: string } {
-  return {
-    title: `⏰ Ton flow de ${streak} jour${streak > 1 ? 's' : ''} expire à minuit !`,
-    body: 'Quelques pages suffisent pour le sauver. 🔥',
-  }
+type TB = { title: string, body: string }
+interface StreakMsgs {
+  lastChance: (n: number) => TB
+  zero: (name: string) => TB
+  low: (n: number) => TB
+  mid: (n: number) => TB
+  high: (n: number) => TB
+  reader: string
+}
+const plFr = (n: number) => (n > 1 ? 's' : '')
+const STREAK_MSGS: Record<Lang, StreakMsgs> = {
+  fr: {
+    reader: 'Lecteur',
+    lastChance: (n) => ({ title: `⏰ Ton flow de ${n} jour${plFr(n)} expire à minuit !`, body: 'Quelques pages suffisent pour le sauver. 🔥' }),
+    // NB : n'est plus jamais envoyé à un inscrit qui n'a jamais lu (filtre everRead plus bas).
+    zero: (name) => ({ title: "📚 Reprends ton flow aujourd'hui !", body: `Salut ${name} ! Quelques pages suffisent pour relancer ta série.` }),
+    low: (n) => ({ title: `🔥 Ne perds pas ton flow de ${n} jour${plFr(n)} !`, body: "Continue ta progression, lis un peu aujourd'hui !" }),
+    mid: (n) => ({ title: `🔥 Impressionnant ! ${n} jours de suite !`, body: "Tu es sur une belle lancée, ne t'arrête pas maintenant !" }),
+    high: (n) => ({ title: `🏆 ${n} jours consécutifs ! Incroyable !`, body: 'Tu es une légende ! Continue ton incroyable série.' }),
+  },
+  en: {
+    reader: 'Reader',
+    lastChance: (n) => ({ title: `⏰ Your ${n}-day flow expires at midnight!`, body: 'A few pages are enough to save it. 🔥' }),
+    zero: (name) => ({ title: '📚 Get your flow back today!', body: `Hi ${name}! A few pages are enough to restart your streak.` }),
+    low: (n) => ({ title: `🔥 Don't lose your ${n}-day flow!`, body: 'Keep up your progress, read a little today!' }),
+    mid: (n) => ({ title: `🔥 Impressive! ${n} days in a row!`, body: "You're on a great run, don't stop now!" }),
+    high: (n) => ({ title: `🏆 ${n} days in a row! Incredible!`, body: "You're a legend! Keep your amazing streak going." }),
+  },
+  es: {
+    reader: 'Lector',
+    lastChance: (n) => ({ title: `⏰ ¡Tu flow de ${n} día${plFr(n)} caduca a medianoche!`, body: 'Unas pocas páginas bastan para salvarlo. 🔥' }),
+    zero: (name) => ({ title: '📚 ¡Retoma tu flow hoy!', body: `¡Hola ${name}! Unas pocas páginas bastan para reactivar tu racha.` }),
+    low: (n) => ({ title: `🔥 ¡No pierdas tu flow de ${n} día${plFr(n)}!`, body: '¡Sigue progresando, lee un poco hoy!' }),
+    mid: (n) => ({ title: `🔥 ¡Impresionante! ¡${n} días seguidos!`, body: '¡Llevas una gran racha, no pares ahora!' }),
+    high: (n) => ({ title: `🏆 ¡${n} días consecutivos! ¡Increíble!`, body: '¡Eres una leyenda! Sigue con tu increíble racha.' }),
+  },
+  de: {
+    reader: 'Leser',
+    lastChance: (n) => ({ title: `⏰ Dein ${n}-Tage-Flow läuft um Mitternacht ab!`, body: 'Ein paar Seiten reichen, um ihn zu retten. 🔥' }),
+    zero: (name) => ({ title: '📚 Starte heute deinen Flow neu!', body: `Hallo ${name}! Ein paar Seiten reichen, um deine Serie neu zu starten.` }),
+    low: (n) => ({ title: `🔥 Verlier deinen ${n}-Tage-Flow nicht!`, body: 'Bleib dran und lies heute ein bisschen!' }),
+    mid: (n) => ({ title: `🔥 Beeindruckend! ${n} Tage in Folge!`, body: 'Du bist gut im Rhythmus – hör jetzt nicht auf!' }),
+    high: (n) => ({ title: `🏆 ${n} Tage in Folge! Unglaublich!`, body: 'Du bist eine Legende! Halte deine großartige Serie am Laufen.' }),
+  },
+  it: {
+    reader: 'Lettore',
+    lastChance: (n) => ({ title: `⏰ Il tuo flow di ${n} giorn${n > 1 ? 'i' : 'o'} scade a mezzanotte!`, body: 'Bastano poche pagine per salvarlo. 🔥' }),
+    zero: (name) => ({ title: '📚 Riprendi il tuo flow oggi!', body: `Ciao ${name}! Bastano poche pagine per far ripartire la tua serie.` }),
+    low: (n) => ({ title: `🔥 Non perdere il tuo flow di ${n} giorn${n > 1 ? 'i' : 'o'}!`, body: 'Continua i tuoi progressi, leggi un po\' oggi!' }),
+    mid: (n) => ({ title: `🔥 Impressionante! ${n} giorni di fila!`, body: 'Sei su una bella scia, non fermarti ora!' }),
+    high: (n) => ({ title: `🏆 ${n} giorni consecutivi! Incredibile!`, body: 'Sei una leggenda! Continua la tua incredibile serie.' }),
+  },
+  pt: {
+    reader: 'Leitor',
+    lastChance: (n) => ({ title: `⏰ Seu flow de ${n} dia${plFr(n)} expira à meia-noite!`, body: 'Algumas páginas bastam para salvá-lo. 🔥' }),
+    zero: (name) => ({ title: '📚 Retome seu flow hoje!', body: `Oi ${name}! Algumas páginas bastam para reativar sua sequência.` }),
+    low: (n) => ({ title: `🔥 Não perca seu flow de ${n} dia${plFr(n)}!`, body: 'Continue progredindo, leia um pouco hoje!' }),
+    mid: (n) => ({ title: `🔥 Impressionante! ${n} dias seguidos!`, body: 'Você está numa ótima fase, não pare agora!' }),
+    high: (n) => ({ title: `🏆 ${n} dias consecutivos! Incrível!`, body: 'Você é uma lenda! Continue sua sequência incrível.' }),
+  },
 }
 
-function getNotificationMessage(streak: number, displayName: string): { title: string, body: string } {
-  const name = displayName || 'Lecteur'
-  if (streak === 0) {
-    // NB : n'est plus jamais envoyé à un inscrit qui n'a jamais lu (filtre
-    // everRead plus bas). Ne concerne donc qu'un lecteur dont la série est
-    // retombée à 0 — là, le rappel a du sens.
-    return {
-      title: "📚 Reprends ton flow aujourd'hui !",
-      body: `Salut ${name} ! Quelques pages suffisent pour relancer ta série.`
-    }
-  } else if (streak < 7) {
-    return {
-      title: `🔥 Ne perds pas ton flow de ${streak} jour${streak > 1 ? 's' : ''} !`,
-      body: "Continue ta progression, lis un peu aujourd'hui !"
-    }
-  } else if (streak < 30) {
-    return {
-      title: `🔥 Impressionnant ! ${streak} jours de suite !`,
-      body: "Tu es sur une belle lancée, ne t'arrête pas maintenant !"
-    }
-  } else {
-    return {
-      title: `🏆 ${streak} jours consécutifs ! Incroyable !`,
-      body: "Tu es une légende ! Continue ton incroyable série."
-    }
-  }
+function getLastChanceMessage(streak: number, lang: Lang): TB {
+  return STREAK_MSGS[lang].lastChance(streak)
+}
+
+function getNotificationMessage(streak: number, displayName: string, lang: Lang): TB {
+  const m = STREAK_MSGS[lang]
+  const name = displayName || m.reader
+  if (streak === 0) return m.zero(name)
+  if (streak < 7) return m.low(streak)
+  if (streak < 30) return m.mid(streak)
+  return m.high(streak)
 }
 
 /**
@@ -371,7 +413,7 @@ serve(async (req) => {
     const profiles = await fetchAllRows<Profile>((from, to) =>
       supabase
         .from('profiles')
-        .select('id, display_name, fcm_token, notification_reminder_time, notification_days, timezone')
+        .select('id, display_name, fcm_token, notification_reminder_time, notification_days, timezone, locale')
         .eq('notifications_enabled', true)
         .not('fcm_token', 'is', null)
         .order('id', { ascending: true })
@@ -528,8 +570,8 @@ serve(async (req) => {
         }
 
         const { title, body } = isLastChance
-          ? getLastChanceMessage(currentFlow)
-          : getNotificationMessage(currentFlow, user.display_name)
+          ? getLastChanceMessage(currentFlow, normLang(user.locale))
+          : getNotificationMessage(currentFlow, user.display_name, normLang(user.locale))
 
         const result = await sendFCMNotification(accessToken, user.fcm_token, title, body, {
           type: 'streak_reminder',

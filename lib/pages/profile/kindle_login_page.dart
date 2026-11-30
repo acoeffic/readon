@@ -58,6 +58,8 @@ class _KindleLoginPageState extends State<KindleLoginPage>
 
   // Timeout global : 60s après le début de l'extraction
   static const Duration _extractionTimeout = Duration(seconds: 60);
+  static const Duration _insightsGrace = Duration(seconds: 3);
+  Timer? _insightsGraceTimer;
 
   // Résultats des extractions parallèles
   List<KindleBookProgress>? _libraryBooks;
@@ -136,6 +138,7 @@ class _KindleLoginPageState extends State<KindleLoginPage>
   @override
   void dispose() {
     _timeoutTimer?.cancel();
+    _insightsGraceTimer?.cancel();
     _pulseController.dispose();
     // Page fermée sans issue (ni succès ni import partiel) : `last_step` dit
     // où l'utilisateur est parti.
@@ -289,7 +292,7 @@ class _KindleLoginPageState extends State<KindleLoginPage>
     // On attend que la page insights se charge pour extraire
     if (Uri.tryParse(url)?.path.startsWith('/kindle/reading/insights') ??
         false) {
-      await Future.delayed(const Duration(milliseconds: 800));
+      await Future.delayed(const Duration(milliseconds: 300));
       await _extractInsights();
     }
   }
@@ -434,6 +437,18 @@ class _KindleLoginPageState extends State<KindleLoginPage>
         setState(() => _booksFound = books.length);
       }
 
+      // Les insights (séries, livres terminés) sont accessoires : on ne
+      // bloque pas l'import dessus plus de quelques secondes.
+      if (books.isNotEmpty) {
+        _insightsGraceTimer?.cancel();
+        _insightsGraceTimer = Timer(_insightsGrace, () {
+          if (!mounted || _finalized || _insightsData != null) return;
+          debugPrint('Kindle: insights trop lents, on finalise sans');
+          _insightsData = KindleReadingData();
+          _tryFinalize();
+        });
+      }
+
       // Vérifier si les deux extractions sont terminées
       _tryFinalize();
     } catch (e) {
@@ -474,6 +489,7 @@ class _KindleLoginPageState extends State<KindleLoginPage>
     if (_finalized) return;
     _finalized = true;
     _timeoutTimer?.cancel();
+    _insightsGraceTimer?.cancel();
 
     var books = _libraryBooks!;
     final insights = _insightsData;
@@ -603,6 +619,9 @@ class _KindleLoginPageState extends State<KindleLoginPage>
           // rejouera l'import complet (idempotent) ET les surlignages.
           // Même consentement implicite que le chemin nominal.
           await KindleAutoSyncService().setAutoSyncEnabled(true);
+          // Reconnexion réussie : sans ce reset, l'écran des réglages garde
+          // « session expirée » jusqu'au prochain sync complet.
+          await KindleAutoSyncService().clearExpiredNotified();
           await KindleAutoSyncService().markHighlightsPending();
           KindleAutoSyncService.notifyConnected();
         } catch (e) {

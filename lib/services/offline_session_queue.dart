@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/reading_session.dart';
 import 'challenge_service.dart';
+import 'analytics_service.dart';
 
 class OfflineSessionQueue {
   static const _startKey = 'offline_pending_start_sessions';
@@ -263,8 +264,9 @@ class OfflineSessionQueue {
             pagesRead: pagesRead,
             durationMinutes: durationMinutes,
           );
-        } catch (e) {
+        } catch (e, st) {
           debugPrint('Erreur sync challenge progress: $e');
+          AnalyticsService().reportError('challenge_progress_offline_queue', e, stack: st);
         }
 
         synced++;

@@ -60,6 +60,19 @@ class _WrappedBannerState extends State<WrappedBanner>
     'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
   ];
 
+  static const _monthsDe = [
+    '', 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
+    'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember',
+  ];
+  static const _monthsIt = [
+    '', 'gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno',
+    'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre',
+  ];
+  static const _monthsPt = [
+    '', 'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
+    'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',
+  ];
+
   /// Retourne le label de mois localisé, déjà préfixé pour la langue
   /// courante. En FR : élision "d'avril" / "de mars" pour s'intégrer dans
   /// "Ton Wrapped {label} est là".
@@ -73,6 +86,12 @@ class _WrappedBannerState extends State<WrappedBanner>
       case 'es':
         // En espagnol, on dit "Wrapped de abril" — le "de" est invariable.
         return 'de ${_monthsEs[widget.month]}';
+      case 'de':
+        return _monthsDe[widget.month];
+      case 'it':
+        return _monthsIt[widget.month];
+      case 'pt':
+        return _monthsPt[widget.month];
       default:
         return _monthsEn[widget.month];
     }

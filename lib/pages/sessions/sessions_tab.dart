@@ -312,7 +312,11 @@ class _SessionsTabState extends State<SessionsTab> {
                 ),
               ),
               Text(
-                _formatTime(session.startTime),
+                // Amazon ne fournit pas l'heure de lecture : l'heure stockée
+                // est celle de la synchro, on ne l'affiche pas comme réelle.
+                session.isFromKindle
+                    ? 'Kindle'
+                    : _formatTime(session.startTime),
                 style: TextStyle(
                   fontSize: 13,
                   color: Colors.grey.shade500,

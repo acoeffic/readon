@@ -55,3 +55,9 @@ remotion/public/rushes/*.mp4
 Claude outputs/
 appstore_screenshots_*/
 .wrapped_stage.tgz
+
+# Archives et logs temporaires
+.shelf_stage.tgz
+remotion_src_tmp.tgz
+build_ipa_verbose.log
+flutter_*.log

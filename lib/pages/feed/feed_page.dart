@@ -58,6 +58,8 @@ import 'widgets/discover_readers_section.dart';
 import 'widgets/find_friends_cta.dart';
 import 'widgets/people_you_may_know_section.dart';
 import 'widgets/invite_friends_banner.dart';
+import 'widgets/buddy_reads_section.dart';
+import 'widgets/friend_challenges_section.dart';
 import '../friends/search_users_page.dart';
 import 'widgets/curated_lists_carousel.dart';
 import '../../models/curated_list.dart';
@@ -1525,6 +1527,12 @@ class _FeedPageState extends State<FeedPage> {
                 ),
                 const SizedBox(height: AppSpace.l),
               ],
+
+              // 👉 Lire ensemble (invitations + progression côte à côte)
+              if (!loading && !isGuest) const BuddyReadsSection(),
+
+              // 🎯 Défi à deux (invitations + jours validés côte à côte)
+              if (!loading && !isGuest) const FriendChallengesSection(),
 
               // 👉 Flow de lecture
               if (!loading && currentFlow != null)

@@ -512,6 +512,7 @@ class StatisticsService {
             .select('book_id')
             .eq('user_id', userId)
             .eq('status', 'finished')
+            .eq('kindle_auto_finished', false) // livres importés sans lecture : hors stats
             .eq('is_hidden', false),
       ]);
 

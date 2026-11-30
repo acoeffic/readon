@@ -5,6 +5,8 @@ import '../../../models/book.dart';
 import '../../../services/books_service.dart';
 import '../../../services/google_books_service.dart';
 import '../../books/scan_book_cover_page.dart';
+import '../../books/scan_bookshelf_page.dart';
+import '../../../widgets/shelf_scan_promo_card.dart';
 import '../../../widgets/cached_book_cover.dart';
 
 class StepManualAdd extends StatefulWidget {
@@ -60,6 +62,19 @@ class _StepManualAddState extends State<StepManualAdd> {
     );
     if (googleBook != null && mounted) {
       await _addBook(googleBook);
+    }
+  }
+
+  /// Scan d'étagère : toute la bibliothèque d'un coup, c'est le chemin le plus
+  /// rapide vers « Suivant » pour qui a des livres papier chez lui.
+  Future<void> _openShelfScanner() async {
+    final books = await Navigator.push<List<Book>>(
+      context,
+      MaterialPageRoute(builder: (_) => const ScanBookshelfPage()),
+    );
+    if (books == null || books.isEmpty || !mounted) return;
+    for (final b in books) {
+      widget.onBookAdded(b);
     }
   }
 
@@ -121,6 +136,8 @@ class _StepManualAddState extends State<StepManualAdd> {
             style: TextStyle(fontSize: 15, color: Colors.black54),
           ),
           const SizedBox(height: AppSpace.l),
+          ShelfScanPromoCard(onTap: _openShelfScanner),
+          const SizedBox(height: AppSpace.m),
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(

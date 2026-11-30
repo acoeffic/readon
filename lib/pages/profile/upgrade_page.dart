@@ -901,6 +901,24 @@ class _UpgradePageState extends State<UpgradePage> {
               'Prueba gratuita de 7 días. Se renueva automáticamente hasta '
               'que se cancele en los ajustes de $store, al menos 24 horas '
               'antes de que finalice el periodo actual.';
+        case 'de':
+          return 'LexDay Premium – Jahresabo für $annualPrice/Jahr '
+              '(≈ $monthlyEquivalent/Monat).\n'
+              '7 Tage kostenlos testen. Verlängert sich automatisch, bis es in '
+              'den $store-Einstellungen gekündigt wird, mindestens 24 Stunden '
+              'vor Ablauf des aktuellen Zeitraums.';
+        case 'it':
+          return 'LexDay Premium — abbonamento annuale a $annualPrice/anno '
+              '(≈ $monthlyEquivalent/mese).\n'
+              'Prova gratuita di 7 giorni. Si rinnova automaticamente fino '
+              'alla disdetta nelle impostazioni di $store, almeno 24 ore '
+              'prima della fine del periodo in corso.';
+        case 'pt':
+          return 'LexDay Premium — assinatura anual por $annualPrice/ano '
+              '(≈ $monthlyEquivalent/mês).\n'
+              'Teste gratuito de 7 dias. Renova automaticamente até ser '
+              'cancelada nas configurações da $store, pelo menos 24 horas '
+              'antes do fim do período atual.';
         default:
           return 'LexDay Premium — abonnement annuel à $annualPrice/an '
               '(≈ $monthlyEquivalent/mois).\n'
@@ -925,6 +943,19 @@ class _UpgradePageState extends State<UpgradePage> {
             'Se renueva automáticamente hasta que se cancele en los '
             'ajustes de $store, al menos 24 horas antes de que finalice '
             'el periodo actual.';
+      case 'de':
+        return 'LexDay Premium – Monatsabo für $monthlyPrice/Monat. '
+            'Verlängert sich automatisch, bis es in den $store-Einstellungen '
+            'gekündigt wird, mindestens 24 Stunden vor Ablauf des aktuellen '
+            'Zeitraums.';
+      case 'it':
+        return 'LexDay Premium — abbonamento mensile a $monthlyPrice/mese. '
+            'Si rinnova automaticamente fino alla disdetta nelle impostazioni '
+            'di $store, almeno 24 ore prima della fine del periodo in corso.';
+      case 'pt':
+        return 'LexDay Premium — assinatura mensal por $monthlyPrice/mês. '
+            'Renova automaticamente até ser cancelada nas configurações da '
+            '$store, pelo menos 24 horas antes do fim do período atual.';
       default:
         return 'LexDay Premium — abonnement mensuel à $monthlyPrice/mois. '
             'Renouvellement automatique jusqu\'à annulation dans les '

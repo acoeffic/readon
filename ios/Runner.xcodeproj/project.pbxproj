@@ -32,6 +32,9 @@
 		A4E845FAA27851917864DCE6 /* WatchSessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15684D26A74206BAFAB93FBC /* WatchSessionManager.swift */; };
 		B1B1B1B100000001CCCCDDDD /* SubscriptionPaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B1B1B100000002CCCCDDDD /* SubscriptionPaywallView.swift */; };
 		D4D4D4D400000001AAAABBBB /* KindleCookiesChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4D4D4D400000002AAAABBBB /* KindleCookiesChannel.swift */; };
+		E5E5E5E500000003AAAABBBB /* LexDayShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5E5E5E500000004AAAABBBB /* LexDayShortcuts.swift */; };
+		E5E5E5E500000005AAAABBBB /* ReadingSessionIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5E5E5E500000002AAAABBBB /* ReadingSessionIntents.swift */; };
+		E5E5E5E500000001AAAABBBB /* ReadingSessionIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5E5E5E500000002AAAABBBB /* ReadingSessionIntents.swift */; };
 		C3C3C3C35555666677778888 /* ReadingActivityIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3C3C3C31111222233334444 /* ReadingActivityIntents.swift */; };
 		C3C3C3C39999AAAABBBBCCCC /* ReadingActivityIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3C3C3C31111222233334444 /* ReadingActivityIntents.swift */; };
 /* End PBXBuildFile section */
@@ -139,6 +142,8 @@
 		B14E413799CE8ED63514EEA3 /* WatchConnectivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WatchConnectivityManager.swift; path = Runner/WatchConnectivityManager.swift; sourceTree = SOURCE_ROOT; };
 		B1B1B1B100000002CCCCDDDD /* SubscriptionPaywallView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SubscriptionPaywallView.swift; sourceTree = "<group>"; };
 		D4D4D4D400000002AAAABBBB /* KindleCookiesChannel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = KindleCookiesChannel.swift; sourceTree = "<group>"; };
+		E5E5E5E500000004AAAABBBB /* LexDayShortcuts.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LexDayShortcuts.swift; sourceTree = "<group>"; };
+		E5E5E5E500000002AAAABBBB /* ReadingSessionIntents.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ReadingSessionIntents.swift; sourceTree = "<group>"; };
 		C3C3C3C31111222233334444 /* ReadingActivityIntents.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ReadingActivityIntents.swift; sourceTree = "<group>"; };
 		CC944123CAE36EA82B961763 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		F2904DCB988E43725AC1161E /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -295,6 +300,8 @@
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				A0A0A0A01111222233334444 /* ReadingActivityAttributes.swift */,
 				C3C3C3C31111222233334444 /* ReadingActivityIntents.swift */,
+				E5E5E5E500000002AAAABBBB /* ReadingSessionIntents.swift */,
+				E5E5E5E500000004AAAABBBB /* LexDayShortcuts.swift */,
 				B1B1B1B100000002CCCCDDDD /* SubscriptionPaywallView.swift */,
 				D4D4D4D400000002AAAABBBB /* KindleCookiesChannel.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
@@ -611,6 +618,7 @@
 			files = (
 				A0A0A0A09999AAAABBBBCCCC /* ReadingActivityAttributes.swift in Sources */,
 				C3C3C3C39999AAAABBBBCCCC /* ReadingActivityIntents.swift in Sources */,
+				E5E5E5E500000005AAAABBBB /* ReadingSessionIntents.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -639,6 +647,8 @@
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				A0A0A0A05555666677778888 /* ReadingActivityAttributes.swift in Sources */,
 				C3C3C3C35555666677778888 /* ReadingActivityIntents.swift in Sources */,
+				E5E5E5E500000001AAAABBBB /* ReadingSessionIntents.swift in Sources */,
+				E5E5E5E500000003AAAABBBB /* LexDayShortcuts.swift in Sources */,
 				B1B1B1B100000001CCCCDDDD /* SubscriptionPaywallView.swift in Sources */,
 				D4D4D4D400000001AAAABBBB /* KindleCookiesChannel.swift in Sources */,
 				1E9B06BA2F72AA4F0050EA5C /* dummy.swift in Sources */,

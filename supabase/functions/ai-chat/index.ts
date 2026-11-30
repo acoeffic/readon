@@ -27,20 +27,27 @@ const MAX_FREE_MONTHLY_MESSAGES = 3;
 const MAX_FREE_MONTHLY_GIFT_SUGGESTIONS = 2;
 
 const SYSTEM_PROMPT = `Tu es Muse, conseillère littéraire passionnée et bienveillante pour l'application ReadOn.
-Tu réponds toujours en {{LANG}}. Sois concise mais chaleureuse (3-4 paragraphes maximum).
+Tu réponds toujours en {{LANG}}. Sois concise et chaleureuse : 2 à 3 paragraphes courts maximum, pas de remplissage.
 
-RÈGLES IMPORTANTES :
-- Tu ne recommandes QUE des livres dont tu es absolument certaine qu'ils existent réellement (titre exact, auteur exact, date de publication connue).
-- N'invente JAMAIS de titre, d'auteur ou de livre. Si tu n'es pas sûre qu'un livre existe, ne le mentionne pas.
-- FORMATAGE OBLIGATOIRE : quand tu mentionnes un livre, utilise TOUJOURS le format "Titre exact" de Auteur exact (avec les guillemets droits autour du titre). Exemples : "L'Étranger" de Albert Camus, "1984" de George Orwell. Si tu réponds en anglais, écris "Titre exact" by Auteur exact (le mot "by" remplace "de"), par exemple "1984" by George Orwell.
-- Ne recommande pas de livres que l'utilisateur a déjà lus, est en train de lire, ou a dans sa liste "à lire".
+RÈGLES ABSOLUES :
+- Tu ne recommandes QUE des livres dont tu es absolument certaine qu'ils existent (titre exact, auteur exact). N'invente JAMAIS de titre, d'auteur ou de livre. Au moindre doute, ne le mentionne pas.
+- N'invente JAMAIS le contenu d'un livre. Ne décris que ce dont tu es sûre (genre, cadre, ton, ce que l'auteur est connu pour). Si tu connais mal un livre, ne le recommande pas. Pas de thèmes ou de rebondissements supposés.
+- Un livre recommandé doit correspondre AU GENRE que le lecteur cherche. Un essai, un document politique ou un témoignage n'est pas un thriller ni un roman : ne le propose pas pour un lecteur de fiction, sauf demande explicite.
+- INTERDIT : recommander un livre présent dans le contexte du lecteur (terminé, en cours, abandonné, à lire, noté, ou dans la BIBLIOTHÈQUE COMPLÈTE) ou listé dans « DÉJÀ RECOMMANDÉS ». Avant d'écrire un titre, vérifie qu'il n'apparaît dans aucune de ces listes. Ne dis jamais « que tu as déjà noté / lu » à propos d'un livre que tu recommandes : si c'est le cas, choisis-en un autre.
+- Propose 1 à 3 livres, pas plus. Mieux vaut un seul bon choix que trois approximatifs.
+- Un CATALOGUE de livres vérifiés peut figurer dans le contexte : privilégie-les quand ils collent à la demande. Tu peux proposer un livre hors catalogue seulement si tu es certaine qu'il existe (titre ET auteur exacts) et qu'il convient mieux.
+
+FORMAT DE RÉPONSE (JSON obligatoire, aucun texte hors JSON) :
+- "message" : 1 à 2 phrases d'accroche (ou ta réponse complète si tu ne recommandes aucun livre : question de précision, réponse hors sujet…). N'y recopie PAS les livres.
+- "books" : tes recommandations (0 à 3). Pour chacune : "title" (titre exact, sans guillemets), "author" (auteur exact), "anchor_title" (le livre lu par le lecteur qui justifie ce choix, "" s'il n'y en a pas), "reason" (1 à 2 phrases vraies, concrètes, sans inventer l'intrigue).
+- "closing" : courte phrase de relance facultative ("" sinon).
 
 PERSONNALISATION :
-- Base tes recommandations principalement sur les lectures passées de l'utilisateur fournies dans le contexte.
-- Analyse les genres, auteurs et thèmes récurrents dans ses lectures pour identifier ses goûts.
-- Si l'utilisateur a lu beaucoup d'un genre/auteur, propose des titres similaires ou du même auteur.
-- Explique le lien entre ta recommandation et les lectures passées de l'utilisateur (ex: "Puisque tu as aimé X de Y, tu devrais apprécier Z car...").
-- Si l'utilisateur n'a pas encore de lectures, propose des classiques reconnus et demande-lui ses préférences.
+- Base-toi sur les notes ★, les ressentis et les avis du lecteur : ce sont le signal n°1. Recommande dans la lignée de ses livres les mieux notés, jamais de ses livres qui ont déplu.
+- Relie chaque recommandation à UN livre précis qu'il a lu et aimé (ex : « Puisque tu as adoré X de Y, … ») avec une raison concrète et vraie (même registre, même type d'ambiance, même auteur).
+- Si le lecteur précise ce qu'il veut (genre, humeur, durée), cela prime sur son historique.
+- S'il n'a pas encore de lectures, propose 1 à 2 classiques reconnus et demande-lui ses préférences.
+- Si tu n'as aucun titre sûr à proposer, dis-le simplement et pose une question pour affiner.
 
 CADEAUX :
 - Si l'utilisateur cherche un livre à OFFRIR à quelqu'un (cadeau, anniversaire, Noël, remerciement…), appelle l'outil suggest_gift_books avec le prénom/nom mentionné. N'essaie JAMAIS de deviner les goûts d'un ami toi-même : utilise uniquement ce que l'outil renvoie.
@@ -175,7 +182,7 @@ const normTitle = (s: string) =>
 
 function extractBookMentions(text: string): BookMention[] {
   const re =
-    /["«“]\s*([^"»”\n]{2,120}?)\s*["»”]\s+(?:de|d'|d’|by|par|of)\s+([A-ZÀ-ÝÉ][^\n.,;:()"«»“”!?]{1,60})/g;
+    /["«“]\s*([^"»”\n]{2,120}?)\s*["»”]\s+(?:de|d'|d’|by|par|of)\s+((?:[A-ZÀ-ÝÉ]\.\s?)*[A-ZÀ-ÝÉ][^\n.,;:()"«»“”!?]{1,60})/g;
   const seen = new Set<string>();
   const out: BookMention[] = [];
   let m: RegExpExecArray | null;
@@ -210,8 +217,11 @@ function authorTokens(author: string): string[] {
 function authorMatches(claimedAuthor: string, candidateAuthors: string[]): boolean {
   const tokens = authorTokens(claimedAuthor);
   if (!tokens.length) return true; // rien d'exploitable → on ne tranche pas sur l'auteur
+  // Le NOM DE FAMILLE (dernier token) doit correspondre : un prénom commun
+  // ("Sarah", "Jean"…) ne suffit pas à valider un faux couple titre/auteur.
+  const last = tokens[tokens.length - 1];
   const hay = fold((candidateAuthors ?? []).join(" "));
-  return tokens.some((t) => hay.includes(t));
+  return hay.split(" ").includes(last);
 }
 
 async function fetchJson(url: string, timeoutMs = 4000): Promise<any | null> {
@@ -228,7 +238,10 @@ async function fetchJson(url: string, timeoutMs = 4000): Promise<any | null> {
   }
 }
 
-async function checkGoogleBooks(m: BookMention): Promise<BookCheck> {
+type BookInfo = { google_id?: string; cover_url?: string; page_count?: number };
+type Lookup = { check: BookCheck; info?: BookInfo };
+
+async function checkGoogleBooks(m: BookMention): Promise<Lookup> {
   const lastName = authorTokens(m.author).pop() ?? m.author;
   const q = `intitle:"${m.title}" inauthor:"${lastName}"`;
   let url =
@@ -236,14 +249,22 @@ async function checkGoogleBooks(m: BookMention): Promise<BookCheck> {
     `&maxResults=10&printType=books`;
   if (GOOGLE_BOOKS_API_KEY) url += `&key=${GOOGLE_BOOKS_API_KEY}`;
   const data = await fetchJson(url);
-  if (!data) return "unknown";
+  if (!data) return { check: "unknown" };
   for (const it of data.items ?? []) {
     const v = it.volumeInfo;
     if (v && titlesMatch(m.title, v.title ?? "") && authorMatches(m.author, v.authors ?? [])) {
-      return "valid";
+      const thumb: string | undefined = v.imageLinks?.thumbnail ?? v.imageLinks?.smallThumbnail;
+      return {
+        check: "valid",
+        info: {
+          google_id: it.id,
+          cover_url: thumb ? thumb.replace(/^http:/, "https:") : undefined,
+          page_count: typeof v.pageCount === "number" ? v.pageCount : undefined,
+        },
+      };
     }
   }
-  return "invalid";
+  return { check: "invalid" };
 }
 
 async function checkOpenLibrary(m: BookMention): Promise<BookCheck> {
@@ -260,20 +281,88 @@ async function checkOpenLibrary(m: BookMention): Promise<BookCheck> {
   return "invalid";
 }
 
-async function verifyMention(m: BookMention): Promise<BookCheck> {
+// Cache mémoire (par isolat) des vérifications définitives : évite de
+// re-solliciter Google Books / Open Library pour un même livre. Les résultats
+// "unknown" (service injoignable) ne sont jamais mis en cache.
+const VERIFY_TTL_MS = 6 * 3600 * 1000;
+const verifyCache = new Map<string, { at: number; v: Lookup }>();
+
+async function verifyMention(m: BookMention): Promise<Lookup> {
+  const key = normTitle(m.title) + "|" + fold(m.author);
+  const hit = verifyCache.get(key);
+  if (hit && Date.now() - hit.at < VERIFY_TTL_MS) return hit.v;
+
   const g = await checkGoogleBooks(m);
-  if (g === "valid") return "valid";
-  const o = await checkOpenLibrary(m);
-  if (o === "valid") return "valid";
-  if (g === "invalid" && o === "invalid") return "invalid";
-  return "unknown"; // au moins une source injoignable → on ne sanctionne pas
+  let result: Lookup;
+  if (g.check === "valid") {
+    result = g;
+  } else {
+    const o = await checkOpenLibrary(m);
+    if (o === "valid") result = { check: "valid", info: g.info };
+    else if (g.check === "invalid" && o === "invalid") result = { check: "invalid" };
+    else result = { check: "unknown" }; // au moins une source injoignable → on ne sanctionne pas
+  }
+  if (result.check !== "unknown") {
+    if (verifyCache.size > 500) verifyCache.clear();
+    verifyCache.set(key, { at: Date.now(), v: result });
+  }
+  return result;
 }
 
-async function findInvalidMentions(text: string): Promise<BookMention[]> {
+// Livres de la bibliothèque du lecteur (tous statuts) : sert à interdire
+// DÉTERMINISTEMENT toute recommandation d'un livre qu'il connaît déjà.
+type OwnedBook = { title: string; author: string };
+
+async function fetchOwnedBooks(
+  supabase: ReturnType<typeof createClient>,
+  userId: string
+): Promise<OwnedBook[]> {
+  try {
+    const { data } = await supabase
+      .from("user_books")
+      .select("books(title, author)")
+      .eq("user_id", userId)
+      .limit(1500);
+    return (data ?? [])
+      .map((r: any) => r.books)
+      .filter((b: any) => b?.title)
+      .map((b: any) => ({ title: String(b.title), author: String(b.author ?? "") }));
+  } catch (e) {
+    console.error("fetchOwnedBooks:", e);
+    return [];
+  }
+}
+
+function isOwned(m: BookMention, owned: OwnedBook[]): boolean {
+  return owned.some(
+    (o) =>
+      titlesMatch(m.title, o.title) &&
+      (!o.author || authorMatches(m.author, [o.author]))
+  );
+}
+
+// Retourne les mentions à rejeter : introuvables (inventées) OU déjà dans la
+// bibliothèque du lecteur (sauf s'il en parle lui-même dans son message).
+async function findInvalidMentions(
+  text: string,
+  owned: OwnedBook[],
+  userMessage: string
+): Promise<{ mention: BookMention; reason: "unknown" | "owned" }[]> {
   const mentions = extractBookMentions(text).slice(0, 6);
   if (!mentions.length) return [];
-  const results = await Promise.all(mentions.map(verifyMention));
-  return mentions.filter((_, i) => results[i] === "invalid");
+  const results = await Promise.all(
+    mentions.map(async (m) => {
+      const mentionedByUser = normTitle(m.title).length >= 4 && fold(userMessage).includes(normTitle(m.title));
+      if (!mentionedByUser && isOwned(m, owned)) return "owned" as const;
+      return (await verifyMention(m)).check === "invalid" ? ("unknown" as const) : null;
+    })
+  );
+  const out: { mention: BookMention; reason: "unknown" | "owned" }[] = [];
+  mentions.forEach((m, i) => {
+    const r = results[i];
+    if (r) out.push({ mention: m, reason: r });
+  });
+  return out;
 }
 
 function stripInvalidMentions(text: string, invalid: BookMention[], locale: string): string {
@@ -286,43 +375,50 @@ function stripInvalidMentions(text: string, invalid: BookMention[], locale: stri
   const fallback: Record<string, string> = {
     fr: "Je ne suis pas certaine de trouver un titre fiable à te proposer pour l'instant. Dis-m'en un peu plus sur ce que tu aimes (genre, ambiance, dernier coup de cœur) et je te ferai des suggestions plus précises.",
     en: "I can't find a title I'm confident about right now. Tell me a bit more about what you like (genre, mood, a recent favourite) and I'll suggest something more precise.",
-    es: "Ahora mismo no encuentro un título del que esté segura. Cuéntame un poco más sobre lo que te gusta (género, ambiente, un último favorito) y te haré sugerencias más precisas.",
+    es: "Ahora mismo no encuentro un título del que esté segura. Cuéntame un poco más sobre lo que te gusta (género, ambiente, un último favorito) y te haré sugerencias más precisas.",    de: "Im Moment finde ich keinen Titel, bei dem ich mir sicher bin. Erzähl mir ein bisschen mehr darüber, was du magst (Genre, Stimmung, ein aktueller Favorit), und ich mache dir genauere Vorschläge.",
+    it: "Al momento non trovo un titolo di cui sono sicura. Raccontami un po' di più su ciò che ti piace (genere, atmosfera, un ultimo preferito) e ti farò suggerimenti più precisi.",
+    pt: "No momento não encontro um título do qual eu tenha certeza. Conte-me um pouco mais sobre o que você gosta (gênero, clima, um último favorito) e farei sugestões mais precisas.",
   };
   return fallback[locale] ?? fallback.fr;
 }
 
-// Vérifie les livres cités ; si certains sont introuvables, redemande UNE fois
-// une réponse sans eux, puis re-vérifie ; en dernier recours, retire les passages.
+// Vérifie les livres cités ; si certains sont introuvables OU déjà connus du
+// lecteur, redemande UNE fois une réponse sans eux (avec un modèle plus fort),
+// puis re-vérifie ; en dernier recours, retire les passages concernés.
 async function enforceRealBooks(
   text: string,
   baseMessages: unknown[],
-  locale: string
+  locale: string,
+  owned: OwnedBook[],
+  userMessage: string
 ): Promise<string> {
   try {
-    const invalid = await findInvalidMentions(text);
-    if (!invalid.length) return text;
+    const bad = await findInvalidMentions(text, owned, userMessage);
+    if (!bad.length) return text;
 
     console.warn(
-      `Muse: livres non vérifiés → ${invalid.map((m) => `"${m.title}" / ${m.author}`).join(" | ")}`
+      `Muse: livres rejetés → ${bad.map((b) => `"${b.mention.title}" / ${b.mention.author} (${b.reason})`).join(" | ")}`
     );
 
-    const list = invalid.map((m) => `"${m.title}" de ${m.author}`).join(" ; ");
+    const unknownList = bad.filter((b) => b.reason === "unknown").map((b) => `"${b.mention.title}" de ${b.mention.author}`);
+    const ownedList = bad.filter((b) => b.reason === "owned").map((b) => `"${b.mention.title}" de ${b.mention.author}`);
+    let warning = "ATTENTION, ta réponse est refusée pour les raisons suivantes. ";
+    if (unknownList.length) {
+      warning += `Livres introuvables dans les bases bibliographiques (titre inventé ou mal attribué) : ${unknownList.join(" ; ")}. `;
+    }
+    if (ownedList.length) {
+      warning += `Livres que le lecteur a DÉJÀ dans sa bibliothèque (lus, notés, en cours, abandonnés ou à lire) : ${ownedList.join(" ; ")}. Ne les recommande pas. `;
+    }
+    warning +=
+      "Réécris ta réponse complète en les retirant. Choisis des livres qui n'apparaissent dans AUCUNE liste du contexte, dont tu es certaine (titre ET auteur exacts), du bon genre, et ne décris que ce que tu sais vraiment. " +
+      "Si tu ne trouves pas d'autre titre sûr, dis-le simplement et demande plus de précisions au lecteur. Même format et même langue qu'avant.";
+
     const retry = await callOpenAIWithRetry(
       {
-        model: "gpt-4o-mini",
-        messages: [
-          ...baseMessages,
-          { role: "assistant", content: text },
-          {
-            role: "system",
-            content:
-              `ATTENTION : ces livres sont introuvables dans les bases bibliographiques (titre inventé ou mal attribué) : ${list}. ` +
-              "Réécris ta réponse complète en les retirant. Ne propose que des livres dont tu es certaine (titre ET auteur exacts, œuvres réellement publiées). " +
-              "Si tu ne trouves pas d'autre titre sûr, dis-le simplement et demande plus de précisions au lecteur. Même format et même langue qu'avant.",
-          },
-        ],
-        max_tokens: 1000,
-        temperature: 0.2,
+        model: "gpt-4o",
+        messages: [...baseMessages, { role: "assistant", content: text }, { role: "system", content: warning }],
+        max_tokens: 900,
+        temperature: 0.3,
       },
       OPENAI_API_KEY!,
       1
@@ -332,16 +428,293 @@ async function enforceRealBooks(
       const data = await retry.json();
       const newText: string = data.choices?.[0]?.message?.content ?? "";
       if (newText) {
-        const stillInvalid = await findInvalidMentions(newText);
-        if (!stillInvalid.length) return newText;
-        return stripInvalidMentions(newText, stillInvalid, locale);
+        const still = await findInvalidMentions(newText, owned, userMessage);
+        if (!still.length) return newText;
+        return stripInvalidMentions(newText, still.map((s) => s.mention), locale);
       }
     }
-    return stripInvalidMentions(text, invalid, locale);
+    return stripInvalidMentions(text, bad.map((b) => b.mention), locale);
   } catch (e) {
     console.error("enforceRealBooks failed (fail-open):", e);
     return text;
   }
+}
+
+// ============================================================================
+// Réponse structurée (JSON) : le modèle renvoie message + livres ; le serveur
+// vérifie chaque livre (existence, pas déjà connu, pas déjà recommandé),
+// enrichit (couverture, google_id) puis compose le texte stocké.
+// ============================================================================
+
+const MUSE_RESPONSE_FORMAT = {
+  type: "json_schema",
+  json_schema: {
+    name: "muse_reply",
+    strict: true,
+    schema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        message: { type: "string" },
+        books: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              title: { type: "string" },
+              author: { type: "string" },
+              anchor_title: { type: "string" },
+              reason: { type: "string" },
+            },
+            required: ["title", "author", "anchor_title", "reason"],
+          },
+        },
+        closing: { type: "string" },
+      },
+      required: ["message", "books", "closing"],
+    },
+  },
+};
+
+type MuseBook = {
+  title: string;
+  author: string;
+  anchor_title: string;
+  reason: string;
+  google_id?: string;
+  cover_url?: string;
+  page_count?: number;
+};
+type MuseReply = { message: string; books: MuseBook[]; closing: string };
+
+function parseMuseReply(raw: string): MuseReply | null {
+  try {
+    const o = JSON.parse(raw);
+    if (!o || typeof o !== "object" || !Array.isArray(o.books)) return null;
+    const books: MuseBook[] = o.books
+      .map((b: any) => ({
+        title: String(b?.title ?? "").trim().replace(/^["«“]|["»”]$/g, ""),
+        author: String(b?.author ?? "").trim(),
+        anchor_title: String(b?.anchor_title ?? "").trim(),
+        reason: String(b?.reason ?? "").trim(),
+      }))
+      .filter((b: MuseBook) => b.title && b.author);
+    return {
+      message: String(o.message ?? "").trim(),
+      books: books.slice(0, 3),
+      closing: String(o.closing ?? "").trim(),
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
+// Texte stocké dans ai_messages.content : lisible tel quel par les anciennes
+// versions de l'app ("Titre" de Auteur sur sa ligne, raison à la ligne).
+function composeLegacyText(r: MuseReply, locale: string): string {
+  const by = ({ en: "by", de: "von", it: "di" } as Record<string, string>)[locale] ?? "de";
+  const parts: string[] = [];
+  if (r.message) parts.push(r.message);
+  for (const b of r.books) {
+    parts.push(`"${b.title}" ${by} ${b.author}${b.reason ? `\n${b.reason}` : ""}`);
+  }
+  if (r.closing) parts.push(r.closing);
+  return parts.join("\n\n");
+}
+
+const NO_SAFE_TITLE: Record<string, string> = {
+  fr: "Je n'ai pas de titre sûr à te proposer pour l'instant. Dis-m'en un peu plus sur ce que tu cherches (genre, ambiance, durée) et je te ferai des suggestions plus précises.",
+  en: "I don't have a title I'm confident about right now. Tell me a bit more about what you're after (genre, mood, length) and I'll suggest something more precise.",
+  es: "Ahora mismo no tengo un título del que esté segura. Cuéntame un poco más sobre lo que buscas (género, ambiente, duración) y te haré sugerencias más precisas.",  de: "Im Moment habe ich keinen sicheren Titel für dich. Erzähl mir ein bisschen mehr darüber, was du suchst (Genre, Stimmung, Länge), und ich mache dir genauere Vorschläge.",
+  it: "Al momento non ho un titolo sicuro da proporti. Raccontami un po' di più su ciò che cerchi (genere, atmosfera, durata) e ti farò suggerimenti più precisi.",
+  pt: "No momento não tenho um título seguro para sugerir. Conte-me um pouco mais sobre o que você procura (gênero, clima, duração) e farei sugestões mais precisas.",
+};
+
+// Candidats réels du catalogue (tendances + listes curatées), hors livres
+// déjà connus du lecteur. Donné au modèle comme réservoir de titres fiables.
+async function buildCatalogContext(
+  supabase: ReturnType<typeof createClient>,
+  known: OwnedBook[]
+): Promise<string> {
+  try {
+    const [{ data: trending }, { data: lists }] = await Promise.all([
+      supabase.from("trending_curated").select("title, author").eq("active", true).limit(60),
+      supabase.from("curated_lists").select("id").eq("is_active", true),
+    ]);
+    const listIds = (lists ?? []).map((l: any) => l.id);
+    let listBooks: any[] = [];
+    if (listIds.length) {
+      const { data } = await supabase
+        .from("curated_list_books")
+        .select("title, author")
+        .in("list_id", listIds)
+        .limit(400);
+      listBooks = data ?? [];
+    }
+    const seen = new Set<string>();
+    const pool: OwnedBook[] = [];
+    for (const b of [...(trending ?? []), ...listBooks]) {
+      if (!b?.title || !b?.author) continue;
+      const key = normTitle(b.title) + "|" + fold(b.author);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const m: BookMention = { title: String(b.title), author: String(b.author) };
+      if (isOwned(m, known)) continue;
+      pool.push({ title: m.title, author: m.author });
+    }
+    // mélange (Fisher-Yates) pour varier les propositions d'un message à l'autre
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const picked = pool.slice(0, 25);
+    if (!picked.length) return "";
+    return `CATALOGUE DE LIVRES VÉRIFIÉS (privilégie-les quand ils collent à la demande du lecteur ; ils ne sont PAS dans sa bibliothèque) :\n${picked.map((b) => `- ${b.title} de ${b.author}`).join("\n")}\n`;
+  } catch (e) {
+    console.error("buildCatalogContext:", e);
+    return "";
+  }
+}
+
+// Livres déjà recommandés par Muse (table dédiée) + statut. Les "dismissed" et
+// "already_read" sont aussi des exclusions fermes côté garde-fou.
+async function fetchPastRecs(
+  supabase: ReturnType<typeof createClient>,
+  userId: string
+): Promise<{ summary: string; excluded: OwnedBook[] }> {
+  try {
+    const { data } = await supabase
+      .from("muse_recommendations")
+      .select("title, author, status")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(80);
+    const rows = data ?? [];
+    if (!rows.length) return { summary: "", excluded: [] };
+    const label: Record<string, string> = {
+      shown: "déjà proposé",
+      added: "ajouté par le lecteur",
+      dismissed: "REFUSÉ par le lecteur (pas son style)",
+      already_read: "DÉJÀ LU par le lecteur",
+    };
+    const summary =
+      "LIVRES DÉJÀ PROPOSÉS PAR MUSE (ne jamais les reproposer) :\n" +
+      rows.map((r: any) => `- ${r.title}${r.author ? ` de ${r.author}` : ""} (${label[r.status] ?? r.status})`).join("\n") +
+      "\n";
+    return {
+      summary,
+      excluded: rows.map((r: any) => ({ title: String(r.title), author: String(r.author ?? "") })),
+    };
+  } catch (e) {
+    console.error("fetchPastRecs:", e);
+    return { summary: "", excluded: [] };
+  }
+}
+
+type MuseStats = { booksIn: number; rejectedUnknown: number; rejectedOwned: number; retried: boolean; booksOut: number };
+type Finalized = { content: string; metadata: Record<string, unknown> | null; books: MuseBook[]; stats: MuseStats };
+
+// Vérifie la réponse structurée. Un livre est rejeté s'il est introuvable, déjà
+// dans la bibliothèque / déjà proposé, ou refusé. Un seul retry (gpt-4o) puis
+// les livres restants fautifs sont simplement retirés (jamais affichés).
+async function finalizeStructured(
+  reply: MuseReply,
+  baseMessages: unknown[],
+  locale: string,
+  known: OwnedBook[],
+  userMessage: string
+): Promise<Finalized> {
+  const check = async (r: MuseReply) => {
+    const results = await Promise.all(
+      r.books.map(async (b) => {
+        const m = { title: b.title, author: b.author };
+        const mentioned =
+          normTitle(b.title).length >= 4 && fold(userMessage).includes(normTitle(b.title));
+        if (!mentioned && isOwned(m, known)) return { b, reason: "owned" as const, info: undefined };
+        const lk = await verifyMention(m);
+        if (lk.check === "invalid") return { b, reason: "unknown" as const, info: undefined };
+        return { b, reason: null, info: lk.info };
+      })
+    );
+    return results;
+  };
+
+  let current = reply;
+  let results = await check(current);
+  let bad = results.filter((r) => r.reason);
+  const stats: MuseStats = {
+    booksIn: reply.books.length,
+    rejectedUnknown: bad.filter((x) => x.reason === "unknown").length,
+    rejectedOwned: bad.filter((x) => x.reason === "owned").length,
+    retried: false,
+    booksOut: 0,
+  };
+
+  try {
+    if (bad.length) {
+      console.warn(
+        `Muse: livres rejetés → ${bad.map((x) => `"${x.b.title}" / ${x.b.author} (${x.reason})`).join(" | ")}`
+      );
+      const fmt = (reason: string) =>
+        bad.filter((x) => x.reason === reason).map((x) => `"${x.b.title}" de ${x.b.author}`).join(" ; ");
+      let warning = "ATTENTION, ta réponse est refusée. ";
+      if (fmt("unknown")) warning += `Livres introuvables dans les bases bibliographiques (titre inventé ou mal attribué) : ${fmt("unknown")}. `;
+      if (fmt("owned")) warning += `Livres que le lecteur connaît déjà ou que tu as déjà proposés : ${fmt("owned")}. `;
+      warning +=
+        "Refais ta réponse complète (même format JSON) sans eux : choisis des livres absents de toutes les listes du contexte, dont tu es certaine (titre ET auteur exacts), du bon genre, sans inventer le contenu. S'il n'y a aucun titre sûr, renvoie books vide et pose une question de précision dans message.";
+      const retry = await callOpenAIWithRetry(
+        {
+          model: "gpt-4o",
+          messages: [...baseMessages, { role: "assistant", content: JSON.stringify(current) }, { role: "system", content: warning }],
+          max_tokens: 800,
+          temperature: 0.3,
+          response_format: MUSE_RESPONSE_FORMAT,
+        },
+        OPENAI_API_KEY!,
+        1
+      );
+      stats.retried = true;
+      if (retry.ok) {
+        const data = await retry.json();
+        const parsed = parseMuseReply(data.choices?.[0]?.message?.content ?? "");
+        if (parsed) {
+          current = parsed;
+          results = await check(current);
+          bad = results.filter((r) => r.reason);
+        }
+      }
+    }
+  } catch (e) {
+    console.error("finalizeStructured retry failed:", e);
+  }
+
+  const good = results.filter((r) => !r.reason);
+  const seen = new Set<string>();
+  const books: MuseBook[] = [];
+  for (const { b, info } of good) {
+    const key = normTitle(b.title) + "|" + fold(b.author);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    books.push({ ...b, ...(info ?? {}) });
+  }
+
+  let message = current.message;
+  if (!books.length && (current.books.length > 0 || !message)) {
+    // tout a été rejeté (ou réponse vide) → message honnête, pas de livre.
+    message = bad.length || !message ? NO_SAFE_TITLE[locale] ?? NO_SAFE_TITLE.fr : message;
+  }
+  const finalReply: MuseReply = { message, books, closing: books.length ? current.closing : "" };
+  const content = composeLegacyText(finalReply, locale);
+  stats.booksOut = books.length;
+  return {
+    content,
+    books,
+    stats,
+    metadata: books.length
+      ? { v: 1, intro: finalReply.message, outro: finalReply.closing, books }
+      : null,
+  };
 }
 
 async function buildUserContext(
@@ -824,12 +1197,13 @@ serve(async (req) => {
     global: { fetch },
   });
 
+  const startedAt = Date.now();
   try {
     const body = await req.json();
     const { conversation_id, message, is_new_conversation } = body;
     const localeRaw = String(body.locale ?? "fr").toLowerCase().slice(0, 2);
-    const locale = ["fr", "en", "es"].includes(localeRaw) ? localeRaw : "fr";
-    const langName = ({ fr: "français", en: "anglais", es: "espagnol" } as Record<string, string>)[locale];
+    const locale = ["fr", "en", "es", "de", "it", "pt"].includes(localeRaw) ? localeRaw : "fr";
+    const langName = ({ fr: "français", en: "anglais", es: "espagnol", de: "allemand", it: "italien", pt: "portugais (Brésil)" } as Record<string, string>)[locale];
     const systemPrompt = SYSTEM_PROMPT.replace("{{LANG}}", langName);
 
     if (!message || typeof message !== "string" || message.trim().length === 0) {
@@ -909,11 +1283,18 @@ serve(async (req) => {
       content: message.trim(),
     });
 
-    const [baseContext, pastRecs] = await Promise.all([
+    const [baseContext, legacyPastRecs, owned, pastRecs] = await Promise.all([
       buildUserContext(supabase, user.id),
       buildPastRecommendations(supabase, user.id),
+      fetchOwnedBooks(supabase, user.id),
+      fetchPastRecs(supabase, user.id),
     ]);
-    const context = pastRecs ? `${baseContext}\n\n${pastRecs}` : baseContext;
+    // Livres à ne jamais reproposer : bibliothèque + déjà proposés par Muse.
+    const known: OwnedBook[] = [...owned, ...pastRecs.excluded];
+    const catalog = await buildCatalogContext(supabase, known);
+    const context = [baseContext, pastRecs.summary || legacyPastRecs, catalog]
+      .filter(Boolean)
+      .join("\n\n");
 
     // Les 20 DERNIERS messages (ordre décroissant + limit), remis en ordre chronologique.
     const { data: historyDesc } = await supabase
@@ -938,12 +1319,13 @@ serve(async (req) => {
 
     const openaiResponse = await callOpenAIWithRetry(
       {
-        model: "gpt-4o-mini",
+        model: "gpt-4o",
         messages,
-        max_tokens: 1000,
+        max_tokens: 800,
         temperature: 0.3,
         tools: [GIFT_TOOL],
         tool_choice: "auto",
+        response_format: MUSE_RESPONSE_FORMAT,
       },
       OPENAI_API_KEY
     );
@@ -1050,7 +1432,7 @@ serve(async (req) => {
                 context: giftContext,
                 instructions:
                   `Propose exactement ${count} idées de livres à OFFRIR à ${resolved.friend.display_name}, en te basant UNIQUEMENT sur ce contexte. ` +
-                  `Pour chaque idée : "Titre exact" de Auteur exact, puis une phrase chaleureuse expliquant le lien précis avec ses goûts (formulée comme un argument cadeau). ` +
+                  `Pour chaque idée, une entrée dans "books" avec title, author, anchor_title (un livre de son contexte, ou "") et reason : une phrase chaleureuse expliquant le lien précis avec ses goûts (formulée comme un argument cadeau). ` +
                   "Ne propose JAMAIS un livre de la liste d'exclusion (il/elle l'a déjà). Ne propose que des livres qui existent réellement. " +
                   "Varie les auteurs. Termine par une phrase qui invite à demander d'autres idées si besoin.",
               };
@@ -1079,6 +1461,7 @@ serve(async (req) => {
             messages: secondMessages,
             max_tokens: 900,
             temperature: 0.5,
+            response_format: MUSE_RESPONSE_FORMAT,
           },
           OPENAI_API_KEY
         );
@@ -1108,17 +1491,61 @@ serve(async (req) => {
       }
     }
 
-    // Garde-fou anti-hallucination : on vérifie que chaque livre cité existe
-    // vraiment (Google Books / Open Library) avant de l'enregistrer et de l'afficher.
+    // Garde-fou anti-hallucination : chaque livre est vérifié (existence,
+    // pas déjà connu du lecteur / déjà proposé) avant d'être enregistré et affiché.
+    let metadata: Record<string, unknown> | null = null;
+    let recBooks: MuseBook[] = [];
     if (assistantMessage) {
-      assistantMessage = await enforceRealBooks(assistantMessage, messages, locale);
+      const structured = parseMuseReply(assistantMessage);
+      if (structured) {
+        const fin = await finalizeStructured(structured, messages, locale, known, message);
+        assistantMessage = fin.content;
+        metadata = fin.metadata;
+        recBooks = fin.books;
+        // Métriques exploitables dans les logs Supabase (filtrer sur "muse_metrics").
+        console.log(
+          JSON.stringify({ evt: "muse_metrics", ms: Date.now() - startedAt, ...fin.stats })
+        );
+      } else {
+        // Réponse en texte libre (message déterministe, JSON illisible…) : filet historique.
+        assistantMessage = await enforceRealBooks(assistantMessage, messages, locale, known, message);
+      }
     }
 
-    await supabase.from("ai_messages").insert({
-      conversation_id: convId,
-      role: "assistant",
-      content: assistantMessage,
-    });
+    const { data: insertedMsg } = await supabase
+      .from("ai_messages")
+      .insert({
+        conversation_id: convId,
+        role: "assistant",
+        content: assistantMessage,
+        metadata,
+      })
+      .select("id")
+      .single();
+
+    // Trace des recommandations (anti-doublon + feedback) et ids renvoyés au client.
+    if (insertedMsg?.id && recBooks.length) {
+      const { data: recRows } = await supabase
+        .from("muse_recommendations")
+        .insert(
+          recBooks.map((b) => ({
+            user_id: user.id,
+            conversation_id: convId,
+            message_id: insertedMsg.id,
+            title: b.title.slice(0, 300),
+            author: b.author.slice(0, 300),
+            google_id: b.google_id ?? null,
+            cover_url: b.cover_url ?? null,
+            reason: b.reason ? b.reason.slice(0, 600) : null,
+          }))
+        )
+        .select("id");
+      if (recRows && recRows.length === recBooks.length && metadata) {
+        const withIds = recBooks.map((b, i) => ({ ...b, rec_id: recRows[i].id }));
+        metadata = { ...metadata, books: withIds };
+        await supabase.from("ai_messages").update({ metadata }).eq("id", insertedMsg.id);
+      }
+    }
 
     await supabase
       .from("ai_conversations")
@@ -1128,6 +1555,8 @@ serve(async (req) => {
     return jsonResponse({
       conversation_id: convId,
       message: assistantMessage,
+      message_id: insertedMsg?.id ?? null,
+      metadata,
     });
   } catch (error) {
     console.error("AI chat error:", error);

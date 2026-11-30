@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/book.dart';
 import '../../models/reading_session.dart';
+import '../../services/buddy_read_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/cached_book_cover.dart';
 import '../../widgets/rate_book_sheet.dart' show emotionTagLabel;
@@ -41,6 +42,8 @@ class _FriendBookDetailPageState extends State<FriendBookDetailPage> {
   final supabase = Supabase.instance.client;
 
   bool _loading = true;
+  bool _inviting = false;
+  bool _invited = false;
   Map<String, dynamic>? _userBook;
   Map<String, dynamic>? _rating;
   Map<String, dynamic>? _stats;
@@ -100,6 +103,29 @@ class _FriendBookDetailPageState extends State<FriendBookDetailPage> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  Future<void> _inviteToReadTogether() async {
+    final bookId = _bookId;
+    if (bookId == null || _inviting || _invited) return;
+    setState(() => _inviting = true);
+    final ok = await BuddyReadService()
+        .invite(friendId: widget.userId, bookId: bookId);
+    if (!mounted) return;
+    final l = AppLocalizations.of(context);
+    setState(() {
+      _inviting = false;
+      _invited = ok;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? l.buddyReadInviteSent(widget.userName)
+              : l.buddyReadInviteError,
+        ),
+      ),
+    );
   }
 
   // ---------------------------------------------------------------------------
@@ -323,6 +349,29 @@ class _FriendBookDetailPageState extends State<FriendBookDetailPage> {
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: colors.scaffoldBg,
+              ),
+            ),
+          ),
+        ],
+        if (_bookId != null &&
+            (status == 'reading' || status == 'to_read')) ...[
+          const SizedBox(height: 14),
+          OutlinedButton.icon(
+            onPressed: (_inviting || _invited) ? null : _inviteToReadTogether,
+            icon: Icon(
+              _invited ? Icons.check_rounded : Icons.people_alt_outlined,
+              size: 18,
+            ),
+            label: Text(
+              _invited ? l.buddyReadInvited : l.buddyReadInviteCta,
+            ),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: colors.textPrimary,
+              side: BorderSide(
+                color: colors.textPrimary.withValues(alpha: 0.35),
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(999),
               ),
             ),
           ),

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/group_challenge.dart';
 
@@ -188,7 +189,7 @@ class ChallengeService {
           challenge_id,
           progress,
           group_challenges!inner(
-            id, type, target_value, target_days, target_book_id, ends_at
+            id, type, target_value, target_days, target_book_id, starts_at, ends_at
           )
         ''')
         .eq('user_id', userId)
@@ -209,8 +210,46 @@ class ChallengeService {
         'target_value': challenge['target_value'],
         'target_days': challenge['target_days'],
         'target_book_id': challenge['target_book_id'],
+        'starts_at': challenge['starts_at'],
+        'ends_at': challenge['ends_at'],
       };
     }).toList();
+  }
+
+  /// Nombre de jours (locaux) distincts, dans la fenêtre du défi, où le temps
+  /// de lecture cumulé atteint [minutesPerDay]. `null` si indéterminable.
+  Future<int?> _countQualifyingDays({
+    required int minutesPerDay,
+    String? startsAt,
+    String? endsAt,
+  }) async {
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId == null) return null;
+    try {
+      var query = _supabase
+          .from('reading_sessions')
+          .select('start_time, end_time')
+          .eq('user_id', userId)
+          .not('end_time', 'is', null);
+      if (startsAt != null) query = query.gte('start_time', startsAt);
+      if (endsAt != null) query = query.lte('start_time', endsAt);
+      final rows = await query.limit(5000);
+
+      final perDay = <String, int>{};
+      for (final r in rows as List<dynamic>) {
+        final m = r as Map<String, dynamic>;
+        final st = DateTime.tryParse(m['start_time'] as String? ?? '');
+        final et = DateTime.tryParse(m['end_time'] as String? ?? '');
+        if (st == null || et == null) continue;
+        final local = st.toLocal();
+        final key = '${local.year}-${local.month}-${local.day}';
+        perDay[key] = (perDay[key] ?? 0) + et.difference(st).inMinutes;
+      }
+      return perDay.values.where((m) => m >= minutesPerDay).length;
+    } catch (e) {
+      debugPrint('ChallengeService._countQualifyingDays: $e');
+      return null;
+    }
   }
 
   /// Update challenge progress after a reading session
@@ -250,13 +289,21 @@ class ChallengeService {
           break;
 
         case 'read_daily':
-          if (durationMinutes >= targetValue) {
-            final targetDays = challenge['target_days'] as int? ?? 7;
-            final newProgress = currentProgress + 1;
+          // Progression = nombre de JOURS distincts où le total lu atteint
+          // l'objectif quotidien, recalculé depuis les sessions : deux
+          // sessions le même jour (ou le rejeu d'une file offline) ne
+          // comptent plus deux fois.
+          final targetDays = challenge['target_days'] as int? ?? 7;
+          final days = await _countQualifyingDays(
+            minutesPerDay: targetValue,
+            startsAt: challenge['starts_at'] as String?,
+            endsAt: challenge['ends_at'] as String?,
+          );
+          if (days != null && days != currentProgress) {
             await updateProgress(
               challengeId: challengeId,
-              progress: newProgress,
-              completed: newProgress >= targetDays,
+              progress: days,
+              completed: days >= targetDays,
             );
           }
           break;

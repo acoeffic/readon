@@ -92,7 +92,7 @@ class SubscriptionService {
   bool _initialized = false;
 
   /// `true` quand on court-circuite RevenueCat (dev/test).
-  bool get isDevPremium => Env.devForcePremium;
+  bool get isDevPremium => !kReleaseMode && Env.devForcePremium;
 
   /// Initialiser le SDK RevenueCat — appeler une fois depuis main.dart
   Future<void> initialize() async {

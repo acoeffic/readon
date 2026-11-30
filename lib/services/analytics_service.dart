@@ -71,6 +71,14 @@ abstract final class AnalyticsEvent {
   static const bookFinished = 'book_finished';
   static const bookHidden = 'book_hidden';
   static const bookRemoved = 'book_removed';
+  static const shelfScanStarted = 'shelf_scan_started';
+  static const shelfScanDetected = 'shelf_scan_detected';
+  static const shelfScanImported = 'shelf_scan_imported';
+  /// Promo « importer mes lectures » (web lexday.fr/import). `source` =
+  /// library_banner | library_empty | settings : dit quel point d'entrée
+  /// pousse réellement vers l'import.
+  static const importPromoTapped = 'import_promo_tapped';
+  static const importPromoDismissed = 'import_promo_dismissed';
 
   // ── Passages (capture hors session) ──
   //
@@ -157,6 +165,17 @@ abstract final class AnalyticsEvent {
   static const friendChallengeShared = 'friend_challenge_shared';
   static const friendChallengeDismissed = 'friend_challenge_dismissed';
 
+  // ── Lire ensemble (lecture partagée entre amis) ──
+  static const buddyReadInvited = 'buddy_read_invited';
+  static const buddyReadAccepted = 'buddy_read_accepted';
+  static const buddyReadDeclined = 'buddy_read_declined';
+  static const buddyReadEnded = 'buddy_read_ended';
+  // Défi à deux (friend_challenges)
+  static const friendDuoChallengeInvited = 'friend_duo_challenge_invited';
+  static const friendDuoChallengeAccepted = 'friend_duo_challenge_accepted';
+  static const friendDuoChallengeDeclined = 'friend_duo_challenge_declined';
+  static const friendDuoChallengeEnded = 'friend_duo_challenge_ended';
+
   // ── Parrainage ──
   //
   // Entonnoir : prompt_shown (property `source` : book_finished | streak_7 |
@@ -180,6 +199,15 @@ abstract final class AnalyticsEvent {
   static const subscriptionStarted = 'subscription_started';
   static const subscriptionCancelled = 'subscription_cancelled';
   static const amazonLinkClicked = 'amazon_link_clicked';
+
+  // ── Erreurs silencieuses ──
+  //
+  // Remonte les `catch` qui avalent volontairement une erreur (pour ne pas
+  // bloquer l'utilisateur) ainsi que les erreurs non attrapées. Voir
+  // [AnalyticsService.reportError]. Propriétés : `context` (où), `error_type`,
+  // `message` (tronqué), `stack` (tronquée), + éventuelles propriétés extra.
+  // Dashboard PostHog : filtrer sur `context` pour isoler une zone.
+  static const silentError = 'silent_error';
 }
 
 class AnalyticsService {
@@ -240,6 +268,54 @@ class AnalyticsService {
       );
     } catch (e) {
       debugPrint('AnalyticsService.identify error: $e');
+    }
+  }
+
+  // Anti-spam : une même (context, type d'erreur) n'est envoyée qu'une fois par
+  // minute, et au plus [_maxErrorReportsPerRun] rapports par lancement.
+  static const int _maxErrorReportsPerRun = 30;
+  static const Duration _errorThrottle = Duration(minutes: 1);
+  final Map<String, DateTime> _lastErrorReport = {};
+  int _errorReportsSent = 0;
+
+  /// Remonter une erreur avalée (`catch` silencieux) ou non attrapée vers
+  /// PostHog (event [AnalyticsEvent.silentError]). Ne lève jamais, ne bloque
+  /// jamais : à appeler dans un `catch` à la place d'un bloc vide.
+  ///
+  /// [context] = où ça s'est passé, en snake_case stable (ex.
+  /// `challenge_progress_end_session`) : c'est la clé de regroupement dans
+  /// PostHog. N'y mets pas d'identifiants variables.
+  void reportError(
+    String context,
+    Object error, {
+    StackTrace? stack,
+    Map<String, Object>? extra,
+  }) {
+    debugPrint('silent_error[$context]: $error');
+    try {
+      if (!_enabled) return;
+      if (_errorReportsSent >= _maxErrorReportsPerRun) return;
+      final key = '$context|${error.runtimeType}';
+      final now = DateTime.now();
+      final last = _lastErrorReport[key];
+      if (last != null && now.difference(last) < _errorThrottle) return;
+      _lastErrorReport[key] = now;
+      _errorReportsSent++;
+
+      String cut(String v, int max) =>
+          v.length <= max ? v : v.substring(0, max);
+      unawaited(track(
+        AnalyticsEvent.silentError,
+        properties: {
+          'context': context,
+          'error_type': error.runtimeType.toString(),
+          'message': cut(error.toString(), 300),
+          if (stack != null) 'stack': cut(stack.toString(), 600),
+          ...?extra,
+        },
+      ));
+    } catch (_) {
+      // Le rapport d'erreur ne doit jamais devenir une erreur.
     }
   }
 

@@ -528,3 +528,9 @@ Bouton flottant central (FAB) pour démarrer une session de lecture depuis n'imp
 | Polices | Poppins, Inter |
 | Widget iOS | WidgetKit (SwiftUI) |
 | Langue | Français (interface), Anglais (code) |
+
+## Séries et tomes (30/11/2026)
+- Une série est personnelle (tables `series` / `series_books`, RLS propriétaire), distincte des listes perso : un livre est dans au plus une série, avec un numéro de tome (décimal accepté pour les hors-séries).
+- Détection du tome depuis le titre (`lib/utils/series_detector.dart` : « Tome 3 », « Book 2 », « #4 », « (Saga, Tome 1) »), proposée sur la fiche livre et toujours confirmée par le lecteur.
+- Page série (progression `3/7 lus`, prochain tome, tomes manquants en filigrane), liste « Séries » depuis l'en-tête de la bibliothèque.
+- Fin de livre : carte « Commencer le tome n » + rappel local le lendemain à 19 h (`SeriesReminderService`, annulé au démarrage d'une session).

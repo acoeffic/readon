@@ -5,6 +5,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.44.4";
 // (ou quand l'utilisateur saisit/ouvre un lien de parrainage).
 // Le filleul (referred) est dérivé du JWT — jamais du body. Anti-abus :
 // seul un compte récent peut être parrainé, et une seule fois.
+//
+// Depuis le 09/11/2026 : parrain et filleul deviennent amis immédiatement
+// (RPC create_referral_friendship). Le lien social présent dès le jour 0 est
+// ce qui fait lire les gens (≥1 ami dans les 72 h → ~16 jours de lecture
+// contre ~2,6 sans ami).
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
@@ -108,7 +113,24 @@ serve(async (req) => {
       return jsonResponse({ error: "Erreur interne" }, 500);
     }
 
-    return jsonResponse({ success: true, status: "pending" });
+    // Amitié immédiate parrain <-> filleul. Best-effort : un échec ne doit pas
+    // faire échouer le parrainage (déjà enregistré).
+    let friendship = false;
+    try {
+      const { error: friendError } = await supabase.rpc(
+        "create_referral_friendship",
+        { p_referrer: referrer.id, p_referred: user.id },
+      );
+      if (friendError) {
+        console.error("create_referral_friendship error:", friendError);
+      } else {
+        friendship = true;
+      }
+    } catch (e) {
+      console.error("create_referral_friendship exception:", e);
+    }
+
+    return jsonResponse({ success: true, status: "pending", friendship });
   } catch (error) {
     console.error("apply-referral error:", error);
     return jsonResponse({ error: "Erreur interne" }, 500);

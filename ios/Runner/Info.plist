@@ -11,6 +11,9 @@
 		<string>fr</string>
 		<string>en</string>
 		<string>es</string>
+		<string>de</string>
+		<string>it</string>
+		<string>pt</string>
 	</array>
 	<key>CFBundleDisplayName</key>
 	<string>LexDay</string>

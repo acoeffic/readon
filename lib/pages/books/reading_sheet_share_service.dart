@@ -60,6 +60,19 @@ class ReadingSheetShareService {
     buffer.writeln('FICHE DE LECTURE — $titlePart');
     buffer.writeln();
 
+    if (sheet.summary.isNotEmpty) {
+      buffer.writeln(sheet.summary);
+      buffer.writeln();
+    }
+
+    if (sheet.takeaways.isNotEmpty) {
+      buffer.writeln('IDÉES À RETENIR');
+      for (final t in sheet.takeaways) {
+        buffer.writeln('• $t');
+      }
+      buffer.writeln();
+    }
+
     if (sheet.themes.isNotEmpty) {
       buffer.writeln('THÈMES PRINCIPAUX');
       for (final theme in sheet.themes) {
@@ -73,6 +86,14 @@ class ReadingSheetShareService {
       for (final quote in sheet.quotes) {
         final page = quote.page != null ? ' (p. ${quote.page})' : '';
         buffer.writeln('« ${quote.text} »$page — ${quote.comment}');
+      }
+      buffer.writeln();
+    }
+
+    if (sheet.readerQuestions.isNotEmpty) {
+      buffer.writeln('QUESTIONS OUVERTES');
+      for (final q in sheet.readerQuestions) {
+        buffer.writeln('• $q');
       }
       buffer.writeln();
     }

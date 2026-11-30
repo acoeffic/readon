@@ -174,6 +174,25 @@ class BooksService {
     }
   }
 
+  /// Passe en « Lu » un livre tout juste importé par scan d'étagère, SANS
+  /// créditer les badges ni les stats : le livre a été lu avant LexDay, aucune
+  /// session ne l'atteste. On réutilise le flag `kindle_auto_finished`, déjà
+  /// porté par la ligne user_books et ignoré par `check_and_award_badges`
+  /// (migration badges_ignore_flagged_finished_books).
+  ///
+  /// Ne touche que les lignes encore `to_read` : un livre déjà commencé ou
+  /// terminé dans l'app garde son statut.
+  Future<void> markImportedAsFinished(int bookId) async {
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId == null) return;
+    await _supabase
+        .from('user_books')
+        .update({'status': 'finished', 'kindle_auto_finished': true})
+        .eq('user_id', userId)
+        .eq('book_id', bookId)
+        .eq('status', 'to_read');
+  }
+
   /// Ajouter un livre à la bibliothèque de l'utilisateur
   Future<void> _addToUserBooks(int bookId) async {
     try {
@@ -461,7 +480,10 @@ class BooksService {
         // Mettre à jour l'entrée existante
         await _supabase
             .from('user_books')
-            .update({'status': status})
+            // Changement de statut explicite (début/fin de vraie lecture) :
+            // un livre importé sans lecture (scan d'étagère) cesse d'être
+            // « auto-terminé » et récupère sa place dans badges et stats.
+            .update({'status': status, 'kindle_auto_finished': false})
             .eq('user_id', userId)
             .eq('book_id', bookId);
       } else {
@@ -502,6 +524,9 @@ class BooksService {
             .not('end_time', 'is', null)
             .order('end_time', ascending: false)
             .limit(10),
+        // Indépendant des deux requêtes ci-dessus : lancé en parallèle plutôt
+        // qu'à la suite (un aller-retour réseau de gagné).
+        _kindleCurrentCandidate(userId),
       ]);
 
       final finishedBookIds = (results[0] as List)
@@ -513,7 +538,7 @@ class BooksService {
       // Il l'emporte si sa progression est plus récente que la dernière
       // session LexDay — un lecteur 100 % Kindle a ainsi un « livre en
       // cours » sans rien saisir.
-      final kindleCandidate = await _kindleCurrentCandidate(userId);
+      final kindleCandidate = results[2] as Map<String, dynamic>?;
 
       // Trouver la première session dont le livre n'est pas terminé
       Map<String, dynamic>? candidate;
@@ -541,11 +566,14 @@ class BooksService {
       if (candidate == null) return null;
 
       final bookIdInt = int.parse(candidate['book_id'].toString());
-      final bookData = await _supabase
-          .from('books')
-          .select()
-          .eq('id', bookIdInt)
-          .maybeSingle();
+      final candidateBookId = candidate['book_id'].toString();
+      // Fiche livre + progression Kindle en parallèle (indépendantes).
+      final fetched = await Future.wait([
+        _supabase.from('books').select().eq('id', bookIdInt).maybeSingle(),
+        getKindleCurrentPage(candidateBookId),
+      ]);
+      final bookData = fetched[0] as Map<String, dynamic>?;
+      final kindlePage = fetched[1] as int?;
 
       if (bookData == null) {
         debugPrint('Erreur: livre non trouvé pour book_id: $bookIdInt');
@@ -558,7 +586,6 @@ class BooksService {
       // défaut 21:00) peut être plus avancée en pages tout en étant classée
       // avant la dernière session — et inversement, une session antidatée
       // plus ancienne ne doit pas faire reculer la page courante.
-      final candidateBookId = candidate['book_id'].toString();
       int currentPage = 0;
       for (final session in sessions) {
         if (session['book_id']?.toString() != candidateBookId) continue;
@@ -566,7 +593,6 @@ class BooksService {
         if (endPage > currentPage) currentPage = endPage;
       }
       // Progression Kindle (sync JSON) : la page la plus avancée gagne.
-      final kindlePage = await getKindleCurrentPage(candidateBookId);
       if (kindlePage != null && kindlePage > currentPage) currentPage = kindlePage;
       final book = Book.fromJson(bookData);
 

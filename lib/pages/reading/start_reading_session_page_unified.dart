@@ -234,6 +234,7 @@ class _StartReadingSessionPageUnifiedState extends State<StartReadingSessionPage
 
       await _processImage(photo);
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _errorMessage = AppLocalizations.of(context).errorCapture(e.toString());
       });
