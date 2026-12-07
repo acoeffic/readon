@@ -60,7 +60,7 @@
 | ID | Icone | Nom | Objectif | Premium | Declencheur |
 |---|---|---|---|---|---|
 | `goal_created` | 🎯 | Objectif Fixe | 1 | Non | Creer son 1er objectif de lecture |
-| `goal_achieved_1` | ✅ | Mission Accomplie | 1 | Non | Atteindre 1 objectif |
+| `goal_achieved_1` | ✅ | Mission Accomplie | 1 | Non | Atteindre 1 objectif (meme regle que l'ecran Objectifs) |
 | `goal_achieved_5` | 🏅 | Performeur | 5 | Non | Atteindre 5 objectifs |
 
 ---
@@ -71,15 +71,15 @@
 |---|---|---|---|---|---|
 | `social_follow_5` | 👋 | Sociable | 5 amis | Non | Avoir 5 amis acceptes |
 | `social_follow_20` | 🤝 | Networker | 20 amis | Non | Avoir 20 amis acceptes |
-| `social_first_like` | ❤️ | Premiere Reaction | 1 like | Non | Donner son 1er like |
+| `social_first_like` | ❤️ | Premiere Reaction | 1 like | Non | Donner sa 1re reaction (`activity_reactions`, ou ancienne table `likes`) |
 | `social_comments_10` | 💬 | Bavard | 10 commentaires | Non | Ecrire 10 commentaires |
 | `social_followers_10` | ⭐ | Influenceur | 10 followers | Non | Avoir 10 followers |
 | `social_followers_100` | 📢 | Influenceur Pro | 100 followers | **Oui** | Avoir 100 followers |
 | `social_followers_500` | ⭐ | Star | 500 followers | **Oui** | Avoir 500 followers |
 | `social_followers_1k` | 👑 | Celebrite | 1 000 followers | **Oui** | Avoir 1 000 followers |
 | `social_reviews_50` | 📝 | Critique Litteraire | 50 avis | **Oui** | Ecrire 50 avis/commentaires |
-| `social_invite_10` | 🎁 | Parrain d'Or | 10 invitations | **Oui** | 10 amis invites *(pas implemente)* |
-| `social_invite_25` | 🎁 | Parrain Platine | 25 invitations | **Oui** | 25 amis invites *(pas implemente)* |
+| `social_invite_10` | 🎁 | Parrain d'Or | 10 invitations | **Oui** | 10 amis parraines (parrainage `rewarded` : le filleul a termine sa 1re session) |
+| `social_invite_25` | 🎁 | Parrain Platine | 25 invitations | **Oui** | 25 amis parraines (parrainage `rewarded`) |
 | `social_club_founder` | 🏠 | Fondateur de Club | 1 club | **Oui** | Creer un club de lecture |
 | `social_club_leader` | 👥 | Leader | 10 membres | **Oui** | Avoir un club avec 10+ membres |
 
@@ -168,8 +168,8 @@
 | ID | Icone | Nom | Objectif | Premium | Declencheur |
 |---|---|---|---|---|---|
 | `engage_profile` | 👤 | Bienvenue | 1 | Non | Completer son profil (nom + avatar) |
-| `engage_kindle` | 🔗 | Connecte | 1 | Non | Lier son compte Kindle *(pas implemente)* |
-| `engage_invite_1` | 🎁 | Parrain | 1 | Non | Inviter 1 ami qui s'inscrit *(pas implemente)* |
+| `engage_kindle` | 🔗 | Connecte | 1 | Non | Lier son compte Kindle (ligne dans `kindle_sync` ou `kindle_read_days`) |
+| `engage_invite_1` | 🎁 | Parrain | 1 | Non | Parrainer 1 ami (parrainage `rewarded`) |
 
 ---
 
@@ -261,7 +261,7 @@
 
 | ID | Icone | Nom | Objectif | Premium | Declencheur |
 |---|---|---|---|---|---|
-| `annual_1_per_month` | 📅 | Un par Mois sur un an | 12 livres | Non | 12 livres termines dans l'annee en cours |
+| `annual_1_per_month` | 📅 | Un par Mois sur un an | 12 livres | Non | 12 livres termines dans une meme annee, chacun avec >= 3 sessions (comme les stats) |
 | `annual_2_per_month` | 📅 | 24 livres par an | 24 livres | Non | 24 livres dans l'annee |
 | `annual_1_per_week` | 📅 | 52 par an | 52 livres | Non | 52 livres dans l'annee |
 | `annual_centenaire` | 📅 | Centenaire | 100 livres | Non | 100 livres dans l'annee |
