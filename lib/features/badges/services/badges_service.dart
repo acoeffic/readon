@@ -215,8 +215,8 @@ class BadgesService {
         category: map['category']?.toString() ?? '',
         requirement: (map['requirement'] as num?)?.toInt() ?? 0,
         color: map['color']?.toString() ?? '#000000',
-        unlockedAt: earnedMap2?['earned_at'] != null
-            ? DateTime.tryParse(earnedMap2!['earned_at'].toString())
+        unlockedAt: earnedMap2?['unlocked_at'] != null
+            ? DateTime.tryParse(earnedMap2!['unlocked_at'].toString())
             : null,
         progress: 0, // Pas de progression sans le RPC
         isUnlocked: earnedMap2 != null,

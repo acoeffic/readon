@@ -1,6 +1,6 @@
 # Badges ReadOn - Catalogue complet
 
-> **151 badges** au total | 20 categories | 90 gratuits | 56 premium | 5 a definir
+> **155 badges** au total | 21 categories | 94 gratuits | 56 premium | 5 a definir
 
 ---
 
@@ -19,12 +19,13 @@
 
 ---
 
-## 2. Temps de lecture (`reading_time`) — 8 badges
+## 2. Temps de lecture (`reading_time`) — 9 badges
 
 | ID | Icone | Nom | Objectif | Premium | Declencheur |
 |---|---|---|---|---|---|
 | `time_first` | ⏱️ | Premiere Session | 1 session | Non | Enregistrer sa 1ere session de lecture |
 | `time_1h` | ⌛ | Une Heure de Magie | 60 min | Non | Cumuler 1h de lecture |
+| `time_3h` | ⏳ | Trois Heures Envolees | 180 min | Non | Cumuler 3h de lecture |
 | `time_10h` | ☕ | Lecteur du Dimanche | 600 min | Non | Cumuler 10h de lecture |
 | `time_50h` | 💜 | Passionne | 3 000 min | Non | Cumuler 50h de lecture |
 | `time_100h` | 🏆 | Centurion | 6 000 min | Non | Cumuler 100h de lecture |
@@ -223,22 +224,22 @@
 
 ## 13. Challenges mensuels (`monthly`) — 13 badges
 
-> Tous premium. Attribution manuelle.
+> Tous premium. Attribution serveur (`check_monthly_badges`, appelee par `check_and_award_badges`) : lire au moins 10 h dans le mois calendaire (fuseau du profil). `monthly_collector` = les 12 obtenus. Un badge par mois de l'annee, une seule fois.
 
 | ID | Icone | Nom | Declencheur |
 |---|---|---|---|
-| `monthly_jan` | ❄️ | Challenge Janvier | Atteindre l'objectif mensuel de janvier |
-| `monthly_feb` | 💝 | Challenge Fevrier | Objectif mensuel fevrier |
-| `monthly_mar` | 🌱 | Challenge Mars | Objectif mensuel mars |
-| `monthly_apr` | 🌸 | Challenge Avril | Objectif mensuel avril |
-| `monthly_may` | 🌻 | Challenge Mai | Objectif mensuel mai |
-| `monthly_jun` | ☀️ | Challenge Juin | Objectif mensuel juin |
-| `monthly_jul` | 🏖️ | Challenge Juillet | Objectif mensuel juillet |
-| `monthly_aug` | 🌴 | Challenge Aout | Objectif mensuel aout |
-| `monthly_sep` | 📚 | Challenge Septembre | Objectif mensuel septembre |
-| `monthly_oct` | 🎃 | Challenge Octobre | Objectif mensuel octobre |
-| `monthly_nov` | 🍂 | Challenge Novembre | Objectif mensuel novembre |
-| `monthly_dec` | 🎄 | Challenge Decembre | Objectif mensuel decembre |
+| `monthly_jan` | ❄️ | Challenge Janvier | Lire 10 h en janvier |
+| `monthly_feb` | 💝 | Challenge Fevrier | Lire 10 h en fevrier |
+| `monthly_mar` | 🌱 | Challenge Mars | Lire 10 h en mars |
+| `monthly_apr` | 🌸 | Challenge Avril | Lire 10 h en avril |
+| `monthly_may` | 🌻 | Challenge Mai | Lire 10 h en mai |
+| `monthly_jun` | ☀️ | Challenge Juin | Lire 10 h en juin |
+| `monthly_jul` | 🏖️ | Challenge Juillet | Lire 10 h en juillet |
+| `monthly_aug` | 🌴 | Challenge Aout | Lire 10 h en aout |
+| `monthly_sep` | 📚 | Challenge Septembre | Lire 10 h en septembre |
+| `monthly_oct` | 🎃 | Challenge Octobre | Lire 10 h en octobre |
+| `monthly_nov` | 🍂 | Challenge Novembre | Lire 10 h en novembre |
+| `monthly_dec` | 🎄 | Challenge Decembre | Lire 10 h en decembre |
 | `monthly_collector` | 📅 | Collectionneur | Avoir les 12 challenges mensuels |
 
 ---
@@ -290,7 +291,7 @@
 
 ## 17. Anniversaire (`anniversary`) — 5 badges
 
-> Badges animes (Lottie). Declenchement : anciennete du compte.
+> Badges animes (Lottie). Declenchement : anciennete du compte. Attribution cote serveur (RPC `check_anniversary_badges`, rattrapage inclus) ; l'animation n'est montree que dans les 7 jours suivant la date anniversaire.
 
 | ID | Icone | Nom | Objectif | Premium | Declencheur |
 |---|---|---|---|---|---|
@@ -344,12 +345,25 @@
 
 ---
 
+## 21. Habitude (`habit`) — 3 badges
+
+> Tous gratuits. Categorie distincte de `reading_time` a dessein : la RPC compare tout badge `reading_time` (hors `time_first`) aux minutes. Compteurs via `habit_stats` : sessions et jours « reels » (>= 2 min, >= 1 page, pas `is_too_fast`, hors sessions manuelles ante-datees ; jours Kindle inclus pour les jours). Visuels a dessiner (fallback emoji dans l'app).
+
+| ID | Icone | Nom | Objectif | Premium | Declencheur |
+|---|---|---|---|---|---|
+| `habit_sessions_3` | 🔖 | Rendez-vous Pris | 3 sessions | Non | Enregistrer 3 sessions de lecture |
+| `habit_days_5` | 🕯️ | Le Rituel | 5 jours | Non | Lire 5 jours differents (pas forcement consecutifs) |
+| `habit_sessions_10` | 🛋️ | Lecteur Assidu | 10 sessions | Non | Enregistrer 10 sessions de lecture |
+
+---
+
 ## Resume
 
 | Categorie | Nombre | Premium | Gratuit |
 |---|---|---|---|
 | Livres termines | 8 | 3 | 5 |
-| Temps de lecture | 8 | 3 | 5 |
+| Temps de lecture | 9 | 3 | 6 |
+| Habitude | 3 | 0 | 3 |
 | Streak | 9 | 4 | 5 |
 | Objectifs | 3 | 0 | 3 |
 | Social | 13 | 8 | 5 |
@@ -367,6 +381,6 @@
 | Comeback | 2 | 0 | 2 |
 | Genre Masters | 9 | 4* | 0* |
 | Notation | 4 | 0 | 4 |
-| **Total** | **147** | **54*** | **88*** |
+| **Total** | **151** | **54*** | **92*** |
 
-*5 Genre Masters a definir (conditions/premium en attente). Total catalogue : 151 badges (147 actifs + 5 TODO + 4 DB-only deja documentes).
+*5 Genre Masters a definir (conditions/premium en attente). Total catalogue : 155 badges (151 actifs + 5 TODO + 4 DB-only deja documentes).

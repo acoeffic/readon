@@ -345,10 +345,10 @@ class YearlyWrappedService {
     try {
       final response = await _supabase
           .from('user_badges')
-          .select('badge_id, earned_at, badges(name, icon)')
+          .select('badge_id, unlocked_at, badges(name, icon)')
           .eq('user_id', userId)
-          .gte('earned_at', startIso)
-          .lt('earned_at', endIso);
+          .gte('unlocked_at', startIso)
+          .lt('unlocked_at', endIso);
 
       return List<Map<String, dynamic>>.from(response as List);
     } catch (e) {

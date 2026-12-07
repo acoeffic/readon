@@ -22,6 +22,14 @@ class AnniversaryService {
       final user = _supabase.auth.currentUser;
       if (user == null) return null;
 
+      // Attribution côté serveur (rattrapage inclus) : tous les badges dus sont
+      // débloqués, même si l'app n'a pas été ouverte pendant la fenêtre de 7 jours.
+      // (L'ancien insert client utilisait la colonne inexistante `earned_at`.)
+      await _supabase.rpc(
+        'check_anniversary_badges',
+        params: {'p_include_premium': isPremium},
+      );
+
       final createdAt = DateTime.parse(user.createdAt);
       final now = DateTime.now();
 
@@ -29,7 +37,8 @@ class AnniversaryService {
       final yearsSince = _calculateCompletedYears(createdAt, now);
       if (yearsSince < 1 || yearsSince > 5) return null;
 
-      // Vérifier la fenêtre de grâce (7 jours après la date anniversaire)
+      // L'animation n'est montrée que dans la fenêtre de grâce (7 jours après
+      // la date anniversaire) ; hors fenêtre, le badge est attribué en silence.
       if (!_isWithinGraceWindow(createdAt, now)) return null;
 
       // Récupérer le badge correspondant
@@ -38,23 +47,6 @@ class AnniversaryService {
 
       // Vérifier le gating premium
       if (badge.isPremium && !isPremium) return null;
-
-      // Vérifier si déjà attribué
-      final existing = await _supabase
-          .from('user_badges')
-          .select('badge_id')
-          .eq('user_id', user.id)
-          .eq('badge_id', badge.id)
-          .maybeSingle();
-
-      if (existing == null) {
-        // Attribuer le badge
-        await _supabase.from('user_badges').insert({
-          'user_id': user.id,
-          'badge_id': badge.id,
-          'earned_at': DateTime.now().toIso8601String(),
-        });
-      }
 
       // Vérifier si l'animation a déjà été montrée
       final prefs = await SharedPreferences.getInstance();
