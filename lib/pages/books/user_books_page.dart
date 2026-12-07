@@ -6,6 +6,7 @@ import '../../utils/amazon_affiliate.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:just_audio/just_audio.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/session_pause_service.dart';
 import '../../services/books_service.dart';
 import 'package:lexday/features/badges/services/badges_service.dart';
 import 'package:lexday/features/badges/widgets/badge_unlocked_dialog.dart';
@@ -1956,8 +1957,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
     }
   }
 
-  String _formatDuration(DateTime startTime) {
-    final duration = DateTime.now().difference(startTime);
+  String _formatDuration(Duration duration) {
     final hours = duration.inHours;
     final minutes = duration.inMinutes % 60;
 
@@ -2327,7 +2327,12 @@ class _BookDetailPageState extends State<BookDetailPage> {
                       ),
                       const SizedBox(height: 8),
                       Text(AppLocalizations.of(context).sessionStartedAtPage(_activeSession!.startPage)),
-                      Text(AppLocalizations.of(context).sinceDuration(_formatDuration(_activeSession!.startTime))),
+                      FutureBuilder<Duration>(
+                        future: SessionPauseService()
+                            .effectiveElapsed(_activeSession!.startTime),
+                        builder: (context, snap) => Text(AppLocalizations.of(context)
+                            .sinceDuration(_formatDuration(snap.data ?? Duration.zero))),
+                      ),
                     ],
                   ),
                 ),

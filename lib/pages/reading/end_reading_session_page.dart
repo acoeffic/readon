@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../services/reading_session_service.dart';
 import '../../services/ocr_service.dart';
+import '../../services/session_pause_service.dart';
 import '../../services/books_service.dart';
 import '../../services/series_reminder_service.dart';
 import 'package:lexday/features/badges/services/badges_service.dart';
@@ -85,11 +86,18 @@ class _EndReadingSessionPageState extends State<EndReadingSessionPage> {
   final TextEditingController _manualPageController = TextEditingController();
   final FocusNode _pageFocusNode = FocusNode();
   Book? _book;
+  // Temps de lecture effectif (hors pauses), figé à l'ouverture de l'écran.
+  Duration _effectiveElapsed = Duration.zero;
 
   @override
   void initState() {
     super.initState();
     _book = widget.book;
+    SessionPauseService()
+        .effectiveElapsed(widget.activeSession.startTime)
+        .then((d) {
+      if (mounted) setState(() => _effectiveElapsed = d);
+    });
     if (_book == null) {
       _loadBook();
     }
@@ -785,8 +793,7 @@ class _EndReadingSessionPageState extends State<EndReadingSessionPage> {
     }
   }
 
-  String _formatDuration(DateTime startTime) {
-    final duration = DateTime.now().difference(startTime);
+  String _formatDuration(Duration duration) {
     final hours = duration.inHours;
     final minutes = duration.inMinutes % 60;
     
@@ -989,7 +996,7 @@ class _EndReadingSessionPageState extends State<EndReadingSessionPage> {
                                     borderRadius: BorderRadius.circular(20),
                                   ),
                                   child: Text(
-                                    'Démarrée page $currentPage · ${_formatDuration(widget.activeSession.startTime)}',
+                                    'Démarrée page $currentPage · ${_formatDuration(_effectiveElapsed)}',
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.dmSans(
                                       fontSize: 13,

@@ -113,6 +113,8 @@ class _MainNavigationState extends State<MainNavigation>
     WidgetsBinding.instance.addObserver(this);
     ReadingSessionService.activeSessionsVersion
         .addListener(_onActiveSessionsChanged);
+    ReadingSessionService.pauseStateVersion
+        .addListener(_refreshActiveSessionElapsed);
     // Dès qu'une session Watch vient d'être terminée (brouillon sauvegardé),
     // proposer le rattrapage des pages immédiatement — sans attendre le
     // prochain retour au premier plan de l'app.
@@ -344,6 +346,8 @@ class _MainNavigationState extends State<MainNavigation>
       DeepLinkService.onRoute = null;
     }
     _activeSessionTimer?.cancel();
+    ReadingSessionService.pauseStateVersion
+        .removeListener(_refreshActiveSessionElapsed);
     ReadingSessionService.activeSessionsVersion
         .removeListener(_onActiveSessionsChanged);
     WatchSessionDraftService.draftVersion.removeListener(_onWatchDraftSaved);
@@ -605,13 +609,14 @@ class _MainNavigationState extends State<MainNavigation>
             .single();
         final book = Book.fromJson(bookData);
 
+        final elapsed = await _pauseService.effectiveElapsed(session.startTime);
+        if (!mounted) return;
         if (!mounted) return;
 
         setState(() {
           _activeSession = session;
           _activeSessionBook = book;
-          _activeSessionElapsed =
-              DateTime.now().difference(session.startTime);
+          _activeSessionElapsed = elapsed;
         });
         _startActiveSessionTimer();
       } else {
@@ -627,16 +632,24 @@ class _MainNavigationState extends State<MainNavigation>
     } catch (e) {
       debugPrint('Erreur _checkActiveSession: $e');
     }
+  Future<void> _refreshActiveSessionElapsed() async {
+    if (!mounted || _activeSession == null) return;
+    final elapsed =
+        await _pauseService.effectiveElapsed(_activeSession!.startTime);
+    if (!mounted || _activeSession == null) return;
+    setState(() => _activeSessionElapsed = elapsed);
+  }
+
   }
 
   void _startActiveSessionTimer() {
     _activeSessionTimer?.cancel();
-    _activeSessionTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+    _activeSessionTimer = Timer.periodic(const Duration(minutes: 1), (_) async {
       if (!mounted || _activeSession == null) return;
-      setState(() {
-        _activeSessionElapsed =
-            DateTime.now().difference(_activeSession!.startTime);
-      });
+      final elapsed =
+          await _pauseService.effectiveElapsed(_activeSession!.startTime);
+      if (!mounted || _activeSession == null) return;
+      setState(() => _activeSessionElapsed = elapsed);
     });
   }
 

@@ -78,6 +78,14 @@ class SessionPauseService {
     return Duration(seconds: accumulated + ongoing);
   }
 
+  /// Temps de lecture effectif depuis [startTime] : temps écoulé moins toutes
+  /// les pauses (terminées + en cours). Figé tant que la session est en pause.
+  Future<Duration> effectiveElapsed(DateTime startTime) async {
+    final pause = await getTotalPauseDuration();
+    final d = DateTime.now().difference(startTime) - pause;
+    return d.isNegative ? Duration.zero : d;
+  }
+
   /// Clear all pause state — call when the session ends or is cancelled.
   Future<void> clearAll() async {
     final prefs = await SharedPreferences.getInstance();

@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../models/reading_session.dart';
+import '../services/session_pause_service.dart';
 
 class ActiveSessionDialog extends StatelessWidget {
   final ReadingSession activeSession;
@@ -22,8 +23,7 @@ class ActiveSessionDialog extends StatelessWidget {
     this.onEndSession,
   });
 
-  String _formatDuration() {
-    final duration = DateTime.now().difference(activeSession.startTime);
+  String _formatDuration(Duration duration) {
     final hours = duration.inHours;
     final minutes = duration.inMinutes % 60;
     
@@ -83,9 +83,13 @@ class ActiveSessionDialog extends StatelessWidget {
                   children: [
                     Icon(Icons.schedule, size: 16, color: Colors.blue.shade700),
                     const SizedBox(width: 8),
-                    Text(
-                      'Durée: ${_formatDuration()}',
-                      style: TextStyle(color: Colors.blue.shade700),
+                    FutureBuilder<Duration>(
+                      future: SessionPauseService()
+                          .effectiveElapsed(activeSession.startTime),
+                      builder: (context, snap) => Text(
+                        'Durée: ${_formatDuration(snap.data ?? Duration.zero)}',
+                        style: TextStyle(color: Colors.blue.shade700),
+                      ),
                     ),
                   ],
                 ),
