@@ -1650,5 +1650,12 @@
   "bookSeriesReminderTitle": "Weiterlesen?",
   "bookSeriesReminderBody": "Bereit für Band {n} von {name}?",
   "bookSeriesInvalidVolume": "Ungültige Bandnummer",
-  "bookSeriesNameRequired": "Gib der Reihe einen Namen"
+  "bookSeriesNameRequired": "Gib der Reihe einen Namen",
+  "onboardingSearchByTitleOrAuthor": "Oder nach Titel oder Autor suchen",
+  "onboardingNoResultHint": "Prüfe die Schreibweise oder versuche es mit dem Buchtitel.",
+  "bookNotFoundAddManually": "Nicht gefunden? Manuell hinzufügen",
+  "googleSignInInterrupted": "Die Google-Anmeldung wurde nicht abgeschlossen. Versuche es erneut oder erstelle dein Konto mit deiner E-Mail.",
+  "googleSignInFailed": "Anmeldung mit Google nicht möglich. Versuche es erneut oder nutze deine E-Mail.",
+  "googleSignInNetworkError": "Keine Internetverbindung. Prüfe dein Netzwerk und versuche es erneut.",
+  "orSignUpWithEmail": "oder mit deiner E-Mail"
 }
