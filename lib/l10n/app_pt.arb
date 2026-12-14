@@ -1650,5 +1650,12 @@
   "bookSeriesReminderTitle": "Que tal continuar?",
   "bookSeriesReminderBody": "Pronto para o volume {n} de {name}?",
   "bookSeriesInvalidVolume": "Número de volume inválido",
-  "bookSeriesNameRequired": "Dê um nome à série"
+  "bookSeriesNameRequired": "Dê um nome à série",
+  "onboardingSearchByTitleOrAuthor": "Ou pesquise por título ou autor",
+  "onboardingNoResultHint": "Verifique a ortografia ou tente com o título do livro.",
+  "bookNotFoundAddManually": "Não encontrou? Adicione manualmente",
+  "googleSignInInterrupted": "O login com o Google não foi concluído. Tente novamente ou crie sua conta com seu e-mail.",
+  "googleSignInFailed": "Não foi possível entrar com o Google. Tente novamente ou use seu e-mail.",
+  "googleSignInNetworkError": "Sem conexão com a internet. Verifique sua rede e tente novamente.",
+  "orSignUpWithEmail": "ou com seu e-mail"
 }

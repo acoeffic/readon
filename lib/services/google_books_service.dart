@@ -199,6 +199,10 @@ class GoogleBooksService {
       final langParam = langRestrict ? '&langRestrict=fr' : '';
       final uri = Uri.parse(
           '$_baseUrl?q=${Uri.encodeComponent(query)}&maxResults=$maxResults$langParam'
+          // printType=books : exclut les magazines/revues que Google Books
+          // remonte sinon pour un nom d'auteur peu connu (retour 14/12/2026 :
+          // « des papiers et des publications à la place de bouquins »).
+          '&printType=books'
           '&fields=${Uri.encodeComponent(_searchFields)}&key=$_apiKey');
       final response = await (fast ? _fastGet(uri) : throttledGet(uri));
 
@@ -340,8 +344,8 @@ class GoogleBooksService {
   static final Map<String, List<GoogleBook>> _searchCache = {};
   static const int _searchCacheMax = 40;
 
-  /// Recherche interactive optimisée : 2 requêtes lancées en VRAI parallèle
-  /// (FR restreinte + intitle toutes langues) via la voie rapide, puis
+  /// Recherche interactive optimisée : 4 requêtes lancées en VRAI parallèle
+  /// (titre FR, titre toutes langues, brute FR, auteur) via la voie rapide, puis
   /// fusion, déduplication et tri par pertinence. Les résultats sont mis en
   /// cache en mémoire (retaper/corriger une requête est instantané).
   Future<List<GoogleBook>> searchBooksRanked(String query) async {
@@ -359,15 +363,19 @@ class GoogleBooksService {
     //  1. phrase exacte dans le titre, FR  → le bon livre en tête
     //  2. phrase exacte dans le titre, toutes langues
     //  3. requête brute FR → tolère un dernier mot incomplet pendant la frappe
+    //  4. phrase exacte dans l'auteur → beaucoup tapent le nom de l'auteur
+    //     (« Mounir Laggoune ») : sans ça, la requête brute plein texte
+    //     renvoie des articles qui *citent* l'auteur plutôt que ses livres.
     final phrase = q.replaceAll('"', '');
     final results = await Future.wait([
       searchBooks('intitle:"$phrase"', langRestrict: true, fast: true),
       searchBooks('intitle:"$phrase"', fast: true),
       searchBooks(q, langRestrict: true, fast: true),
+      searchBooks('inauthor:"$phrase"', fast: true),
     ]);
 
     final merged = mergeAndRank(
-        [...results[0], ...results[1]], results[2],
+        [...results[0], ...results[1], ...results[3]], results[2],
         query: q);
 
     if (merged.isNotEmpty) {
@@ -443,6 +451,12 @@ class GoogleBooksService {
     if (query != null && query.isNotEmpty) {
       final title = _normalize(book.title);
       final q = _normalize(query);
+      final authors = _normalize(book.authors.join(' '));
+      // Recherche par nom d'auteur : le livre de l'auteur doit passer devant
+      // un titre qui contiendrait ces mots par hasard.
+      if (q.length >= 3 && authors.contains(q)) {
+        score += 8;
+      }
       if (title == q) {
         score += 10;
       } else if (title.startsWith(q)) {
