@@ -2588,6 +2588,24 @@
   "onboardingReminderTomorrowMorning": "Demain matin · 8h",
   "onboardingReminderTomorrowEvening": "Demain soir · 21h",
   "onboardingReminderNone": "Sans rappel",
+  "onboardingBookInHandQuestion": "Tu as ton livre sous la main ?",
+  "onboardingBookInHandHint": "5 minutes suffisent pour démarrer. Sinon, on te le rappelle au bon moment.",
+  "onboardingBookInHandYes": "Oui, je lis 5 minutes",
+  "onboardingBookInHandNo": "Non, rappelle-moi ({slot})",
+  "@onboardingBookInHandNo": {
+    "placeholders": {
+      "slot": {"type": "String"}
+    }
+  },
+  "onboardingRemindMeAt": "Rappelle-moi : {slot}",
+  "@onboardingRemindMeAt": {
+    "placeholders": {
+      "slot": {"type": "String"}
+    }
+  },
+  "firstSessionRetryTitle": "Pas ton livre sous la main ?",
+  "firstSessionRetryBody": "Pas de souci. Choisis quand tu liras, on te le rappellera.",
+  "firstSessionRetryNotifBody": "5 minutes de lecture ? Ton livre t’attend.",
   "onboardingReminderNotifTitle": "C’est l’heure de lire 📖",
   "onboardingReminderNotifBody": "5 minutes avec « {title} » ? Ton livre t’attend.",
   "@onboardingReminderNotifBody": {"placeholders": {"title": {"type": "String"}}},
