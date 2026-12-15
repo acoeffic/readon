@@ -199,7 +199,7 @@ class _UpgradePageState extends State<UpgradePage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erreur: $e'),
+            content: Text(AppLocalizations.of(context).errorGeneric(e.toString())),
             backgroundColor: Colors.red,
           ),
         );
@@ -1005,7 +1005,11 @@ class _UpgradePageState extends State<UpgradePage> {
             ),
             GestureDetector(
               onTap: () => launchUrl(
-                Uri.parse('https://www.lexday.fr/privacy.html'),
+                Uri.parse(
+                  Localizations.localeOf(context).languageCode == 'fr'
+                      ? 'https://www.lexday.fr/privacy.html'
+                      : 'https://www.lexday.fr/en/privacy.html',
+                ),
                 mode: LaunchMode.externalApplication,
               ),
               child: Text(l.privacyPolicy, style: linkStyle),

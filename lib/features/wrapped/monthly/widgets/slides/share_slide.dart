@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:lexday/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -147,7 +148,7 @@ class _ShareSlideState extends State<ShareSlide> {
         );
       }
     } catch (e) {
-      if (mounted) _showSnackBar('Erreur : $e');
+      if (mounted) _showSnackBar(AppLocalizations.of(context).errorGeneric(e.toString()));
     }
     _reset();
   }
@@ -185,7 +186,7 @@ class _ShareSlideState extends State<ShareSlide> {
         sharePositionOrigin: _shareOrigin(),
       );
     } catch (e) {
-      if (mounted) _showSnackBar('Erreur : $e');
+      if (mounted) _showSnackBar(AppLocalizations.of(context).errorGeneric(e.toString()));
     }
     _reset();
   }
@@ -215,7 +216,7 @@ class _ShareSlideState extends State<ShareSlide> {
         sharePositionOrigin: _shareOrigin(),
       );
     } catch (e) {
-      if (mounted) _showSnackBar('Erreur : $e');
+      if (mounted) _showSnackBar(AppLocalizations.of(context).errorGeneric(e.toString()));
     }
     _reset();
   }
@@ -265,9 +266,11 @@ class _ShareSlideState extends State<ShareSlide> {
                 height: 1.3,
               ),
               children: [
-                TextSpan(text: '${data.monthName} a ete\n'),
+                TextSpan(text: AppLocalizations.of(context).wrpMonthWas(data.monthName)),
                 TextSpan(
-                  text: isGood ? 'un super mois' : 'un mois tranquille',
+                  text: isGood
+                      ? AppLocalizations.of(context).wrpGreatMonth
+                      : AppLocalizations.of(context).wrpQuietMonth,
                   style: TextStyle(
                     color: theme.accent,
                     fontSize: 26,
@@ -457,7 +460,11 @@ class _ShareButton extends StatelessWidget {
                   ),
                 )
               : Text(
-                  'Partager mon Wrapped ${_withFrenchPrefix(monthName)}',
+                  AppLocalizations.of(context).wrpShareMonthly(
+                    Localizations.localeOf(context).languageCode == 'fr'
+                        ? _withFrenchPrefix(monthName)
+                        : monthName,
+                  ),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontFamily: 'Poppins',

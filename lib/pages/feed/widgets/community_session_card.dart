@@ -6,6 +6,7 @@ import '../../../theme/app_theme.dart';
 import '../../../widgets/cached_book_cover.dart';
 import '../../../widgets/cached_profile_avatar.dart';
 import '../../friends/friend_profile_page.dart';
+import 'package:lexday/utils/device_l10n.dart';
 
 class CommunitySessionCard extends StatelessWidget {
   final Map<String, dynamic> session;
@@ -14,13 +15,13 @@ class CommunitySessionCard extends StatelessWidget {
   const CommunitySessionCard({super.key, required this.session, this.onTap});
 
   String _getTimeAgo(String? createdAt) {
-    if (createdAt == null) return 'Récemment';
+    if (createdAt == null) return deviceL10n().timeAgoRecently;
     try {
       final DateTime activityTime = DateTime.parse(createdAt);
       final Duration difference = DateTime.now().difference(activityTime);
-      if (difference.inSeconds < 60) return 'À l\'instant';
-      if (difference.inMinutes < 60) return 'Il y a ${difference.inMinutes} min';
-      if (difference.inHours < 24) return 'Il y a ${difference.inHours}h';
+      if (difference.inSeconds < 60) return deviceL10n().justNow;
+      if (difference.inMinutes < 60) return deviceL10n().timeAgoMinutes(difference.inMinutes);
+      if (difference.inHours < 24) return deviceL10n().timeAgoHours(difference.inHours);
       if (difference.inDays < 7) return 'Il y a ${difference.inDays}j';
       return 'Il y a ${(difference.inDays / 7).floor()}sem';
     } catch (e) {
@@ -165,8 +166,8 @@ class CommunitySessionCard extends StatelessWidget {
             // Description
             Text(
               pagesRead != null
-                  ? 'a lu $pagesRead page${pagesRead > 1 ? 's' : ''}'
-                  : 'a terminé une session de lecture',
+                  ? (pagesRead == 1 ? deviceL10n().activityReadOnePage : deviceL10n().activityReadPages(pagesRead))
+                  : deviceL10n().activitySessionFinished,
               style: TextStyle(
                 fontSize: 13,
                 color: Theme.of(context)

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es-ES">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aviso Legal - LexDay</title>
+  <meta name="description" content="Aviso Legal para la aplicación LexDay." />
+  <link rel="alternate" hreflang="fr" href="https://www.lexday.fr/mentions-legales.html" />
+  <link rel="alternate" hreflang="en-GB" href="https://www.lexday.fr/en/legal-notice.html" />
+  <link rel="alternate" hreflang="es" href="https://www.lexday.fr/es/legal-notice.html" />
+  <link rel="alternate" hreflang="it" href="https://www.lexday.fr/it/legal-notice.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..800&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --bg: #FAF3E8;
+      --ink: #191919;
+      --muted: rgba(25,25,25,.62);
+      --line: rgba(25,25,25,.10);
+      --sage: #6B988D;
+      --sageDeep: #517E73;
+      --max: 740px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:"DM Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--ink);
+      background:var(--bg);
+      line-height:1.7;
+      -webkit-font-smoothing:antialiased;
+    }
+    .wrap{width:min(var(--max), calc(100% - 48px));margin:0 auto;padding:60px 0 80px;}
+    h1{font-size:28px;font-weight:700;margin-bottom:8px;color:var(--sageDeep);}
+    .subtitle{font-size:14px;color:var(--muted);margin-bottom:40px;}
+    h2{font-size:20px;font-weight:700;margin-top:36px;margin-bottom:12px;color:var(--sageDeep);}
+    h3{font-size:16px;font-weight:600;margin-top:16px;margin-bottom:8px;color:var(--ink);}
+    p{font-size:15px;color:var(--muted);margin-bottom:12px;}
+    ul{padding-left:20px;margin-bottom:12px;}
+    li{font-size:15px;color:var(--muted);margin-bottom:6px;}
+    a{color:var(--sageDeep);text-decoration:underline;}
+    .back{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);text-decoration:none;margin-bottom:24px;}
+    .back:hover{color:var(--ink);}
+    footer{border-top:1px solid var(--line);padding:24px 0;margin-top:60px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+    footer a{text-decoration:none;color:var(--muted);}
+    footer a:hover{color:var(--ink);}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="/">&larr; Volver</a>
+
+    <h1>Aviso Legal</h1>
+    <p class="subtitle">Última actualización: 13 de diciembre de 2026</p>
+
+    <h2>Editor de la aplicación</h2>
+    <ul>
+      <li>Denominación social: LexDay SAS</li>
+      <li>Forma jurídica: SAS (sociedad por acciones simplificada)</li>
+      <li>Capital social: 1.000 €</li>
+      <li>Domicilio social: 60 rue François 1er, 75008 París, Francia</li>
+      <li>Registro mercantil: RCS Paris – 101 652 329</li>
+      <li>Correo electrónico de contacto: hello@lexday.fr</li>
+    </ul>
+    <h2>Alojamiento</h2>
+    <p>Alojamiento del sitio web: Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, Estados Unidos — privacy@vercel.com</p>
+    <p>Alojamiento de los datos de la aplicación: Supabase Inc. (datos alojados en la Unión Europea, región de Fráncfort) — support@supabase.io</p>
+    <p>La lista completa de proveedores que tratan datos personales figura en nuestra Política de Privacidad.</p>
+    <h2>Propiedad intelectual</h2>
+    <p>Toda la aplicación LexDay, incluidos textos, gráficos, logotipos, interfaces, funciones y código fuente, está protegida por la legislación sobre propiedad intelectual.</p>
+    <p>Queda estrictamente prohibida cualquier reproducción, representación, modificación o utilización, total o parcial, sin autorización previa.</p>
+    <h2>Datos personales</h2>
+    <p>Los datos personales de los usuarios se tratan conforme a la normativa aplicable, en particular el RGPD y la LOPDGDD.</p>
+    <p>La forma en que recogemos y tratamos los datos se explica en nuestra Política de Privacidad, disponible en la aplicación.</p>
+    <h2>Responsabilidad</h2>
+    <p>Ponemos el cuidado razonable para que la información publicada a través de la aplicación LexDay sea exacta y esté actualizada. No respondemos de errores, omisiones o indisponibilidades temporales del servicio, salvo que la ley no permita excluir la responsabilidad.</p>
+    <h2>Legislación aplicable</h2>
+    <p>Este aviso legal se rige por la ley francesa, sin perjuicio de las disposiciones imperativas de protección de los consumidores del país en el que resides.</p>
+
+    <footer>
+      <div>&copy; <span id="y"></span> LexDay</div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;">
+        <a href="/">Inicio</a><a href="privacy.html">Política de Privacidad</a><a href="terms.html">Condiciones de Uso</a>
+        <a href="../mentions-legales.html" hreflang="fr">Français</a><a href="../en/legal-notice.html" hreflang="en-GB">English</a>
+      </div>
+    </footer>
+  </div>
+  <script>document.getElementById('y').textContent=new Date().getFullYear();</script>
+</body>
+</html>

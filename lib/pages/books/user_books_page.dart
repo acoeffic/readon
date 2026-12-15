@@ -355,7 +355,7 @@ class _UserBooksPageState extends State<UserBooksPage> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur: $e'), backgroundColor: Colors.red),
+        SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString())), backgroundColor: Colors.red),
       );
     }
   }
@@ -2293,8 +2293,8 @@ class _BookDetailPageState extends State<BookDetailPage> {
                 children: [
                   Icon(Icons.auto_stories, color: Theme.of(context).primaryColor),
                   const SizedBox(width: 8),
-                  const Text(
-                    'Session de lecture',
+                  Text(
+                    AppLocalizations.of(context).readingSessionTitle,
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -2319,8 +2319,8 @@ class _BookDetailPageState extends State<BookDetailPage> {
                         children: [
                           const Icon(Icons.schedule, color: Colors.blue, size: 20),
                           const SizedBox(width: 8),
-                          const Text(
-                            'Lecture en cours...',
+                          Text(
+                            AppLocalizations.of(context).readingInProgressEllipsis,
                             style: TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ],
@@ -2357,7 +2357,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
                   ElevatedButton.icon(
                     onPressed: _startReadingSession,
                     icon: const Icon(Icons.play_arrow),
-                    label: const Text('Commencer une lecture'),
+                    label: Text(AppLocalizations.of(context).startAReading),
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.all(16),
                       backgroundColor: Theme.of(context).primaryColor,
@@ -2466,8 +2466,8 @@ class _BookDetailPageState extends State<BookDetailPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Statistiques de lecture',
+              Text(
+                AppLocalizations.of(context).readingStatistics,
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -2487,7 +2487,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
                     child: _StatItem(
                       icon: Icons.schedule,
                       value: '${_stats!.totalMinutesRead}min',
-                      label: 'de lecture',
+                      label: AppLocalizations.of(context).ofReading,
                     ),
                   ),
                 ],
@@ -2670,9 +2670,9 @@ class _BookDetailPageState extends State<BookDetailPage> {
                 children: [
                   Icon(Icons.menu_book, color: Theme.of(context).primaryColor),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Ma Fiche de Lecture',
+                      AppLocalizations.of(context).myReadingSheet,
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -2777,7 +2777,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
           ),
           const SizedBox(height: 12),
           Text(
-            'L\'IA analyse vos ${_annotations.length} annotations...',
+            AppLocalizations.of(context).aiAnalyzingAnnotations(_annotations.length),
             style: TextStyle(
               fontSize: 13,
               color: Colors.grey.shade600,
@@ -2836,7 +2836,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
 
         // Themes
         if (sheet.themes.isNotEmpty) ...[
-          _buildSheetSubheader('Thèmes principaux', Icons.category_outlined),
+          _buildSheetSubheader(AppLocalizations.of(context).sheetMainThemes, Icons.category_outlined),
           const SizedBox(height: 8),
           Wrap(
             spacing: 6,
@@ -2984,7 +2984,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
 
         // Progression
         if (sheet.progression.isNotEmpty) ...[
-          _buildSheetSubheader('Progression de pensée', Icons.timeline),
+          _buildSheetSubheader(AppLocalizations.of(context).sheetThoughtProgression, Icons.timeline),
           const SizedBox(height: 8),
           Text(
             sheet.progression,
@@ -2999,7 +2999,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
 
         // Synthesis
         if (sheet.synthesis.isNotEmpty) ...[
-          _buildSheetSubheader('Synthèse personnelle', Icons.lightbulb_outline),
+          _buildSheetSubheader(AppLocalizations.of(context).sheetPersonalSynthesis, Icons.lightbulb_outline),
           const SizedBox(height: 8),
           Text(
             sheet.synthesis,
@@ -3197,9 +3197,8 @@ class _BookDetailPageState extends State<BookDetailPage> {
         return await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Supprimer'),
-            content:
-                const Text('Supprimer cette annotation ?'),
+            title: Text(AppLocalizations.of(context).deleteButton),
+            content: Text(AppLocalizations.of(context).deleteAnnotationQuestion),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
@@ -3208,7 +3207,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
               TextButton(
                 onPressed: () => Navigator.pop(context, true),
                 child:
-                    const Text('Supprimer', style: TextStyle(color: Colors.red)),
+                    Text(AppLocalizations.of(context).deleteButton, style: const TextStyle(color: Colors.red)),
               ),
             ],
           ),

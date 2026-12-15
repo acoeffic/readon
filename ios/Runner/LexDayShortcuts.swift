@@ -16,6 +16,11 @@ struct LexDayShortcuts: AppShortcutsProvider {
                 "Je commence à lire avec \(.applicationName)",
                 "Lancer une lecture avec \(.applicationName)",
                 "Start reading with \(.applicationName)",
+                "Empezar a leer con \(.applicationName)",
+                "Voy a leer con \(.applicationName)",
+                "Lesen starten mit \(.applicationName)",
+                "Inizia a leggere con \(.applicationName)",
+                "Começar a ler com \(.applicationName)",
             ],
             shortTitle: "Commencer à lire",
             systemImageName: "book.fill"
@@ -26,6 +31,10 @@ struct LexDayShortcuts: AppShortcutsProvider {
                 "Terminer la lecture avec \(.applicationName)",
                 "J'arrête de lire avec \(.applicationName)",
                 "Stop reading with \(.applicationName)",
+                "Terminar de leer con \(.applicationName)",
+                "Lesen beenden mit \(.applicationName)",
+                "Termina la lettura con \(.applicationName)",
+                "Terminar a leitura com \(.applicationName)",
             ],
             shortTitle: "Terminer la lecture",
             systemImageName: "book.closed.fill"

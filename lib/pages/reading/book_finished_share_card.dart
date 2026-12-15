@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../models/book.dart';
 import '../../models/reading_session.dart';
+import 'package:lexday/utils/device_l10n.dart';
 
 /// Share card for a finished book, rendered off-screen and captured as an image.
 ///
@@ -87,7 +88,7 @@ class _StoryCard extends StatelessWidget {
 
               // ── Title ──
               Text(
-                'Livre terminé !',
+                deviceL10n().bookCompletedTitle,
                 style: GoogleFonts.libreBaskerville(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
@@ -358,7 +359,7 @@ class _StatsCard extends StatelessWidget {
               emoji: '\u23F1\uFE0F',
               value: _formatDuration(stats.totalMinutesRead),
               unit: stats.totalMinutesRead < 60 ? ' min' : '',
-              label: 'de lecture',
+              label: deviceL10n().ofReading,
             ),
           ),
           // Sessions
@@ -450,7 +451,7 @@ class _LexDayFooter extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         Text(
-          'UNE PAGE. CHAQUE JOUR.',
+          deviceL10n().splashTagline,
           style: GoogleFonts.jetBrainsMono(
             fontSize: 8,
             letterSpacing: 2,

@@ -100,7 +100,7 @@ class _CustomListDetailPageState extends State<CustomListDetailPage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Erreur : $e'),
+              content: Text(AppLocalizations.of(context).errorGeneric(e.toString())),
               backgroundColor: Colors.red,
             ),
           );
@@ -145,7 +145,7 @@ class _CustomListDetailPageState extends State<CustomListDetailPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erreur : $e'),
+            content: Text(AppLocalizations.of(context).errorGeneric(e.toString())),
             backgroundColor: Colors.red,
           ),
         );
@@ -213,7 +213,7 @@ class _CustomListDetailPageState extends State<CustomListDetailPage> {
         setState(() => _list = _list.copyWith(books: [...books, book]));
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erreur : $e'),
+            content: Text(AppLocalizations.of(context).errorGeneric(e.toString())),
             backgroundColor: Colors.red,
           ),
         );

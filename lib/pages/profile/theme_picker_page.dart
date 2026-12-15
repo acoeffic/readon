@@ -75,6 +75,42 @@ class ThemePickerPage extends StatelessWidget {
   }
 }
 
+String _variantName(AppLocalizations l, String id) {
+  switch (id) {
+    case 'sage':
+      return l.themeSageName;
+    case 'ink':
+      return l.themeInkName;
+    case 'terra':
+      return l.themeTerraName;
+    case 'lavender':
+      return l.themeLavenderName;
+    case 'forest':
+      return l.themeForestName;
+    case 'dawn':
+      return l.themeDawnName;
+  }
+  return id;
+}
+
+String _variantDesc(AppLocalizations l, String id, String fallback) {
+  switch (id) {
+    case 'sage':
+      return l.themeSageDesc;
+    case 'ink':
+      return l.themeInkDesc;
+    case 'terra':
+      return l.themeTerraDesc;
+    case 'lavender':
+      return l.themeLavenderDesc;
+    case 'forest':
+      return l.themeForestDesc;
+    case 'dawn':
+      return l.themeDawnDesc;
+  }
+  return fallback;
+}
+
 class _ThemeVariantCard extends StatelessWidget {
   final ThemeVariantPalette variant;
   final bool selected;
@@ -130,7 +166,7 @@ class _ThemeVariantCard extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          variant.name,
+                          _variantName(AppLocalizations.of(context), variant.id),
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -163,7 +199,7 @@ class _ThemeVariantCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      variant.description,
+                      _variantDesc(AppLocalizations.of(context), variant.id, variant.description),
                       style: TextStyle(
                         fontSize: 12,
                         color: colors.textSecondary,

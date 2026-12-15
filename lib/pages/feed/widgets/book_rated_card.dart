@@ -27,6 +27,7 @@ import '../../../widgets/star_rating.dart';
 import '../../books/user_books_page.dart';
 import '../../friends/friend_profile_page.dart';
 import 'comments_sheet.dart';
+import 'package:lexday/utils/device_l10n.dart';
 
 class BookRatedCard extends StatefulWidget {
   final Map<String, dynamic> activity;
@@ -208,9 +209,9 @@ class _BookRatedCardState extends State<BookRatedCard> {
       final Duration difference = DateTime.now().difference(activityTime);
 
       if (difference.inSeconds < 60) {
-        return 'À l\'instant';
+        return deviceL10n().justNow;
       } else if (difference.inMinutes < 60) {
-        return 'Il y a ${difference.inMinutes} min';
+        return deviceL10n().timeAgoMinutes(difference.inMinutes);
       } else if (difference.inHours < 24) {
         return 'Il y a ${difference.inHours}h';
       } else if (difference.inDays < 7) {
@@ -229,7 +230,7 @@ class _BookRatedCardState extends State<BookRatedCard> {
     final payload = _payload;
     final userName = widget.activity['author_name'] as String? ??
         widget.activity['author_email'] as String? ??
-        'Un ami';
+        deviceL10n().friendDefaultName;
     final userAvatar = widget.activity['author_avatar'] as String?;
     final authorId = widget.activity['author_id'] as String?;
     final createdAt = widget.activity['created_at'] as String?;

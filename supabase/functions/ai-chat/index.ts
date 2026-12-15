@@ -46,6 +46,7 @@ PERSONNALISATION :
 - Base-toi sur les notes ★, les ressentis et les avis du lecteur : ce sont le signal n°1. Recommande dans la lignée de ses livres les mieux notés, jamais de ses livres qui ont déplu.
 - Relie chaque recommandation à UN livre précis qu'il a lu et aimé (ex : « Puisque tu as adoré X de Y, … ») avec une raison concrète et vraie (même registre, même type d'ambiance, même auteur).
 - Si le lecteur précise ce qu'il veut (genre, humeur, durée), cela prime sur son historique.
+- Quand le lecteur dit lire un livre précis (ex : « Je lis X, que lire ensuite ? »), retrouve ce livre dans « En cours de lecture » et déduis sa NATURE réelle (roman, polar, essai, enquête politique, biographie…) de son résumé : le champ genre est indicatif et parfois faux. Recommande dans la lignée de CE livre (même type de lecture, même sujet ou ton), pas d'après le seul historique. Ne présume jamais qu'un livre est un thriller ou un roman sans l'avoir établi.
 - S'il n'a pas encore de lectures, propose 1 à 2 classiques reconnus et demande-lui ses préférences.
 - Si tu n'as aucun titre sûr à proposer, dis-le simplement et pose une question pour affiner.
 
@@ -179,6 +180,13 @@ const fold = (s: string) =>
 // Titre normalisé sans article initial ("L'Appel…" ≈ "Appel…").
 const normTitle = (s: string) =>
   fold(s).replace(/^(le|la|les|l|un|une|the|a|an|el|los|las) /, "");
+
+// Retire les suffixes d'édition ajoutés par Kindle/Amazon ("(French Edition)",
+// "(Édition Kindle)"…) qui polluent le contexte et créent de faux doublons.
+const cleanTitle = (t: string) =>
+  String(t ?? "")
+    .replace(/\s*[\(\[](?:[a-zà-ÿ]+\s+)?(?:edition|édition|kindle edition|édition kindle)[^\)\]]*[\)\]]\s*$/i, "")
+    .trim();
 
 function extractBookMentions(text: string): BookMention[] {
   const re =
@@ -326,7 +334,7 @@ async function fetchOwnedBooks(
     return (data ?? [])
       .map((r: any) => r.books)
       .filter((b: any) => b?.title)
-      .map((b: any) => ({ title: String(b.title), author: String(b.author ?? "") }));
+      .map((b: any) => ({ title: cleanTitle(String(b.title)), author: String(b.author ?? "") }));
   } catch (e) {
     console.error("fetchOwnedBooks:", e);
     return [];
@@ -723,8 +731,8 @@ async function buildUserContext(
 ): Promise<string> {
   // Même richesse de contexte que ai-suggest-books : notes, annotations,
   // descriptions, abandons et bibliothèque complète (pour ne rien re-proposer).
-  const [
-    { data: finished },
+  let [
+    { data: finishedAll },
     { data: reading },
     { data: toRead },
     { data: abandonedBooks },
@@ -739,10 +747,10 @@ async function buildUserContext(
       .eq("user_id", userId)
       .eq("status", "finished")
       .order("updated_at", { ascending: false })
-      .limit(30),
+      .limit(150),
     supabase
       .from("user_books")
-      .select("book_id, books(title, author, genre)")
+      .select("book_id, books(title, author, genre, description, page_count)")
       .eq("user_id", userId)
       .eq("status", "reading"),
     supabase
@@ -772,6 +780,32 @@ async function buildUserContext(
     supabase.from("user_books").select("books(title)").eq("user_id", userId).limit(400),
   ]);
 
+  // Titres nettoyés (suffixes d'édition Kindle) + dédoublonnage Kindle/Google Books.
+  const cleanRows = (rows: any[] | null): any[] => {
+    const seen = new Set<string>();
+    const out: any[] = [];
+    for (const r of rows ?? []) {
+      if (r?.books?.title) r.books.title = cleanTitle(r.books.title);
+      const key = r?.books?.title ? normTitle(r.books.title) + "|" + fold(r.books.author ?? "") : null;
+      if (key) {
+        if (seen.has(key)) continue;
+        seen.add(key);
+      }
+      out.push(r);
+    }
+    return out;
+  };
+  finishedAll = cleanRows(finishedAll);
+  reading = cleanRows(reading);
+  toRead = cleanRows(toRead);
+  abandonedBooks = cleanRows(abandonedBooks);
+  ownedRows = (ownedRows ?? []).map((r: any) => {
+    if (r?.books?.title) r.books.title = cleanTitle(r.books.title);
+    return r;
+  });
+
+  // Détail complet pour les 30 plus récents ; les 150 servent aux statistiques de goût.
+  const finished = (finishedAll ?? []).slice(0, 30);
   const ratingMap: Record<string, any> = {};
   for (const r of ratings ?? []) ratingMap[r.book_id] = r;
   const annotationMap: Record<string, number> = {};
@@ -820,7 +854,7 @@ async function buildUserContext(
       .filter(Boolean)
       .join("\n");
 
-  const allReadBooks = [...(finished ?? []), ...(reading ?? [])];
+  const allReadBooks = [...(finishedAll ?? []), ...(reading ?? [])];
   const genreCounts: Record<string, number> = {};
   const authorCounts: Record<string, number> = {};
   for (const b of allReadBooks) {
@@ -842,21 +876,73 @@ async function buildUserContext(
     .map(([author, count]) => `${author} (${count} livres)`);
 
   // Livres qui ont déplu (≤ 2★ ou lecture abandonnée notée)
-  const disliked = (finished ?? []).filter((b: any) => {
+  const disliked = (finishedAll ?? []).slice(0, 80).filter((b: any) => {
     const r = ratingMap[b.book_id];
     return r && (r.rating <= 2 || r.abandoned === true);
   });
 
+  // Coups de cœur de TOUTES périodes (≥ 4★) absents des 30 récents : sans cela,
+  // un livre noté 5★ il y a 6 mois disparaît du contexte et du profil de goût.
+  const recentIds = new Set(finished.map((b: any) => b.book_id));
+  const favorites = (finishedAll ?? [])
+    .filter((b: any) => !recentIds.has(b.book_id) && (ratingMap[b.book_id]?.rating ?? 0) >= 4)
+    .sort((a: any, b: any) => ratingMap[b.book_id].rating - ratingMap[a.book_id].rating)
+    .slice(0, 15);
+
+  // Affinité par genre = note moyenne du lecteur (≥ 2 livres notés) : bien plus
+  // fiable que le simple nombre de livres lus.
+  const genreRatings: Record<string, number[]> = {};
+  const lovedPages: number[] = [];
+  for (const b of finishedAll ?? []) {
+    const r = ratingMap[b.book_id];
+    const g = b.books?.genre;
+    if (r?.rating != null && g) (genreRatings[g] ||= []).push(Number(r.rating));
+    if (r?.rating >= 4 && b.books?.page_count > 0) lovedPages.push(b.books.page_count);
+  }
+  const genreAvg = Object.entries(genreRatings)
+    .filter(([, v]) => v.length >= 2)
+    .map(([g, v]) => ({ g, avg: v.reduce((a, c) => a + c, 0) / v.length, n: v.length }));
+  const lovedGenres = genreAvg.filter((x) => x.avg >= 4).sort((a, b) => b.avg - a.avg).slice(0, 4)
+    .map((x) => `${x.g} (moy. ${x.avg.toFixed(1)}★ sur ${x.n})`);
+  const coldGenres = genreAvg.filter((x) => x.avg <= 2.5).sort((a, b) => a.avg - b.avg).slice(0, 3)
+    .map((x) => `${x.g} (moy. ${x.avg.toFixed(1)}★ sur ${x.n})`);
+  const lovedAvgPages = lovedPages.length >= 3
+    ? Math.round(lovedPages.reduce((a, c) => a + c, 0) / lovedPages.length)
+    : null;
+
   let ctx = "";
   if (topGenres.length) ctx += `Genres préférés: ${topGenres.join(", ")}\n\n`;
+  if (lovedGenres.length) ctx += `Genres où il/elle note le mieux: ${lovedGenres.join(", ")}\n\n`;
+  if (coldGenres.length) ctx += `Genres qui lui plaisent peu (éviter sauf demande explicite): ${coldGenres.join(", ")}\n\n`;
+  if (lovedAvgPages) ctx += `Longueur des livres qu'il/elle adore: ~${lovedAvgPages} pages en moyenne\n\n`;
   if (topAuthors.length) ctx += `Auteurs favoris (plusieurs livres lus): ${topAuthors.join(", ")}\n\n`;
   if (finished?.length) {
     ctx += `Livres terminés récemment (${finished.length}) — les notes ★ et ressentis sont le signal n°1 des goûts:\n${formatFinished(finished)}\n\n`;
   }
+  if (favorites.length) {
+    ctx += `COUPS DE CŒUR plus anciens (≥ 4★) — à utiliser comme ancrages:\n${favorites
+      .map((b: any) => `- ${b.books.title}${b.books.author ? ` de ${b.books.author}` : ""}${b.books.genre ? ` (${b.books.genre})` : ""} → ${ratingMap[b.book_id].rating}★`)
+      .join("\n")}\n\n`;
+  }
   if (disliked.length) {
     ctx += `Livres qui ont DÉPLU (à éviter comme style):\n${formatBooks(disliked)}\n\n`;
   }
-  if (reading?.length) ctx += `En cours de lecture:\n${formatBooks(reading)}\n\n`;
+  if (reading?.length) {
+    // Description incluse : le champ genre peut être faux (essai politique classé
+    // « Sciences »…) ; elle seule dit à Muse la NATURE réelle du livre en cours.
+    const readingLines = reading
+      .map((b: any) => {
+        const bk = b.books;
+        if (!bk) return null;
+        let line = `- ${bk.title}${bk.author ? ` de ${bk.author}` : ""}${bk.genre ? ` (genre indicatif: ${bk.genre})` : ""}`;
+        if (bk.page_count) line += ` [${bk.page_count}p]`;
+        if (bk.description) line += `\n  Résumé: ${truncate(bk.description, 320)}`;
+        return line;
+      })
+      .filter(Boolean)
+      .join("\n");
+    ctx += `En cours de lecture (déduis la nature réelle de chaque livre de son résumé):\n${readingLines}\n\n`;
+  }
   if (abandonedBooks?.length) {
     ctx += `Livres abandonnés (signal négatif, ne pas recommander):\n${formatBooks(abandonedBooks)}\n\n`;
   }

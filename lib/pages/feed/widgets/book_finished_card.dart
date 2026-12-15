@@ -353,7 +353,7 @@ class _BookFinishedCardState extends State<BookFinishedCard>
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erreur: ${e.toString()}'),
+            content: Text(AppLocalizations.of(context).errorGeneric(e.toString())),
             backgroundColor: Colors.red,
           ),
         );
@@ -394,10 +394,11 @@ class _BookFinishedCardState extends State<BookFinishedCard>
     }
 
     // Fallback: text-only share
-    final title = _bookTitle ?? 'un livre';
-    final author = _bookAuthor != null ? ' de $_bookAuthor' : '';
+    final l10n = AppLocalizations.of(context);
+    final title = _bookTitle ?? l10n.shareDefaultBook;
+    final author = _bookAuthor != null ? l10n.shareByAuthor(_bookAuthor!) : '';
     final shareText =
-        "Je viens de terminer \"$title\"$author ! 📚✨\n\n#Lecture #LexDay\n${ReferralService.shareUrl}";
+        l10n.shareFinishedText(title, author, ReferralService.shareUrl);
     if (!mounted) return;
     final box = context.findRenderObject() as RenderBox?;
     final origin =
@@ -466,17 +467,17 @@ class _BookFinishedCardState extends State<BookFinishedCard>
   // ---------------------------------------------------------------------------
 
   String _getTimeAgo(String? createdAt) {
-    if (createdAt == null) return 'Récemment';
+    if (createdAt == null) return AppLocalizations.of(context).timeAgoRecently;
     try {
       final DateTime activityTime = DateTime.parse(createdAt);
       final Duration difference = DateTime.now().difference(activityTime);
-      if (difference.inSeconds < 60) return 'À l\'instant';
-      if (difference.inMinutes < 60) return 'Il y a ${difference.inMinutes} min';
-      if (difference.inHours < 24) return 'Il y a ${difference.inHours}h';
-      if (difference.inDays < 7) return 'Il y a ${difference.inDays}j';
-      return 'Il y a ${(difference.inDays / 7).floor()}sem';
+      if (difference.inSeconds < 60) return AppLocalizations.of(context).justNow;
+      if (difference.inMinutes < 60) return AppLocalizations.of(context).timeAgoMinutes(difference.inMinutes);
+      if (difference.inHours < 24) return AppLocalizations.of(context).timeAgoHours(difference.inHours);
+      if (difference.inDays < 7) return AppLocalizations.of(context).timeAgoDays(difference.inDays);
+      return AppLocalizations.of(context).timeAgoWeeks((difference.inDays / 7).floor());
     } catch (e) {
-      return 'Récemment';
+      return AppLocalizations.of(context).timeAgoRecently;
     }
   }
 
@@ -514,7 +515,7 @@ class _BookFinishedCardState extends State<BookFinishedCard>
     final displayName = widget.activity['author_name'] as String?;
     final userName = displayName ??
         widget.activity['author_email'] as String? ??
-        'Un ami';
+        AppLocalizations.of(context).friendDefaultName;
     final userAvatar = widget.activity['author_avatar'] as String?;
     final authorId = widget.activity['author_id'] as String?;
     final payload = widget.activity['payload'] as Map<String, dynamic>?;
@@ -866,7 +867,7 @@ class _BookFinishedCardState extends State<BookFinishedCard>
               ),
               const SizedBox(height: 1),
               Text(
-                'a terminé un livre · ${_getTimeAgo(createdAt).toLowerCase()}',
+                '${AppLocalizations.of(context).activityBookFinished} · ${_getTimeAgo(createdAt).toLowerCase()}',
                 style: TextStyle(fontSize: 12, color: secondary),
               ),
             ],
@@ -907,7 +908,7 @@ class _BookFinishedCardState extends State<BookFinishedCard>
       pills.add(_StatPillData(
         icon: Icons.timer_outlined,
         value: _formatDuration(durationMinutes),
-        label: 'durée',
+        label: AppLocalizations.of(context).durationStatLabel,
       ));
     }
 
@@ -1258,7 +1259,7 @@ class _PreviousReadBadge extends StatelessWidget {
           Icon(Icons.history_edu_rounded, size: 16, color: accent),
           const SizedBox(width: 8),
           Text(
-            'Lecture précédente',
+            AppLocalizations.of(context).previousReadTitle,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -1347,11 +1348,14 @@ class _ActivityDetailsSheet extends StatelessWidget {
   final Map<String, dynamic> activity;
   const _ActivityDetailsSheet({required this.activity});
 
-  String _formatDateTime(String? dateStr) {
+  String _formatDateTime(BuildContext context, String? dateStr) {
     if (dateStr == null) return '-';
     try {
       final date = DateTime.parse(dateStr);
-      return '${date.day}/${date.month}/${date.year} à ${date.hour}:${date.minute.toString().padLeft(2, '0')}';
+      return AppLocalizations.of(context).dateAtTime(
+        '${date.day}/${date.month}/${date.year}',
+        '${date.hour}:${date.minute.toString().padLeft(2, '0')}',
+      );
     } catch (e) {
       return '-';
     }
@@ -1361,7 +1365,7 @@ class _ActivityDetailsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final displayName = activity['author_name'] as String?;
     final userName =
-        displayName ?? activity['author_email'] as String? ?? 'Un ami';
+        displayName ?? activity['author_email'] as String? ?? AppLocalizations.of(context).friendDefaultName;
     final payload = activity['payload'] as Map<String, dynamic>?;
     final pagesRead = payload?['pages_read'] as int?;
     final durationMinutes =
@@ -1380,8 +1384,8 @@ class _ActivityDetailsSheet extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Text(
-                'Détails',
+              Text(
+                AppLocalizations.of(context).detailsTitle,
                 style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
               ),
               const Spacer(),
@@ -1409,7 +1413,7 @@ class _ActivityDetailsSheet extends StatelessWidget {
                   value: durationMinutes != null
                       ? '${durationMinutes.round()}min'
                       : '-',
-                  label: 'durée',
+                  label: AppLocalizations.of(context).durationStatLabel,
                   color: const Color(0xFF3D5C55),
                 ),
               ),
@@ -1436,7 +1440,7 @@ class _ActivityDetailsSheet extends StatelessWidget {
           _InfoRow(
             icon: Icons.calendar_today,
             label: 'Date',
-            value: _formatDateTime(createdAt),
+            value: _formatDateTime(context, createdAt),
           ),
           const SizedBox(height: 24),
         ],

@@ -179,11 +179,11 @@
 
 | ID | Icone | Nom | Objectif | Declencheur |
 |---|---|---|---|---|
-| `anim_rising_star` | ⭐ | Etoile Montante | 10 livres | 10 livres termines en 1 mois *(pas gere par RPC)* |
-| `anim_fire_burst` | 🔥 | Feu de Paille | 180 min | Session de 3h+ d'affilee *(pas gere par RPC)* |
+| `anim_rising_star` | ⭐ | Etoile Montante | 10 livres | 10 livres termines en 1 mois *(serveur : check_style_badges)* |
+| `anim_fire_burst` | 🔥 | Feu de Paille | 180 min | Session de 3h+ d'affilee *(serveur : check_style_badges)* |
 | `anim_night_owl` | 🌙 | Noctambule | 10 sessions | 10 sessions demarrees entre 00h et 04h59 |
 | `anim_early_bird` | 🌅 | Leve-Tot | 10 sessions | 10 sessions demarrees avant 7h |
-| `anim_weekend_warrior` | ⚔️ | Week-end Warrior | 300 min | 5h de lecture un week-end *(pas gere par RPC)* |
+| `anim_weekend_warrior` | ⚔️ | Week-end Warrior | 300 min | 5h de lecture un week-end *(serveur : check_style_badges)* |
 
 ---
 
@@ -214,11 +214,8 @@
 | `style_big_books` | 🧱 | Gros Paves | 5 livres | 5 livres de 500+ pages termines |
 | `style_speed_reader` | ⚡ | Speed Reader | 3 livres | 3 livres termines en 1 semaine |
 | `style_slow_reader` | 🐢 | Slow Reader | 1 livre | Terminer 1 livre commence il y a 3+ mois |
-| `style_rereader` | 🔄 | Relecteur | 1 livre | Relire un livre deja termine |
 | `style_polyglot` | 🌍 | Polyglotte | 2 langues | Lire dans 2+ langues differentes |
-| `style_classic` | 🎭 | Classique | 10 livres | 10 classiques lus |
 | `style_contemporary` | 📰 | Contemporain | 10 livres | 10 livres publies dans l'annee en cours |
-| `style_indie` | 🎸 | Inde | 5 livres | 5 livres d'auteurs independants |
 
 ---
 

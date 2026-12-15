@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Politique de confidentialité - LexDay</title>
   <meta name="description" content="Politique de confidentialité de l'application LexDay." />
+  <link rel="alternate" hreflang="fr" href="https://www.lexday.fr/privacy.html" />
+  <link rel="alternate" hreflang="en-GB" href="https://www.lexday.fr/en/privacy.html" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..800&display=swap" rel="stylesheet" />
   <style>
@@ -80,7 +82,7 @@
     <p>Avec votre accord explicite donné lors de la première utilisation de la fonctionnalité concernée, l'Application peut accéder à :</p>
     <ul>
       <li><strong>Caméra</strong> — pour photographier les couvertures de livres et scanner les codes-barres ISBN. Les images sont traitées localement (reconnaissance de texte via Google ML Kit on-device) et seule la couverture enregistrée par l'Utilisateur est sauvegardée.</li>
-      <li><strong>Microphone</strong> — pour enregistrer des annotations vocales associées à vos lectures. Les enregistrements sont stockés sur votre compte LexDay et ne sont jamais analysés automatiquement.</li>
+      <li><strong>Microphone</strong> — pour enregistrer des annotations vocales associées à vos lectures. Les enregistrements sont stockés sur votre compte LexDay. Si vous utilisez la transcription, l'audio est envoyé à notre prestataire d'intelligence artificielle (voir section 6) pour être transcrit et résumé.</li>
       <li><strong>Localisation</strong> — uniquement pour la fonctionnalité « librairies à proximité ». La position GPS n'est jamais enregistrée sur nos serveurs.</li>
       <li><strong>Contacts</strong> — uniquement si vous demandez à inviter ou retrouver des amis sur LexDay. Aucune donnée de contact n'est transmise sans votre action explicite.</li>
       <li><strong>Photos / médias</strong> — pour vous permettre de choisir une image dans votre galerie ou d'enregistrer une carte de partage générée par l'Application.</li>
@@ -131,6 +133,7 @@
     <p>Les données sont accessibles aux équipes internes de LexDay SAS dûment habilitées. Pour fournir le service, nous faisons appel aux sous-traitants techniques suivants, qui agissent conformément à des contrats de sous-traitance respectant l'article 28 du RGPD :</p>
     <ul>
       <li><strong>Supabase</strong> (Supabase Inc., Etats-Unis) — base de données, authentification, stockage des contenus utilisateurs. Données hébergées en Union européenne (région Frankfurt).</li>
+      <li><strong>OpenAI</strong> (OpenAI, L.L.C., Etats-Unis) — fonctionnalités d'intelligence artificielle et modération. Selon la fonctionnalité utilisée, il reçoit : vos messages à l'assistant et les données de lecture nécessaires aux recommandations ; le texte de vos annotations pour générer des fiches de lecture ; l'audio de vos notes vocales pour les transcrire ; les couvertures ou photos d'étagère que vous scannez ; et les commentaires, pseudonymes et photos de profil publiés, pour leur modération automatisée.</li>
       <li><strong>Google Firebase</strong> (Google LLC, Etats-Unis) — envoi de notifications push (Firebase Cloud Messaging) et services Google associés.</li>
       <li><strong>RevenueCat</strong> (RevenueCat Inc., Etats-Unis) — gestion des abonnements et de l'éligibilité premium.</li>
       <li><strong>PostHog</strong> (PostHog Inc., Etats-Unis) — analytics produit pseudonymisées. Instance hébergée en Union européenne.</li>
@@ -140,9 +143,10 @@
       <li><strong>Notion</strong> (Notion Labs Inc., Etats-Unis) — uniquement si l'Utilisateur active explicitement l'intégration Notion (export d'annotations).</li>
     </ul>
     <p>Aucune donnée personnelle n'est vendue à des tiers, ni utilisée à des fins publicitaires.</p>
+    <p>Lorsque vous utilisez l'assistant Muse ou d'autres fonctionnalités d'IA, vous interagissez avec un système d'intelligence artificielle et non avec une personne ; les réponses peuvent contenir des erreurs. La modération automatisée peut être revue par une personne sur demande.</p>
 
     <h2>7. Transferts hors Union européenne</h2>
-    <p>Certains sous-traitants (Firebase, RevenueCat, PostHog, Resend, Notion) sont situés aux Etats-Unis. Ces transferts sont encadrés par :</p>
+    <p>Certains sous-traitants (OpenAI, Firebase, RevenueCat, PostHog, Resend, Notion) sont situés aux Etats-Unis. Ces transferts sont encadrés par :</p>
     <ul>
       <li>Les <strong>Clauses Contractuelles Types</strong> de la Commission européenne (CCT/SCC) ;</li>
       <li>Et/ou la certification au <strong>Data Privacy Framework UE-Etats-Unis</strong> lorsque le sous-traitant y est inscrit.</li>
@@ -209,6 +213,7 @@
         <a href="index.html">Accueil</a>
         <a href="cgu.html">CGU</a>
         <a href="mentions-legales.html">Mentions légales</a>
+        <a href="en/privacy.html" hreflang="en-GB">English (UK)</a>
       </div>
     </footer>
   </div>

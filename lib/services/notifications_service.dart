@@ -1,7 +1,10 @@
 // lib/services/notifications_service.dart
 // Service pour gérer les notifications (likes et commentaires)
 
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
+import 'package:lexday/utils/device_l10n.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 enum NotificationType {
@@ -76,20 +79,20 @@ class AppNotification {
   }
 
   String get message {
-    final bookTitle = activityPayload?['book_title']?.toString() ?? 'votre lecture';
+    final bookTitle = activityPayload?['book_title']?.toString() ?? deviceL10n().notifYourReading;
 
     switch (type) {
       case NotificationType.like:
-        return '$fromUserName a aimé votre lecture de $bookTitle';
+        return deviceL10n().notifLiked(fromUserName, bookTitle);
       case NotificationType.comment:
-        return '$fromUserName a commenté votre lecture de $bookTitle';
+        return deviceL10n().notifCommented(fromUserName, bookTitle);
       case NotificationType.commentReply:
-        return '$fromUserName a répondu à votre commentaire sur $bookTitle';
+        return deviceL10n().notifReplied(fromUserName, bookTitle);
       case NotificationType.friendRequest:
-        return '$fromUserName vous a envoyé une demande d\'ami';
+        return deviceL10n().notifFriendRequest(fromUserName);
       case NotificationType.groupJoinRequest:
-        final groupName = activityPayload?['group_name']?.toString() ?? 'votre club';
-        return '$fromUserName souhaite rejoindre $groupName';
+        final groupName = activityPayload?['group_name']?.toString() ?? deviceL10n().notifYourClub;
+        return deviceL10n().notifGroupJoin(fromUserName, groupName);
     }
   }
 
@@ -97,21 +100,26 @@ class AppNotification {
     final now = DateTime.now();
     final difference = now.difference(createdAt);
 
+    final l10n = deviceL10n();
+    String cap(String s) =>
+        s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
     if (difference.inMinutes < 1) {
-      return 'À l\'instant';
+      return l10n.justNow;
     } else if (difference.inHours < 1) {
-      return 'Il y a ${difference.inMinutes} min';
+      return cap(l10n.timeAgoMinutes(difference.inMinutes));
     } else if (difference.inDays < 1) {
-      return 'Il y a ${difference.inHours} h';
+      return cap(l10n.timeAgoHours(difference.inHours));
     } else if (difference.inDays < 7) {
-      return 'Il y a ${difference.inDays} j';
+      return cap(l10n.timeAgoDays(difference.inDays));
     }
 
-    const months = [
-      'janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin',
-      'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.',
-    ];
-    final m = months[createdAt.month - 1];
+    String m;
+    try {
+      m = DateFormat.MMM(Platform.localeName.split(RegExp('[_-]')).first)
+          .format(createdAt);
+    } catch (_) {
+      m = DateFormat.MMM('en').format(createdAt);
+    }
     if (createdAt.year == now.year) {
       return '${createdAt.day} $m';
     }

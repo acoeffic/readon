@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lexday/utils/device_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -35,7 +36,7 @@ class SlideFinal extends StatelessWidget {
           FadeUp(
             delay: const Duration(milliseconds: 200),
             child: Text(
-              'Bravo $name',
+              deviceL10n().wrpBravo(name),
               style: GoogleFonts.libreBaskerville(
                 fontSize: 26,
                 fontWeight: FontWeight.w700,
@@ -49,10 +50,7 @@ class SlideFinal extends StatelessWidget {
           FadeUp(
             delay: const Duration(milliseconds: 400),
             child: Text(
-              'Une annee exceptionnelle.\n'
-              '${data.booksFinished} livres. '
-              '${data.totalHours} heures. '
-              '${data.totalSessions} sessions.',
+              deviceL10n().wrpFinalSummary(data.booksFinished, data.totalHours, data.totalSessions),
               textAlign: TextAlign.center,
               style: GoogleFonts.libreBaskerville(
                 fontSize: 14,
@@ -70,11 +68,11 @@ class SlideFinal extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _RecapIcon(emoji: '\uD83D\uDCD6', value: '${data.booksFinished}', label: 'livres'),
+                _RecapIcon(emoji: '\uD83D\uDCD6', value: '${data.booksFinished}', label: deviceL10n().statsUnitBooks),
                 const SizedBox(width: 16),
-                _RecapIcon(emoji: '\u23F1\uFE0F', value: '${data.totalHours}h', label: 'de lecture'),
+                _RecapIcon(emoji: '\u23F1\uFE0F', value: '${data.totalHours}h', label: deviceL10n().ofReading),
                 const SizedBox(width: 16),
-                _RecapIcon(emoji: '\uD83D\uDD25', value: '${data.bestFlow}j', label: 'flow'),
+                _RecapIcon(emoji: '\uD83D\uDD25', value: '${data.bestFlow}j', label: deviceL10n().wrpLabelFlow),
                 const SizedBox(width: 16),
                 _RecapIcon(emoji: '\uD83C\uDFC6', value: 'Top ${data.percentileRank}%', label: name),
               ],
@@ -105,7 +103,7 @@ class SlideFinal extends StatelessWidget {
                   ],
                 ),
                 child: Text(
-                  'Partager mon Wrapped ${data.year}',
+                  deviceL10n().wrpShareMyWrapped(data.year),
                   style: GoogleFonts.libreBaskerville(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -141,12 +139,13 @@ class SlideFinal extends StatelessWidget {
     );
   }
 
-  String get _shareText =>
-      'Mon Wrapped ${data.year} sur LexDay :\n'
-      '${data.formattedTotalTime} de lecture\n'
-      '${data.booksFinished} livres termines\n'
-      '${data.bestFlow} jours de flow !\n'
-      'Top ${data.percentileRank}% des lecteurs';
+  String get _shareText => deviceL10n().wrpShareText(
+        data.year,
+        data.formattedTotalTime,
+        data.booksFinished,
+        data.bestFlow,
+        data.percentileRank,
+      );
 
   void _shareToTwitter() {
     final encoded = Uri.encodeComponent(_shareText);
@@ -161,7 +160,7 @@ class SlideFinal extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Copie dans le presse-papier !'),
+            content: Text(deviceL10n().wrpCopied),
             backgroundColor: YearlyColors.gold.withValues(alpha: 0.9),
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 2),

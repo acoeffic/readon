@@ -160,13 +160,18 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
   }
 
   void _shareSession() {
-    final bookTitle = widget.book?.title ?? 'un livre';
+    final bookTitle = widget.book?.title ?? AppLocalizations.of(context).shareDefaultBook;
     final author = widget.book?.author ?? '';
     final pages = widget.session.pagesRead;
     final duration = _formatDuration(widget.session.durationMinutes);
 
-    final text =
-        "Je viens de lire $pages pages de \"$bookTitle\"${author.isNotEmpty ? ' de $author' : ''} en $duration ! \u{1F4DA}\n\n#LexDay #Lecture\n${ReferralService.shareUrl}";
+    final text = AppLocalizations.of(context).sessionShareText(
+      pages,
+      bookTitle,
+      author.isNotEmpty ? AppLocalizations.of(context).shareByAuthor(author) : '',
+      duration,
+      ReferralService.shareUrl,
+    );
     final box = context.findRenderObject() as RenderBox?;
     final origin = box != null
         ? box.localToGlobal(Offset.zero) & box.size
@@ -508,7 +513,7 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
               Row(
                 children: [
                   Text(
-                    'p.${widget.session.endPage ?? widget.session.startPage}',
+                    l.pageAbbrev(widget.session.endPage ?? widget.session.startPage),
                     style: TextStyle(
                       fontSize: 11,
                       color: subtitleColor,
@@ -981,7 +986,7 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Demarree a la page ${widget.session.startPage}',
+                  l.sessionStartedAtPage(widget.session.startPage),
                   style: TextStyle(
                     fontSize: 14,
                     color: Colors.orange.shade700,
@@ -1045,11 +1050,11 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
     if (userAvgMinPerPage > 0 && minPerPage > 0) {
       final diff = ((userAvgMinPerPage - minPerPage) / userAvgMinPerPage * 100).round();
       if (diff > 0) {
-        vsAverage = '+$diff% plus rapide';
+        vsAverage = l.fasterThanAverage(diff);
       } else if (diff < 0) {
-        vsAverage = '${diff.abs()}% plus lent';
+        vsAverage = l.slowerThanAverage(diff.abs());
       } else {
-        vsAverage = 'Dans ta moyenne';
+        vsAverage = l.withinAverage;
       }
     }
 
@@ -1061,14 +1066,14 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
         : '${minPerPage.toStringAsFixed(1)} min';
 
     final insights = [
-      _InsightData(emoji: '\u{1F4C8}', label: 'Rythme de lecture', value: paceValue),
-      _InsightData(emoji: '\u{23F3}', label: 'Temps moyen par page', value: timePerPageValue),
+      _InsightData(emoji: '\u{1F4C8}', label: l.readingPace, value: paceValue),
+      _InsightData(emoji: '\u{23F3}', label: l.avgTimePerPage, value: timePerPageValue),
       // Estimation et comparatif s'appuient sur _userAverages (= MES moyennes) :
       // ils n'ont aucun sens sur la session d'un autre utilisateur.
       if (estimatedFinish != null && widget.isOwn)
-        _InsightData(emoji: '\u{1F4C5}', label: 'Fin estimée du livre', value: estimatedFinish),
+        _InsightData(emoji: '\u{1F4C5}', label: l.estimatedBookEnd, value: estimatedFinish),
       if (vsAverage != null && widget.isOwn)
-        _InsightData(emoji: '\u{1F4CA}', label: 'vs. ta moyenne', value: vsAverage),
+        _InsightData(emoji: '\u{1F4CA}', label: l.vsYourAverage, value: vsAverage),
     ];
 
     if (insights.isEmpty) return const SizedBox.shrink();
@@ -1114,7 +1119,7 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
                   const SizedBox(width: 10),
                 ],
                 Text(
-                  'Insights de la session',
+                  l.sessionInsights,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,

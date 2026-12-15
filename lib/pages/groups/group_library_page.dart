@@ -58,7 +58,7 @@ class _GroupLibraryPageState extends State<GroupLibraryPage> {
       if (!mounted) return;
       setState(() => _loading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur: $e')),
+        SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString()))),
       );
     }
   }
@@ -111,7 +111,7 @@ class _GroupLibraryPageState extends State<GroupLibraryPage> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur: $e')),
+        SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString()))),
       );
     }
   }
@@ -454,7 +454,7 @@ class _CreateListDialogState extends State<_CreateListDialog> {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur: $e')),
+        SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString()))),
       );
     }
   }

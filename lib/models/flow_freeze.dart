@@ -1,6 +1,8 @@
 // lib/models/flow_freeze.dart
 // Modele pour la protection de flow (freeze) - V2 free/premium
 
+import 'package:lexday/utils/device_l10n.dart';
+
 class FlowFreezeStatus {
   final bool isPremium;
   final bool canFreeze;              // Quota dispo ET limite consécutive non atteinte
@@ -91,17 +93,17 @@ class FlowFreezeStatus {
   String get statusMessage {
     if (isPremium) {
       if (canFreeze) {
-        return 'Auto-freeze illimité';
+        return deviceL10n().flowStatusUnlimited;
       } else {
-        return 'Limite de $maxConsecutive jours consécutifs atteinte';
+        return deviceL10n().flowStatusLimitDays(maxConsecutive);
       }
     } else {
       if (autoFreezesRemaining > 0 && canFreeze) {
-        return '$autoFreezesRemaining auto-freeze(s) restant(s) ce mois';
+        return deviceL10n().flowStatusRemaining(autoFreezesRemaining);
       } else if (autoFreezesRemaining <= 0) {
-        return 'Auto-freezes épuisés (renouvellement dans $daysUntilRenewal j)';
+        return deviceL10n().flowStatusExhausted(daysUntilRenewal);
       } else {
-        return 'Limite de jours consécutifs atteinte';
+        return deviceL10n().flowStatusLimitReached;
       }
     }
   }

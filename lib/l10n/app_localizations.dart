@@ -7132,6 +7132,18 @@ abstract class AppLocalizations {
   /// **'Mes badges'**
   String get allBadgesPageTitle;
 
+  /// No description provided for @badgesFilterAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get badgesFilterAll;
+
+  /// No description provided for @badgeUnlockWhy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi ce badge'**
+  String get badgeUnlockWhy;
+
   /// No description provided for @peopleYouMayKnowPageTitle.
   ///
   /// In fr, this message translates to:
@@ -9825,6 +9837,2069 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Mes données'**
   String get dataSection;
+
+  /// No description provided for @bookSeriesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Séries'**
+  String get bookSeriesTitle;
+
+  /// No description provided for @bookSeriesEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune série pour l\'instant'**
+  String get bookSeriesEmptyTitle;
+
+  /// No description provided for @bookSeriesEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Regroupe les tomes d\'une saga pour suivre ta progression et savoir quel tome lire ensuite. Ouvre un livre de ta bibliothèque et choisis « Ajouter à une série ».'**
+  String get bookSeriesEmptyBody;
+
+  /// No description provided for @bookSeriesProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'{read}/{total} lus'**
+  String bookSeriesProgress(int read, int total);
+
+  /// No description provided for @bookSeriesVolume.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tome {n}'**
+  String bookSeriesVolume(String n);
+
+  /// No description provided for @bookSeriesNextVolume.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochain tome'**
+  String get bookSeriesNextVolume;
+
+  /// No description provided for @bookSeriesStartVolume.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commencer le tome {n}'**
+  String bookSeriesStartVolume(String n);
+
+  /// No description provided for @bookSeriesMissingVolume.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tome {n} · pas dans ta bibliothèque'**
+  String bookSeriesMissingVolume(String n);
+
+  /// No description provided for @bookSeriesNextMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le tome {n} n\'est pas dans ta bibliothèque'**
+  String bookSeriesNextMissing(String n);
+
+  /// No description provided for @bookSeriesSuggestTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter à une série ?'**
+  String get bookSeriesSuggestTitle;
+
+  /// No description provided for @bookSeriesSuggestBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {name} » : on dirait le tome {n}.'**
+  String bookSeriesSuggestBody(String name, String n);
+
+  /// No description provided for @bookSeriesSuggestBodyNoName.
+  ///
+  /// In fr, this message translates to:
+  /// **'On dirait le tome {n} d\'une série.'**
+  String bookSeriesSuggestBodyNoName(String n);
+
+  /// No description provided for @bookSeriesAddCta.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter à une série'**
+  String get bookSeriesAddCta;
+
+  /// No description provided for @bookSeriesInSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} · Tome {n}'**
+  String bookSeriesInSeries(String name, String n);
+
+  /// No description provided for @bookSeriesEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la série'**
+  String get bookSeriesEdit;
+
+  /// No description provided for @bookSeriesSheetTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ranger dans une série'**
+  String get bookSeriesSheetTitle;
+
+  /// No description provided for @bookSeriesNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la série'**
+  String get bookSeriesNameLabel;
+
+  /// No description provided for @bookSeriesAuthorLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Auteur'**
+  String get bookSeriesAuthorLabel;
+
+  /// No description provided for @bookSeriesVolumeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro du tome'**
+  String get bookSeriesVolumeLabel;
+
+  /// No description provided for @bookSeriesTotalLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre de tomes (facultatif)'**
+  String get bookSeriesTotalLabel;
+
+  /// No description provided for @bookSeriesYourSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tes séries'**
+  String get bookSeriesYourSeries;
+
+  /// No description provided for @bookSeriesNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle série'**
+  String get bookSeriesNew;
+
+  /// No description provided for @bookSeriesSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get bookSeriesSave;
+
+  /// No description provided for @bookSeriesRemoveBook.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer de la série'**
+  String get bookSeriesRemoveBook;
+
+  /// No description provided for @bookSeriesDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer la série'**
+  String get bookSeriesDelete;
+
+  /// No description provided for @bookSeriesDeleteConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tes livres restent dans ta bibliothèque ; seul le regroupement est supprimé.'**
+  String get bookSeriesDeleteConfirm;
+
+  /// No description provided for @bookSeriesCompleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Série terminée'**
+  String get bookSeriesCompleted;
+
+  /// No description provided for @bookSeriesReminderTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Et si tu enchaînais ?'**
+  String get bookSeriesReminderTitle;
+
+  /// No description provided for @bookSeriesReminderBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prêt pour le tome {n} de {name} ?'**
+  String bookSeriesReminderBody(String n, String name);
+
+  /// No description provided for @bookSeriesInvalidVolume.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de tome invalide'**
+  String get bookSeriesInvalidVolume;
+
+  /// No description provided for @bookSeriesNameRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donne un nom à la série'**
+  String get bookSeriesNameRequired;
+
+  /// No description provided for @readingCalendarTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calendrier de lecture'**
+  String get readingCalendarTitle;
+
+  /// No description provided for @readingCalendarEntrySubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton mois en couvertures'**
+  String get readingCalendarEntrySubtitle;
+
+  /// No description provided for @readingCalendarToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd\'hui'**
+  String get readingCalendarToday;
+
+  /// No description provided for @readingCalendarDaysRead.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 jour lu} other{{count} jours lus}}'**
+  String readingCalendarDaysRead(int count);
+
+  /// No description provided for @readingCalendarBooksCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 livre} other{{count} livres}}'**
+  String readingCalendarBooksCount(int count);
+
+  /// No description provided for @readingCalendarPages.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 page} other{{count} pages}}'**
+  String readingCalendarPages(int count);
+
+  /// No description provided for @readingCalendarShelfTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'étagère du mois'**
+  String get readingCalendarShelfTitle;
+
+  /// No description provided for @readingCalendarEmptyMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune lecture ce mois-ci'**
+  String get readingCalendarEmptyMonth;
+
+  /// No description provided for @readingCalendarLoadError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger le calendrier'**
+  String get readingCalendarLoadError;
+
+  /// No description provided for @soloMode.
+  ///
+  /// In fr, this message translates to:
+  /// **'🧘 Mode solo'**
+  String get soloMode;
+
+  /// No description provided for @soloModeOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu lis pour toi : rien n\'est publié'**
+  String get soloModeOn;
+
+  /// No description provided for @soloModeOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tes lectures peuvent apparaître dans le feed de tes amis'**
+  String get soloModeOff;
+
+  /// No description provided for @soloModeInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton profil reste privé, tu n\'apparais ni dans la recherche ni dans les suggestions, et tes lectures ne sont plus publiées dans le feed. Ta flamme et tes statistiques restent intactes. Tes amis actuels gardent l\'accès à tes statistiques.'**
+  String get soloModeInfo;
+
+  /// No description provided for @soloModeEnabledSnack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode solo activé.'**
+  String get soloModeEnabledSnack;
+
+  /// No description provided for @soloModeDisabledSnack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode solo désactivé. Ton profil reste privé : tu peux le changer dans les réglages.'**
+  String get soloModeDisabledSnack;
+
+  /// No description provided for @badgeCatReadingTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Temps de lecture'**
+  String get badgeCatReadingTime;
+
+  /// No description provided for @badgeCatHabit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Habitude de lecture'**
+  String get badgeCatHabit;
+
+  /// No description provided for @badgeCatGoals.
+  ///
+  /// In fr, this message translates to:
+  /// **'Objectifs'**
+  String get badgeCatGoals;
+
+  /// No description provided for @badgeCatSocial.
+  ///
+  /// In fr, this message translates to:
+  /// **'Social'**
+  String get badgeCatSocial;
+
+  /// No description provided for @badgeCatGenres.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exploration & Genres'**
+  String get badgeCatGenres;
+
+  /// No description provided for @badgeCatEngagement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Engagement'**
+  String get badgeCatEngagement;
+
+  /// No description provided for @badgeCatAnimated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badges animés'**
+  String get badgeCatAnimated;
+
+  /// No description provided for @badgeCatSecret.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badges secrets'**
+  String get badgeCatSecret;
+
+  /// No description provided for @badgeCatStyle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Style & Personnalité'**
+  String get badgeCatStyle;
+
+  /// No description provided for @badgeCatMonthly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Challenges mensuels'**
+  String get badgeCatMonthly;
+
+  /// No description provided for @badgeCatYearly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Année & Récap'**
+  String get badgeCatYearly;
+
+  /// No description provided for @badgeCatAnniversary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Anniversaire'**
+  String get badgeCatAnniversary;
+
+  /// No description provided for @badgeCatAnnualBooks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livres annuels'**
+  String get badgeCatAnnualBooks;
+
+  /// No description provided for @badgeCatOccasion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Occasions spéciales'**
+  String get badgeCatOccasion;
+
+  /// No description provided for @badgesHelpTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment ça marche ?'**
+  String get badgesHelpTitle;
+
+  /// No description provided for @badgesHelpRead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lisez des livres et complétez des sessions pour débloquer des badges'**
+  String get badgesHelpRead;
+
+  /// No description provided for @badgesHelpLocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les badges verrouillés montrent votre progression'**
+  String get badgesHelpLocked;
+
+  /// No description provided for @badgesHelpPremium.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les badges Premium sont exclusifs aux abonnés'**
+  String get badgesHelpPremium;
+
+  /// No description provided for @badgesHelpSecret.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les badges secrets ont des conditions cachées'**
+  String get badgesHelpSecret;
+
+  /// No description provided for @badgesUnlockedCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} badges débloqués'**
+  String badgesUnlockedCount(int count);
+
+  /// No description provided for @badgesOutOfTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **' sur {total}'**
+  String badgesOutOfTotal(int total);
+
+  /// No description provided for @badgesPremiumTeaserTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Débloque des badges exclusifs'**
+  String get badgesPremiumTeaserTitle;
+
+  /// No description provided for @badgesPremiumTeaserSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badges Premium + défis secrets'**
+  String get badgesPremiumTeaserSubtitle;
+
+  /// No description provided for @seePremium.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir Premium'**
+  String get seePremium;
+
+  /// No description provided for @badgesFilterUnlocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Débloqués'**
+  String get badgesFilterUnlocked;
+
+  /// No description provided for @badgesEmptyUnlocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun badge débloqué pour le moment.\nContinuez à lire pour en débloquer !'**
+  String get badgesEmptyUnlocked;
+
+  /// No description provided for @badgesEmptyAllUnlocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les badges sont débloqués.\nFélicitations !'**
+  String get badgesEmptyAllUnlocked;
+
+  /// No description provided for @badgesEmptyNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun badge disponible.'**
+  String get badgesEmptyNone;
+
+  /// No description provided for @badgeSecretHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Condition cachée... Continuez à lire pour le découvrir !'**
+  String get badgeSecretHint;
+
+  /// No description provided for @badgeUnlockedLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Débloqué'**
+  String get badgeUnlockedLabel;
+
+  /// No description provided for @badgeUnlockedOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le {date}'**
+  String badgeUnlockedOn(String date);
+
+  /// No description provided for @badgeUpgradeToUnlock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passez à Premium pour débloquer'**
+  String get badgeUpgradeToUnlock;
+
+  /// No description provided for @pagesPerSessionValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} pages/session'**
+  String pagesPerSessionValue(String count);
+
+  /// No description provided for @secPerPageValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} sec/page'**
+  String secPerPageValue(int count);
+
+  /// No description provided for @minPerPageValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} min/page'**
+  String minPerPageValue(String count);
+
+  /// No description provided for @timeAgoWeeks.
+  ///
+  /// In fr, this message translates to:
+  /// **'il y a {weeks} sem'**
+  String timeAgoWeeks(int weeks);
+
+  /// No description provided for @activityBookFinished.
+  ///
+  /// In fr, this message translates to:
+  /// **'a terminé un livre'**
+  String get activityBookFinished;
+
+  /// No description provided for @activityPreviousBookAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'a ajouté un livre déjà lu'**
+  String get activityPreviousBookAdded;
+
+  /// No description provided for @activityReadOnePage.
+  ///
+  /// In fr, this message translates to:
+  /// **'a lu 1 page'**
+  String get activityReadOnePage;
+
+  /// No description provided for @activityReadPages.
+  ///
+  /// In fr, this message translates to:
+  /// **'a lu {count} pages'**
+  String activityReadPages(int count);
+
+  /// No description provided for @activitySessionFinished.
+  ///
+  /// In fr, this message translates to:
+  /// **'a terminé une session de lecture'**
+  String get activitySessionFinished;
+
+  /// No description provided for @shareDefaultBook.
+  ///
+  /// In fr, this message translates to:
+  /// **'un livre'**
+  String get shareDefaultBook;
+
+  /// No description provided for @shareByAuthor.
+  ///
+  /// In fr, this message translates to:
+  /// **' de {author}'**
+  String shareByAuthor(String author);
+
+  /// No description provided for @shareFinishedText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je viens de terminer \"{title}\"{author} ! 📚✨\n\n#Lecture #LexDay\n{url}'**
+  String shareFinishedText(String title, String author, String url);
+
+  /// No description provided for @shareReadPagesPrefix.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} pages de '**
+  String shareReadPagesPrefix(int count);
+
+  /// No description provided for @shareReadText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je viens de lire {pages}\"{title}\"{author} 📖\n\n#Lecture #LexDay\n{url}'**
+  String shareReadText(String pages, String title, String author, String url);
+
+  /// No description provided for @friendDefaultName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un ami'**
+  String get friendDefaultName;
+
+  /// No description provided for @previousReadTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture précédente'**
+  String get previousReadTitle;
+
+  /// No description provided for @previousReadAddedToLibrary.
+  ///
+  /// In fr, this message translates to:
+  /// **'· ajoutée à la bibliothèque'**
+  String get previousReadAddedToLibrary;
+
+  /// No description provided for @sessionDetailsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détails de la session'**
+  String get sessionDetailsTitle;
+
+  /// No description provided for @shareAchievement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager cette réussite'**
+  String get shareAchievement;
+
+  /// No description provided for @dateAtTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'{date} à {time}'**
+  String dateAtTime(String date, String time);
+
+  /// No description provided for @moreRewardsOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'+1 autre récompense débloquée — à retrouver dans ton profil'**
+  String get moreRewardsOne;
+
+  /// No description provided for @moreRewardsMany.
+  ///
+  /// In fr, this message translates to:
+  /// **'+{count} autres récompenses débloquées — à retrouver dans ton profil'**
+  String moreRewardsMany(int count);
+
+  /// No description provided for @thisBookFallback.
+  ///
+  /// In fr, this message translates to:
+  /// **'ce livre'**
+  String get thisBookFallback;
+
+  /// No description provided for @museFinishedPrompt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je viens de terminer \"{title}\"{author}. Qu\'est-ce que tu me conseillerais de lire ensuite ?'**
+  String museFinishedPrompt(String title, String author);
+
+  /// No description provided for @startedAtPageDuration.
+  ///
+  /// In fr, this message translates to:
+  /// **'Démarrée page {page} · {duration}'**
+  String startedAtPageDuration(String page, String duration);
+
+  /// No description provided for @iFinishedTheBook.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai terminé le livre'**
+  String get iFinishedTheBook;
+
+  /// No description provided for @congratsExclaim.
+  ///
+  /// In fr, this message translates to:
+  /// **'Félicitations !'**
+  String get congratsExclaim;
+
+  /// No description provided for @consecutiveDaysOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days} jour consécutif !'**
+  String consecutiveDaysOne(int days);
+
+  /// No description provided for @consecutiveDaysMany.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days} jours consécutifs !'**
+  String consecutiveDaysMany(int days);
+
+  /// No description provided for @statsKpiStreak.
+  ///
+  /// In fr, this message translates to:
+  /// **'SÉRIE'**
+  String get statsKpiStreak;
+
+  /// No description provided for @statsKpiFinished.
+  ///
+  /// In fr, this message translates to:
+  /// **'TERMINÉS'**
+  String get statsKpiFinished;
+
+  /// No description provided for @statsKpiReading.
+  ///
+  /// In fr, this message translates to:
+  /// **'LECTURE'**
+  String get statsKpiReading;
+
+  /// No description provided for @statsKpiPace.
+  ///
+  /// In fr, this message translates to:
+  /// **'RYTHME'**
+  String get statsKpiPace;
+
+  /// No description provided for @statsUnitDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'j'**
+  String get statsUnitDay;
+
+  /// No description provided for @statsUnitBook.
+  ///
+  /// In fr, this message translates to:
+  /// **'livre'**
+  String get statsUnitBook;
+
+  /// No description provided for @statsUnitBooks.
+  ///
+  /// In fr, this message translates to:
+  /// **'livres'**
+  String get statsUnitBooks;
+
+  /// No description provided for @statsUnitPagesPerSession.
+  ///
+  /// In fr, this message translates to:
+  /// **'p./séance'**
+  String get statsUnitPagesPerSession;
+
+  /// No description provided for @statsAuthorsHeadlineOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une plume vous accompagne'**
+  String get statsAuthorsHeadlineOne;
+
+  /// No description provided for @statsAuthorsHeadlineTwo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Deux plumes vous accompagnent'**
+  String get statsAuthorsHeadlineTwo;
+
+  /// No description provided for @statsAuthorsHeadlineThree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trois plumes vous accompagnent'**
+  String get statsAuthorsHeadlineThree;
+
+  /// No description provided for @statsEyebrowPagesPerMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'PAGES PAR MOIS'**
+  String get statsEyebrowPagesPerMonth;
+
+  /// No description provided for @statsEyebrowCurrentRhythm.
+  ///
+  /// In fr, this message translates to:
+  /// **'RYTHME — LIVRE EN COURS'**
+  String get statsEyebrowCurrentRhythm;
+
+  /// No description provided for @statsEyebrowGenres.
+  ///
+  /// In fr, this message translates to:
+  /// **'RÉPARTITION DES GENRES'**
+  String get statsEyebrowGenres;
+
+  /// No description provided for @statsEyebrowWhen.
+  ///
+  /// In fr, this message translates to:
+  /// **'QUAND LISEZ-VOUS ?'**
+  String get statsEyebrowWhen;
+
+  /// No description provided for @statsHeadlineWeeklySlots.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos rendez-vous favoris de la semaine'**
+  String get statsHeadlineWeeklySlots;
+
+  /// No description provided for @statsEyebrowAuthors.
+  ///
+  /// In fr, this message translates to:
+  /// **'VOS AUTEURS'**
+  String get statsEyebrowAuthors;
+
+  /// No description provided for @statsBooksReadOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} livre lu'**
+  String statsBooksReadOne(int count);
+
+  /// No description provided for @statsBooksReadMany.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} livres lus'**
+  String statsBooksReadMany(int count);
+
+  /// No description provided for @detailsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détails'**
+  String get detailsTitle;
+
+  /// No description provided for @goalsQtyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Objectif de quantité'**
+  String get goalsQtyTitle;
+
+  /// No description provided for @goalsQtySubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Combien de livres veux-tu lire cette année ?'**
+  String get goalsQtySubtitle;
+
+  /// No description provided for @goalsRegTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Objectifs de régularité'**
+  String get goalsRegTitle;
+
+  /// No description provided for @goalsRegSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'La constance est la clé. Choisis ce qui te motive.'**
+  String get goalsRegSubtitle;
+
+  /// No description provided for @goalsQualTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Objectifs de qualité'**
+  String get goalsQualTitle;
+
+  /// No description provided for @goalsQualSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donne une intention à tes lectures.'**
+  String get goalsQualSubtitle;
+
+  /// No description provided for @goalsPreset6.
+  ///
+  /// In fr, this message translates to:
+  /// **'6 livres par an'**
+  String get goalsPreset6;
+
+  /// No description provided for @goalsPresetSoft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soft / débutant'**
+  String get goalsPresetSoft;
+
+  /// No description provided for @goalsBooksPerYear.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} livres/an'**
+  String goalsBooksPerYear(int count);
+
+  /// No description provided for @goalsPresetMonthly1.
+  ///
+  /// In fr, this message translates to:
+  /// **'1 livre par mois'**
+  String get goalsPresetMonthly1;
+
+  /// No description provided for @goalsPresetMonthly2.
+  ///
+  /// In fr, this message translates to:
+  /// **'2 livres par mois'**
+  String get goalsPresetMonthly2;
+
+  /// No description provided for @goalsPresetWeekly.
+  ///
+  /// In fr, this message translates to:
+  /// **'1 livre par semaine'**
+  String get goalsPresetWeekly;
+
+  /// No description provided for @goalsTimeMinPerDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'~{minutes} min/jour'**
+  String goalsTimeMinPerDay(int minutes);
+
+  /// No description provided for @goalsTimeHourPerDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'~1h/jour'**
+  String get goalsTimeHourPerDay;
+
+  /// No description provided for @goalsDaysPerWeekHeader.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jours de lecture par semaine'**
+  String get goalsDaysPerWeekHeader;
+
+  /// No description provided for @goalsDaysCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} jours'**
+  String goalsDaysCount(int count);
+
+  /// No description provided for @goalsFlowHeader.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maintenir un flow de'**
+  String get goalsFlowHeader;
+
+  /// No description provided for @goalsMinutesHeader.
+  ///
+  /// In fr, this message translates to:
+  /// **'Minutes de lecture par jour'**
+  String get goalsMinutesHeader;
+
+  /// No description provided for @goalsMinutesCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} min'**
+  String goalsMinutesCount(int count);
+
+  /// No description provided for @goalsSummaryDaysPerWeek.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire {count} jours/semaine'**
+  String goalsSummaryDaysPerWeek(int count);
+
+  /// No description provided for @goalsSummaryFlow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Flow de {count} jours'**
+  String goalsSummaryFlow(int count);
+
+  /// No description provided for @goalsSummaryMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} min/jour'**
+  String goalsSummaryMinutes(int count);
+
+  /// No description provided for @goalNonfiction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livres de non-fiction'**
+  String get goalNonfiction;
+
+  /// No description provided for @goalFiction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Romans'**
+  String get goalFiction;
+
+  /// No description provided for @goalFinishStarted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Finir les livres commencés'**
+  String get goalFinishStarted;
+
+  /// No description provided for @goalDifferentGenres.
+  ///
+  /// In fr, this message translates to:
+  /// **'Explorer différents genres'**
+  String get goalDifferentGenres;
+
+  /// No description provided for @readingSessionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Session de lecture'**
+  String get readingSessionTitle;
+
+  /// No description provided for @readingInProgressEllipsis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture en cours...'**
+  String get readingInProgressEllipsis;
+
+  /// No description provided for @startAReading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commencer une lecture'**
+  String get startAReading;
+
+  /// No description provided for @myReadingSheet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma fiche de lecture'**
+  String get myReadingSheet;
+
+  /// No description provided for @aiAnalyzingAnnotations.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'IA analyse vos {count} annotations...'**
+  String aiAnalyzingAnnotations(int count);
+
+  /// No description provided for @sheetMainThemes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Thèmes principaux'**
+  String get sheetMainThemes;
+
+  /// No description provided for @sheetThoughtProgression.
+  ///
+  /// In fr, this message translates to:
+  /// **'Progression de pensée'**
+  String get sheetThoughtProgression;
+
+  /// No description provided for @sheetPersonalSynthesis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Synthèse personnelle'**
+  String get sheetPersonalSynthesis;
+
+  /// No description provided for @deleteAnnotationQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer cette annotation ?'**
+  String get deleteAnnotationQuestion;
+
+  /// No description provided for @fasterThanAverage.
+  ///
+  /// In fr, this message translates to:
+  /// **'+{percent}% plus rapide'**
+  String fasterThanAverage(int percent);
+
+  /// No description provided for @slowerThanAverage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{percent}% plus lent'**
+  String slowerThanAverage(int percent);
+
+  /// No description provided for @pageAbbrev.
+  ///
+  /// In fr, this message translates to:
+  /// **'p.{page}'**
+  String pageAbbrev(int page);
+
+  /// No description provided for @sessionShareText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je viens de lire {pages} pages de \"{title}\"{author} en {duration} ! 📚\n\n#LexDay #Lecture\n{url}'**
+  String sessionShareText(
+    int pages,
+    String title,
+    String author,
+    String duration,
+    String url,
+  );
+
+  /// No description provided for @groupCommentFallback.
+  ///
+  /// In fr, this message translates to:
+  /// **'a laissé un commentaire'**
+  String get groupCommentFallback;
+
+  /// No description provided for @flowAutoProtectPremium.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton flow sera protégé automatiquement, ou utilise le freeze manuel.'**
+  String get flowAutoProtectPremium;
+
+  /// No description provided for @flowAutoProtectFree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton flow sera protégé automatiquement si tu ne lis pas aujourd\'hui.'**
+  String get flowAutoProtectFree;
+
+  /// No description provided for @flowLimitReachedPremium.
+  ///
+  /// In fr, this message translates to:
+  /// **'Limite de jours consécutifs atteinte. Lis aujourd\'hui pour protéger ton flow !'**
+  String get flowLimitReachedPremium;
+
+  /// No description provided for @flowLimitReachedFree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Auto-freezes épuisés ce mois. Lis aujourd\'hui pour protéger ton flow !'**
+  String get flowLimitReachedFree;
+
+  /// No description provided for @flowFreezeInfoPremium.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton flow est protégé automatiquement si tu ne lis pas. Max {max} jours consécutifs sans lire.'**
+  String flowFreezeInfoPremium(int max);
+
+  /// No description provided for @flowFreezeInfoFree.
+  ///
+  /// In fr, this message translates to:
+  /// **'2 auto-freezes/mois. Max {max} jour(s) consécutif(s) sans lire.'**
+  String flowFreezeInfoFree(int max);
+
+  /// No description provided for @notifChannelMonthly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Résumé mensuel'**
+  String get notifChannelMonthly;
+
+  /// No description provided for @notifChannelMonthlyDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notification mensuelle pour consulter ton résumé de lecture'**
+  String get notifChannelMonthlyDesc;
+
+  /// No description provided for @notifChannelChallenge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Début de défi'**
+  String get notifChannelChallenge;
+
+  /// No description provided for @notifChannelChallengeDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notification quand un défi de club commence'**
+  String get notifChannelChallengeDesc;
+
+  /// No description provided for @notifChannelStale.
+  ///
+  /// In fr, this message translates to:
+  /// **'Session en cours'**
+  String get notifChannelStale;
+
+  /// No description provided for @notifChannelStaleDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappel quand une session de lecture est oubliée en arrière-plan'**
+  String get notifChannelStaleDesc;
+
+  /// No description provided for @notifChannelReading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappels de lecture'**
+  String get notifChannelReading;
+
+  /// No description provided for @notifChannelReadingDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappels quotidiens pour lire'**
+  String get notifChannelReadingDesc;
+
+  /// No description provided for @monthlyReadyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton résumé de {month} est prêt !'**
+  String monthlyReadyTitle(String month);
+
+  /// No description provided for @monthlyReadyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Découvre tes stats de lecture du mois dernier'**
+  String get monthlyReadyBody;
+
+  /// No description provided for @readingReminderTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'📚 C\'est l\'heure de lire !'**
+  String get readingReminderTitle;
+
+  /// No description provided for @readingReminderBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prends quelques minutes pour avancer dans ton livre'**
+  String get readingReminderBody;
+
+  /// No description provided for @goalLabelBooksPerYear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livres par an'**
+  String get goalLabelBooksPerYear;
+
+  /// No description provided for @goalLabelDaysPerWeek.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jours de lecture / semaine'**
+  String get goalLabelDaysPerWeek;
+
+  /// No description provided for @goalLabelStreakTarget.
+  ///
+  /// In fr, this message translates to:
+  /// **'Flow cible'**
+  String get goalLabelStreakTarget;
+
+  /// No description provided for @goalLabelMinutesPerDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Minutes de lecture / jour'**
+  String get goalLabelMinutesPerDay;
+
+  /// No description provided for @goalLabelDifferentGenres.
+  ///
+  /// In fr, this message translates to:
+  /// **'Genres différents'**
+  String get goalLabelDifferentGenres;
+
+  /// No description provided for @goalUnitBooks.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} livres'**
+  String goalUnitBooks(int count);
+
+  /// No description provided for @goalUnitDaysPerWeek.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} jours/sem'**
+  String goalUnitDaysPerWeek(int count);
+
+  /// No description provided for @goalUnitNovels.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} romans'**
+  String goalUnitNovels(int count);
+
+  /// No description provided for @goalUnitGenres.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} genres'**
+  String goalUnitGenres(int count);
+
+  /// No description provided for @goalUnitAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get goalUnitAll;
+
+  /// No description provided for @suggReasonFriendReads.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} lit ce livre'**
+  String suggReasonFriendReads(String name);
+
+  /// No description provided for @suggReasonFriendsReading.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} de tes amis lisent ce livre'**
+  String suggReasonFriendsReading(int count);
+
+  /// No description provided for @suggReasonPopularFriends.
+  ///
+  /// In fr, this message translates to:
+  /// **'Populaire chez tes amis'**
+  String get suggReasonPopularFriends;
+
+  /// No description provided for @suggReasonSameAuthor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Du même auteur que ton dernier livre'**
+  String get suggReasonSameAuthor;
+
+  /// No description provided for @suggReasonLiked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suggéré car tu as aimé \"{title}\"'**
+  String suggReasonLiked(String title);
+
+  /// No description provided for @suggReasonUsersAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} lecteurs ont ajouté ce livre'**
+  String suggReasonUsersAdded(int count);
+
+  /// No description provided for @suggReasonGenre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parce que tu aimes le genre {genre}'**
+  String suggReasonGenre(String genre);
+
+  /// No description provided for @suggReasonAI.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recommandé par l\'IA'**
+  String get suggReasonAI;
+
+  /// No description provided for @wrpFinalSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une année exceptionnelle.\n{books} livres. {hours} heures. {sessions} sessions.'**
+  String wrpFinalSummary(int books, int hours, int sessions);
+
+  /// No description provided for @wrpLabelFlow.
+  ///
+  /// In fr, this message translates to:
+  /// **'flow'**
+  String get wrpLabelFlow;
+
+  /// No description provided for @wrpShareMyWrapped.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager mon Wrapped {year}'**
+  String wrpShareMyWrapped(int year);
+
+  /// No description provided for @wrpShareText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon Wrapped {year} sur LexDay :\n{time} de lecture\n{books} livres terminés\n{flow} jours de flow !\nTop {rank}% des lecteurs'**
+  String wrpShareText(int year, String time, int books, int flow, int rank);
+
+  /// No description provided for @wrpCopied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copié dans le presse-papier !'**
+  String get wrpCopied;
+
+  /// No description provided for @wrpBravo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bravo {name}'**
+  String wrpBravo(String name);
+
+  /// No description provided for @wrpReaderProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton profil de lecteur'**
+  String get wrpReaderProfile;
+
+  /// No description provided for @wrpNightPeak.
+  ///
+  /// In fr, this message translates to:
+  /// **'{percent}% de tes sessions après 21h\nTon heure de pointe : {hour}'**
+  String wrpNightPeak(int percent, String hour);
+
+  /// No description provided for @wrpActiveDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jours actifs'**
+  String get wrpActiveDays;
+
+  /// No description provided for @wrpOutOf365.
+  ///
+  /// In fr, this message translates to:
+  /// **'sur 365'**
+  String get wrpOutOf365;
+
+  /// No description provided for @wrpBestFlow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Meilleur flow'**
+  String get wrpBestFlow;
+
+  /// No description provided for @wrpSessionRecord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Record session'**
+  String get wrpSessionRecord;
+
+  /// No description provided for @wrpSessionsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sessions'**
+  String get wrpSessionsLabel;
+
+  /// No description provided for @wrpAvgMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{minutes} min en moyenne'**
+  String wrpAvgMinutes(int minutes);
+
+  /// No description provided for @wrpAmongCommunity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parmi la communauté LexDay'**
+  String get wrpAmongCommunity;
+
+  /// No description provided for @wrpMostDevoted.
+  ///
+  /// In fr, this message translates to:
+  /// **'des lecteurs les plus assidus'**
+  String get wrpMostDevoted;
+
+  /// No description provided for @wrpMetricReadingTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Temps de lecture'**
+  String get wrpMetricReadingTime;
+
+  /// No description provided for @wrpMetricBooksFinished.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livres terminés'**
+  String get wrpMetricBooksFinished;
+
+  /// No description provided for @wrpMetricLongestFlow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Flow le plus long'**
+  String get wrpMetricLongestFlow;
+
+  /// No description provided for @wrpMetricNightSessions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sessions de nuit'**
+  String get wrpMetricNightSessions;
+
+  /// No description provided for @wrpHumanizedHours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soit {hours} heures de lecture pure'**
+  String wrpHumanizedHours(int hours);
+
+  /// No description provided for @wrpHumanizedDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soit {days} jours et {hours} heures de lecture pure'**
+  String wrpHumanizedDays(int days, int hours);
+
+  /// No description provided for @annivNewBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu as un nouveau badge !'**
+  String get annivNewBadge;
+
+  /// No description provided for @annivTapToDiscover.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appuie pour le découvrir'**
+  String get annivTapToDiscover;
+
+  /// No description provided for @annivDiscover.
+  ///
+  /// In fr, this message translates to:
+  /// **'Découvrir ✨'**
+  String get annivDiscover;
+
+  /// No description provided for @annivBookRead.
+  ///
+  /// In fr, this message translates to:
+  /// **'livre lu'**
+  String get annivBookRead;
+
+  /// No description provided for @annivBooksRead.
+  ///
+  /// In fr, this message translates to:
+  /// **'livres lus'**
+  String get annivBooksRead;
+
+  /// No description provided for @annivHoursReading.
+  ///
+  /// In fr, this message translates to:
+  /// **'h de lecture'**
+  String get annivHoursReading;
+
+  /// No description provided for @annivConsecutiveDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'jour consécutif'**
+  String get annivConsecutiveDay;
+
+  /// No description provided for @annivConsecutiveDaysMax.
+  ///
+  /// In fr, this message translates to:
+  /// **'jours consécutifs max'**
+  String get annivConsecutiveDaysMax;
+
+  /// No description provided for @annivComment.
+  ///
+  /// In fr, this message translates to:
+  /// **'commentaire'**
+  String get annivComment;
+
+  /// No description provided for @annivComments.
+  ///
+  /// In fr, this message translates to:
+  /// **'commentaires'**
+  String get annivComments;
+
+  /// No description provided for @annivYearsOneShare.
+  ///
+  /// In fr, this message translates to:
+  /// **'1 an sur LexDay ! {icon} #LexDay\n{url}'**
+  String annivYearsOneShare(String icon, String url);
+
+  /// No description provided for @annivYearsManyShare.
+  ///
+  /// In fr, this message translates to:
+  /// **'{years} ans sur LexDay ! {icon} #LexDay\n{url}'**
+  String annivYearsManyShare(int years, String icon, String url);
+
+  /// No description provided for @wrpShareMonthly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager mon Wrapped {month}'**
+  String wrpShareMonthly(String month);
+
+  /// No description provided for @wrpMonthWas.
+  ///
+  /// In fr, this message translates to:
+  /// **'{month} a été\n'**
+  String wrpMonthWas(String month);
+
+  /// No description provided for @wrpGreatMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'un super mois'**
+  String get wrpGreatMonth;
+
+  /// No description provided for @wrpQuietMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'un mois tranquille'**
+  String get wrpQuietMonth;
+
+  /// No description provided for @notifYourReading.
+  ///
+  /// In fr, this message translates to:
+  /// **'votre lecture'**
+  String get notifYourReading;
+
+  /// No description provided for @notifYourClub.
+  ///
+  /// In fr, this message translates to:
+  /// **'votre club'**
+  String get notifYourClub;
+
+  /// No description provided for @notifLiked.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} a aimé votre lecture de {title}'**
+  String notifLiked(String name, String title);
+
+  /// No description provided for @notifCommented.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} a commenté votre lecture de {title}'**
+  String notifCommented(String name, String title);
+
+  /// No description provided for @notifReplied.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} a répondu à votre commentaire sur {title}'**
+  String notifReplied(String name, String title);
+
+  /// No description provided for @notifFriendRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} vous a envoyé une demande d\'ami'**
+  String notifFriendRequest(String name);
+
+  /// No description provided for @notifGroupJoin.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} souhaite rejoindre {group}'**
+  String notifGroupJoin(String name, String group);
+
+  /// No description provided for @wrpPeriodSameMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Du {start} au {end} {month}'**
+  String wrpPeriodSameMonth(int start, int end, String month);
+
+  /// No description provided for @wrpPeriodTwoMonths.
+  ///
+  /// In fr, this message translates to:
+  /// **'Du {startDay} {startMonth} au {endDay} {endMonth}'**
+  String wrpPeriodTwoMonths(
+    int startDay,
+    String startMonth,
+    int endDay,
+    String endMonth,
+  );
+
+  /// No description provided for @wrpMilestoneFlow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Flow de {days} jours consécutifs'**
+  String wrpMilestoneFlow(int days);
+
+  /// No description provided for @wrpMilestoneMarathon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Session marathon de {duration}'**
+  String wrpMilestoneMarathon(String duration);
+
+  /// No description provided for @wrpMilestoneBestMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois le plus productif — {count} livres'**
+  String wrpMilestoneBestMonth(int count);
+
+  /// No description provided for @unstableConnectionRetry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion instable, réessaie dans un instant.'**
+  String get unstableConnectionRetry;
+
+  /// No description provided for @loadingErrorWithMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Erreur lors du chargement: {message}'**
+  String loadingErrorWithMessage(String message);
+
+  /// No description provided for @pymkEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune suggestion pour l\'instant'**
+  String get pymkEmptyTitle;
+
+  /// No description provided for @pymkEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lis quelques livres, rejoins un club ou ajoute des amis pour qu\'on puisse te suggérer des lecteurs avec des affinités.'**
+  String get pymkEmptyBody;
+
+  /// No description provided for @pymkMutualFriendsOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'1 ami en commun'**
+  String get pymkMutualFriendsOne;
+
+  /// No description provided for @pymkMutualFriendsMany.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} amis en commun'**
+  String pymkMutualFriendsMany(int count);
+
+  /// No description provided for @pymkCommonBooksOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'1 livre en commun'**
+  String get pymkCommonBooksOne;
+
+  /// No description provided for @pymkCommonBooksMany.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} livres en commun'**
+  String pymkCommonBooksMany(int count);
+
+  /// No description provided for @pymkSameClub.
+  ///
+  /// In fr, this message translates to:
+  /// **'Membre du même club'**
+  String get pymkSameClub;
+
+  /// No description provided for @pymkCommonClubs.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} clubs en commun'**
+  String pymkCommonClubs(int count);
+
+  /// No description provided for @pymkSameGenre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Même genre préféré'**
+  String get pymkSameGenre;
+
+  /// No description provided for @pymkCommonGenres.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} genres en commun'**
+  String pymkCommonGenres(int count);
+
+  /// No description provided for @splashTagline.
+  ///
+  /// In fr, this message translates to:
+  /// **'UNE PAGE. CHAQUE JOUR.'**
+  String get splashTagline;
+
+  /// No description provided for @motivatedReader.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecteur motivé'**
+  String get motivatedReader;
+
+  /// No description provided for @motivatedSince.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecteur motivé depuis {duration}'**
+  String motivatedSince(String duration);
+
+  /// No description provided for @durDaysOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'1 jour'**
+  String get durDaysOne;
+
+  /// No description provided for @durDaysMany.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} jours'**
+  String durDaysMany(int count);
+
+  /// No description provided for @durWeeksOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'1 semaine'**
+  String get durWeeksOne;
+
+  /// No description provided for @durWeeksMany.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} semaines'**
+  String durWeeksMany(int count);
+
+  /// No description provided for @durMonths.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} mois'**
+  String durMonths(int count);
+
+  /// No description provided for @durYearsOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'1 an'**
+  String get durYearsOne;
+
+  /// No description provided for @durYearsMany.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} ans'**
+  String durYearsMany(int count);
+
+  /// No description provided for @durAnd.
+  ///
+  /// In fr, this message translates to:
+  /// **'{a} et {b}'**
+  String durAnd(String a, String b);
+
+  /// No description provided for @flowStatusUnlimited.
+  ///
+  /// In fr, this message translates to:
+  /// **'Auto-freeze illimité'**
+  String get flowStatusUnlimited;
+
+  /// No description provided for @flowStatusLimitDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'Limite de {max} jours consécutifs atteinte'**
+  String flowStatusLimitDays(int max);
+
+  /// No description provided for @flowStatusRemaining.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} auto-freeze(s) restant(s) ce mois'**
+  String flowStatusRemaining(int count);
+
+  /// No description provided for @flowStatusExhausted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Auto-freezes épuisés (renouvellement dans {days} j)'**
+  String flowStatusExhausted(int days);
+
+  /// No description provided for @flowStatusLimitReached.
+  ///
+  /// In fr, this message translates to:
+  /// **'Limite de jours consécutifs atteinte'**
+  String get flowStatusLimitReached;
+
+  /// No description provided for @suggTypeSameAuthor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Du même auteur'**
+  String get suggTypeSameAuthor;
+
+  /// No description provided for @suggTypeSimilarGenre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Genre similaire'**
+  String get suggTypeSimilarGenre;
+
+  /// No description provided for @suggTypeRecommended.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recommandé'**
+  String get suggTypeRecommended;
+
+  /// No description provided for @suggTypeTrending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tendance'**
+  String get suggTypeTrending;
+
+  /// No description provided for @oneDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'1 jour'**
+  String get oneDay;
+
+  /// No description provided for @sharePagesMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{pages} pages · {minutes} min'**
+  String sharePagesMinutes(int pages, String minutes);
+
+  /// No description provided for @communityCatFlow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Flow de lecture'**
+  String get communityCatFlow;
+
+  /// No description provided for @badgeShareFollow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suis ma lecture sur lexday.app'**
+  String get badgeShareFollow;
+
+  /// No description provided for @badgeUnlockedBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'BADGE DÉBLOQUÉ'**
+  String get badgeUnlockedBanner;
+
+  /// No description provided for @badgeRemainingOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus qu\'1 {unit}'**
+  String badgeRemainingOne(String unit);
+
+  /// No description provided for @badgeRemainingMany.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus que {count} {unit}'**
+  String badgeRemainingMany(int count, String unit);
+
+  /// No description provided for @badgeNearHoursMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encore {hours}h{minutes}'**
+  String badgeNearHoursMinutes(int hours, String minutes);
+
+  /// No description provided for @badgeNearHours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encore {hours}h'**
+  String badgeNearHours(int hours);
+
+  /// No description provided for @badgeNearMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encore {minutes} min'**
+  String badgeNearMinutes(int minutes);
+
+  /// No description provided for @badgeShareText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je viens de débloquer le badge \"{name}\" 🏆 #LexDay\n{url}'**
+  String badgeShareText(String name, String url);
+
+  /// No description provided for @shareOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager sur'**
+  String get shareOn;
+
+  /// No description provided for @flowCannotFreezeFuture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de geler une date future'**
+  String get flowCannotFreezeFuture;
+
+  /// No description provided for @genericErrorOccurred.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur est survenue: {message}'**
+  String genericErrorOccurred(String message);
+
+  /// No description provided for @reminderChannelFirstSession.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappel de première lecture'**
+  String get reminderChannelFirstSession;
+
+  /// No description provided for @reminderChannelFirstSessionDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un seul rappel pour lancer ta première session de lecture'**
+  String get reminderChannelFirstSessionDesc;
+
+  /// No description provided for @reminderChannelNextVolume.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tome suivant'**
+  String get reminderChannelNextVolume;
+
+  /// No description provided for @reminderChannelNextVolumeDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappel pour enchaîner sur le tome suivant d\'une série'**
+  String get reminderChannelNextVolumeDesc;
+
+  /// No description provided for @pageRange.
+  ///
+  /// In fr, this message translates to:
+  /// **'p. {start} → {end}'**
+  String pageRange(int start, int end);
+
+  /// No description provided for @saveError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Erreur lors de la sauvegarde'**
+  String get saveError;
+
+  /// No description provided for @anniv1Name.
+  ///
+  /// In fr, this message translates to:
+  /// **'Première Bougie 🌱'**
+  String get anniv1Name;
+
+  /// No description provided for @anniv2Name.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecteur Fidèle 📖'**
+  String get anniv2Name;
+
+  /// No description provided for @anniv3Name.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sage des Pages 🦉'**
+  String get anniv3Name;
+
+  /// No description provided for @anniv4Name.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étoile Littéraire ✨'**
+  String get anniv4Name;
+
+  /// No description provided for @anniv5Name.
+  ///
+  /// In fr, this message translates to:
+  /// **'Légende Vivante 👑'**
+  String get anniv5Name;
+
+  /// No description provided for @anniv1Desc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu as planté la graine. Un an de lectures partagées, de sessions inspirantes et de découvertes.'**
+  String get anniv1Desc;
+
+  /// No description provided for @anniv2Desc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Deux ans déjà ! Ta passion pour la lecture ne faiblit pas. Tu fais partie des piliers de la communauté.'**
+  String get anniv2Desc;
+
+  /// No description provided for @anniv3Desc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trois ans de sagesse littéraire. Ton parcours inspire les nouveaux lecteurs qui rejoignent l\'aventure.'**
+  String get anniv3Desc;
+
+  /// No description provided for @anniv4Desc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quatre ans d\'étoiles dans les yeux. Ta constance est remarquable, tu brilles dans la galaxie LexDay.'**
+  String get anniv4Desc;
+
+  /// No description provided for @anniv5Desc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cinq ans. Tu es une légende. Les livres t\'ont transformé et tu as transformé cette communauté.'**
+  String get anniv5Desc;
+
+  /// No description provided for @anniversaryYearSingular.
+  ///
+  /// In fr, this message translates to:
+  /// **'AN'**
+  String get anniversaryYearSingular;
+
+  /// No description provided for @anniversaryYearPlural.
+  ///
+  /// In fr, this message translates to:
+  /// **'ANS'**
+  String get anniversaryYearPlural;
+
+  /// No description provided for @themeSageName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sage'**
+  String get themeSageName;
+
+  /// No description provided for @themeInkName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encre'**
+  String get themeInkName;
+
+  /// No description provided for @themeTerraName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terra'**
+  String get themeTerraName;
+
+  /// No description provided for @themeLavenderName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lavande'**
+  String get themeLavenderName;
+
+  /// No description provided for @themeForestName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Forêt'**
+  String get themeForestName;
+
+  /// No description provided for @themeDawnName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aube'**
+  String get themeDawnName;
+
+  /// No description provided for @themeSageDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture cosy, défaut LexDay'**
+  String get themeSageDesc;
+
+  /// No description provided for @themeInkDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bibliothèque classique'**
+  String get themeInkDesc;
+
+  /// No description provided for @themeTerraDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture café, automnal'**
+  String get themeTerraDesc;
+
+  /// No description provided for @themeLavenderDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Doux, romanesque'**
+  String get themeLavenderDesc;
+
+  /// No description provided for @themeForestDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nature, contemplatif'**
+  String get themeForestDesc;
+
+  /// No description provided for @themeDawnDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vibrant, moderne'**
+  String get themeDawnDesc;
+
+  /// No description provided for @rsTitleByAuthor.
+  ///
+  /// In fr, this message translates to:
+  /// **'{title} de {author}'**
+  String rsTitleByAuthor(String title, String author);
+
+  /// No description provided for @rsShareHeader.
+  ///
+  /// In fr, this message translates to:
+  /// **'📖 Ma fiche de lecture de {book}'**
+  String rsShareHeader(String book);
+
+  /// No description provided for @rsAnnotationsAnalyzed.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} annotations analysées par l\'IA'**
+  String rsAnnotationsAnalyzed(int count);
+
+  /// No description provided for @rsThemesLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Thèmes : {themes}'**
+  String rsThemesLine(String themes);
+
+  /// No description provided for @rsSheetHeading.
+  ///
+  /// In fr, this message translates to:
+  /// **'FICHE DE LECTURE — {book}'**
+  String rsSheetHeading(String book);
+
+  /// No description provided for @rsTakeaways.
+  ///
+  /// In fr, this message translates to:
+  /// **'IDÉES À RETENIR'**
+  String get rsTakeaways;
+
+  /// No description provided for @rsMainThemes.
+  ///
+  /// In fr, this message translates to:
+  /// **'THÈMES PRINCIPAUX'**
+  String get rsMainThemes;
+
+  /// No description provided for @rsQuotes.
+  ///
+  /// In fr, this message translates to:
+  /// **'CITATIONS NOTABLES'**
+  String get rsQuotes;
+
+  /// No description provided for @rsQuestions.
+  ///
+  /// In fr, this message translates to:
+  /// **'QUESTIONS OUVERTES'**
+  String get rsQuestions;
+
+  /// No description provided for @rsProgression.
+  ///
+  /// In fr, this message translates to:
+  /// **'PROGRESSION DE PENSÉE'**
+  String get rsProgression;
+
+  /// No description provided for @rsSynthesis.
+  ///
+  /// In fr, this message translates to:
+  /// **'SYNTHÈSE PERSONNELLE'**
+  String get rsSynthesis;
+
+  /// No description provided for @rsGeneratedBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Généré par LexDay — {url}'**
+  String rsGeneratedBy(String url);
+
+  /// No description provided for @rsCopied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fiche copiée dans le presse-papier'**
+  String get rsCopied;
 }
 
 class _AppLocalizationsDelegate

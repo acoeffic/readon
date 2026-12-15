@@ -6,6 +6,7 @@ import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -109,6 +110,7 @@ class _LoginPageState extends State<LoginPage> {
 
       if (!mounted) return;
 
+      _dismissKeyboard();
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const AuthGate()),
         (route) => false,
@@ -158,6 +160,14 @@ class _LoginPageState extends State<LoginPage> {
     return digest.toString();
   }
 
+  /// Ferme le clavier avant de quitter la page de connexion : sinon, après un
+  /// login réussi, le champ e-mail disparaît mais le clavier reste affiché
+  /// par-dessus l'accueil (14/12/2026).
+  void _dismissKeyboard() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
+  }
+
   Future<void> _signInWithApple() async {
     try {
       final rawNonce = _generateNonce();
@@ -199,6 +209,7 @@ class _LoginPageState extends State<LoginPage> {
 
       if (!mounted) return;
 
+      _dismissKeyboard();
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const AuthGate()),
         (route) => false,
@@ -257,6 +268,7 @@ class _LoginPageState extends State<LoginPage> {
 
       if (!mounted) return;
 
+      _dismissKeyboard();
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const AuthGate()),
         (route) => false,
@@ -647,6 +659,7 @@ class _LoginPageState extends State<LoginPage> {
                       onTap: () async {
                         await context.read<GuestModeProvider>().enterGuestMode();
                         if (!context.mounted) return;
+                        _dismissKeyboard();
                         Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(
                             builder: (_) => const MainNavigation(),

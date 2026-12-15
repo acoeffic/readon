@@ -1,6 +1,7 @@
 // lib/models/book_suggestion.dart
 
 import 'book.dart';
+import 'package:lexday/utils/device_l10n.dart';
 
 /// Type de suggestion
 enum SuggestionType {
@@ -49,17 +50,17 @@ class BookSuggestion {
   String get typeLabel {
     switch (type) {
       case SuggestionType.friendsReading:
-        return 'Populaire chez tes amis';
+        return deviceL10n().suggReasonPopularFriends;
       case SuggestionType.sameAuthor:
-        return 'Du même auteur';
+        return deviceL10n().suggTypeSameAuthor;
       case SuggestionType.similarGenre:
-        return 'Genre similaire';
+        return deviceL10n().suggTypeSimilarGenre;
       case SuggestionType.googleBooks:
-        return 'Recommandé';
+        return deviceL10n().suggTypeRecommended;
       case SuggestionType.trending:
-        return 'Tendance';
+        return deviceL10n().suggTypeTrending;
       case SuggestionType.aiRecommended:
-        return 'Recommandé par l\'IA';
+        return deviceL10n().suggReasonAI;
     }
   }
 

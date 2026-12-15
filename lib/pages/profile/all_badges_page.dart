@@ -12,6 +12,7 @@ import '../../providers/subscription_provider.dart';
 import '../../services/native_paywall_service.dart';
 import '../../theme/app_theme.dart';
 import 'package:lexday/features/badges/widgets/remote_badge_image.dart';
+import 'package:lexday/features/badges/widgets/sticker_wall.dart';
 import 'package:lexday/features/badges/services/badge_share_service.dart';
 import '../../widgets/constrained_content.dart';
 
@@ -26,7 +27,7 @@ class _AllBadgesPageState extends State<AllBadgesPage> {
   final badgesService = BadgesService();
   List<UserBadge> _allBadges = [];
   bool _isLoading = true;
-  String _selectedMainFilter = 'unlocked'; // 'unlocked', 'locked'
+  String _selectedMainFilter = 'all'; // 'all', 'unlocked', 'locked'
   final Set<String> _selectedSubFilters = {}; // 'premium', 'secret'
 
   @override
@@ -83,6 +84,7 @@ class _AllBadgesPageState extends State<AllBadgesPage> {
     const categoryOrder = [
       'books_completed',
       'reading_time',
+      'habit',
       'streak',
       'goals',
       'social',
@@ -121,35 +123,37 @@ class _AllBadgesPageState extends State<AllBadgesPage> {
   String _getCategoryTitle(String category) {
     switch (category) {
       case 'books_completed':
-        return 'Livres terminés';
+        return AppLocalizations.of(context).statsRecordBooksFinished;
       case 'reading_time':
-        return 'Temps de lecture';
+        return AppLocalizations.of(context).badgeCatReadingTime;
+      case 'habit':
+        return AppLocalizations.of(context).badgeCatHabit;
       case 'streak':
         return 'Flows';
       case 'goals':
-        return 'Objectifs';
+        return AppLocalizations.of(context).badgeCatGoals;
       case 'social':
-        return 'Social';
+        return AppLocalizations.of(context).badgeCatSocial;
       case 'genres':
-        return 'Exploration & Genres';
+        return AppLocalizations.of(context).badgeCatGenres;
       case 'engagement':
-        return 'Engagement';
+        return AppLocalizations.of(context).badgeCatEngagement;
       case 'animated':
-        return 'Badges animés';
+        return AppLocalizations.of(context).badgeCatAnimated;
       case 'secret':
-        return 'Badges secrets';
+        return AppLocalizations.of(context).badgeCatSecret;
       case 'style':
-        return 'Style & Personnalité';
+        return AppLocalizations.of(context).badgeCatStyle;
       case 'monthly':
-        return 'Challenges mensuels';
+        return AppLocalizations.of(context).badgeCatMonthly;
       case 'yearly':
-        return 'Année & Récap';
+        return AppLocalizations.of(context).badgeCatYearly;
       case 'anniversary':
-        return 'Anniversaire';
+        return AppLocalizations.of(context).badgeCatAnniversary;
       case 'annual_books':
-        return 'Livres annuels';
+        return AppLocalizations.of(context).badgeCatAnnualBooks;
       case 'occasion':
-        return 'Occasions spéciales';
+        return AppLocalizations.of(context).badgeCatOccasion;
       default:
         return category;
     }
@@ -179,7 +183,7 @@ class _AllBadgesPageState extends State<AllBadgesPage> {
           children: [
             Icon(Icons.emoji_events, color: AppColors.primary),
             const SizedBox(width: 8),
-            const Text('Comment ça marche ?'),
+            Text(AppLocalizations.of(context).badgesHelpTitle),
           ],
         ),
         content: Column(
@@ -187,16 +191,16 @@ class _AllBadgesPageState extends State<AllBadgesPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildHelpItem(
-                '📖', 'Lisez des livres et complétez des sessions pour débloquer des badges'),
+                '📖', AppLocalizations.of(context).badgesHelpRead),
             const SizedBox(height: 12),
             _buildHelpItem(
-                '🔒', 'Les badges verrouillés montrent votre progression'),
+                '🔒', AppLocalizations.of(context).badgesHelpLocked),
             const SizedBox(height: 12),
             _buildHelpItem(
-                '👑', 'Les badges Premium sont exclusifs aux abonnés'),
+                '👑', AppLocalizations.of(context).badgesHelpPremium),
             const SizedBox(height: 12),
             _buildHelpItem(
-                '🕵️', 'Les badges secrets ont des conditions cachées'),
+                '🕵️', AppLocalizations.of(context).badgesHelpSecret),
           ],
         ),
         actions: [
@@ -392,7 +396,7 @@ class _SummaryCard extends StatelessWidget {
                   text: TextSpan(
                     children: [
                       TextSpan(
-                        text: '$unlockedCount badges débloqués',
+                        text: AppLocalizations.of(context).badgesUnlockedCount(unlockedCount),
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -400,7 +404,7 @@ class _SummaryCard extends StatelessWidget {
                         ),
                       ),
                       TextSpan(
-                        text: ' sur $totalCount',
+                        text: AppLocalizations.of(context).badgesOutOfTotal(totalCount),
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.normal,
@@ -566,7 +570,7 @@ class _PremiumBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Débloque des badges exclusifs',
+                    AppLocalizations.of(context).badgesPremiumTeaserTitle,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
@@ -575,7 +579,7 @@ class _PremiumBanner extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Badges Premium + défis secrets',
+                    AppLocalizations.of(context).badgesPremiumTeaserSubtitle,
                     style: TextStyle(
                       fontSize: 13,
                       color: secondaryTextColor,
@@ -590,13 +594,13 @@ class _PremiumBanner extends StatelessWidget {
                 color: AppColors.primary,
                 borderRadius: BorderRadius.circular(24),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('👑', style: TextStyle(fontSize: 14)),
-                  SizedBox(width: 6),
+                  const Text('👑', style: TextStyle(fontSize: 14)),
+                  const SizedBox(width: 6),
                   Text(
-                    'Voir Premium',
+                    AppLocalizations.of(context).seePremium,
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 13,
@@ -636,12 +640,17 @@ class _MainFilterTabs extends StatelessWidget {
       child: Row(
         children: [
           _TabButton(
-            label: 'Débloqués',
+            label: AppLocalizations.of(context).badgesFilterAll,
+            isSelected: selectedFilter == 'all',
+            onTap: () => onFilterChanged('all'),
+          ),
+          _TabButton(
+            label: AppLocalizations.of(context).badgesFilterUnlocked,
             isSelected: selectedFilter == 'unlocked',
             onTap: () => onFilterChanged('unlocked'),
           ),
           _TabButton(
-            label: 'Verrouillés',
+            label: AppLocalizations.of(context).ffFreeLocked,
             isSelected: selectedFilter == 'locked',
             onTap: () => onFilterChanged('locked'),
           ),
@@ -789,13 +798,13 @@ class _EmptyState extends StatelessWidget {
     String message;
     switch (filter) {
       case 'unlocked':
-        message = 'Aucun badge débloqué pour le moment.\nContinuez à lire pour en débloquer !';
+        message = AppLocalizations.of(context).badgesEmptyUnlocked;
         break;
       case 'locked':
-        message = 'Tous les badges sont débloqués.\nFélicitations !';
+        message = AppLocalizations.of(context).badgesEmptyAllUnlocked;
         break;
       default:
-        message = 'Aucun badge disponible.';
+        message = AppLocalizations.of(context).badgesEmptyNone;
     }
 
     return Center(
@@ -854,22 +863,11 @@ class _CategorySection extends StatelessWidget {
             ),
           ),
         ),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            childAspectRatio: 0.75,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-          ),
-          itemCount: badges.length,
-          itemBuilder: (context, index) {
-            return _BadgeCard(
-              badge: badges[index],
-              isPremiumUser: isPremiumUser,
-            );
-          },
+        StickerBoard(
+          children: [
+            for (final b in badges)
+              _BadgeCard(badge: b, isPremiumUser: isPremiumUser),
+          ],
         ),
         const SizedBox(height: 24),
       ],
@@ -897,266 +895,14 @@ class _BadgeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final color = _hexToColor(badge.color);
-    final isLocked = !badge.isUnlocked;
-    final cardColor = Theme.of(context).cardColor;
-    final textColor = Theme.of(context).colorScheme.onSurface;
-    final secondaryTextColor = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6);
-    final lockedTextColor = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7);
-
-    return GestureDetector(
+    return StickerSlot(
+      badgeId: badge.id,
+      isUnlocked: badge.isUnlocked,
+      isHidden: _isSecretHidden,
+      isPremiumLocked: _isPremiumLocked,
+      image: RemoteBadgeImage.fromBadge(badge, size: 200),
       onTap: () => _showBadgeDetails(context),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: cardColor,
-          borderRadius: BorderRadius.circular(16),
-          border: badge.isPremium && !badge.isUnlocked
-              ? Border.all(
-                  color: isDark ? Colors.amber.shade700 : Colors.amber.shade200,
-                  width: 2,
-                )
-              : null,
-          boxShadow: isDark
-              ? null
-              : [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Badge icon
-            ClipOval(
-              child: _isSecretHidden
-                  ? Container(
-                      width: 80,
-                      height: 80,
-                      decoration: BoxDecoration(
-                        color: isDark ? Colors.grey.shade800 : Colors.grey.shade200,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Center(
-                        child: Text(
-                          '?',
-                          style: TextStyle(
-                            fontSize: 40,
-                            fontWeight: FontWeight.bold,
-                            color: secondaryTextColor,
-                          ),
-                        ),
-                      ),
-                    )
-                  : _isVisualHidden
-                      ? Container(
-                          width: 80,
-                          height: 80,
-                          decoration: BoxDecoration(
-                            color: isDark ? Colors.grey.shade800 : Colors.grey.shade200,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Center(
-                            child: Icon(
-                              Icons.lock_outline,
-                              size: 36,
-                              color: secondaryTextColor,
-                            ),
-                          ),
-                        )
-                      : RemoteBadgeImage.fromBadge(badge, size: 80),
-            ),
-
-            const SizedBox(height: 10),
-
-            // Badge name
-            Text(
-              _isSecretHidden ? '???' : badge.name,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: isLocked ? lockedTextColor : textColor,
-              ),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-
-            const SizedBox(height: 4),
-
-            // Category / subtitle
-            Text(
-              _isSecretHidden
-                  ? 'Badge secret'
-                  : _getCategoryLabel(badge.category),
-              style: TextStyle(
-                fontSize: 12,
-                color: secondaryTextColor,
-              ),
-            ),
-
-            const SizedBox(height: 8),
-
-            // Status row
-            if (badge.isUnlocked) ...[
-              // Débloqué
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.check_circle, size: 16, color: Colors.green.shade500),
-                  const SizedBox(width: 4),
-                  Text(
-                    'Débloqué',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.green.shade500,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              // Full progress bar
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: 1.0,
-                  backgroundColor: color.withValues(alpha: 0.2),
-                  valueColor: AlwaysStoppedAnimation<Color>(color),
-                  minHeight: 6,
-                ),
-              ),
-            ] else if (badge.isPremium && !isPremiumUser) ...[
-              // Premium badge
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? Colors.amber.shade900.withValues(alpha: 0.3)
-                      : Colors.amber.shade50,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text('👑', style: TextStyle(fontSize: 12)),
-                    const SizedBox(width: 4),
-                    Text(
-                      'Premium',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.amber.shade700,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ] else if (!_isSecretHidden) ...[
-              // Progress
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.lock_outline, size: 14, color: secondaryTextColor),
-                  const SizedBox(width: 4),
-                  Text(
-                    '${badge.progress}/${badge.requirement}',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: secondaryTextColor,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: badge.progressPercentage,
-                  backgroundColor: isDark ? Colors.grey.shade700 : Colors.grey.shade200,
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                      color.withValues(alpha: 0.6)),
-                  minHeight: 6,
-                ),
-              ),
-              if (badge.nearMissText.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(
-                  badge.nearMissText,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: color,
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ] else ...[
-              // Secret hidden - show "Progress" text
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.lock_outline, size: 14, color: secondaryTextColor),
-                  const SizedBox(width: 4),
-                  Text(
-                    'Progress',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: secondaryTextColor,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ],
-        ),
-      ),
     );
-  }
-
-  String _getCategoryLabel(String category) {
-    switch (category) {
-      case 'books_completed':
-        return 'Livres terminés';
-      case 'reading_time':
-        return 'Temps de lecture';
-      case 'streak':
-        return 'Flow';
-      case 'goals':
-        return 'Objectifs';
-      case 'social':
-        return 'Social';
-      case 'genres':
-        return 'Genres';
-      case 'engagement':
-        return 'Engagement';
-      case 'animated':
-        return 'Animé';
-      case 'secret':
-        return 'Secret';
-      case 'style':
-        return 'Style';
-      case 'monthly':
-        return 'Challenge mensuel';
-      case 'yearly':
-        return 'Annuel';
-      case 'anniversary':
-        return 'Anniversaire';
-      case 'annual_books':
-        return 'Livres annuels';
-      case 'occasion':
-        return 'Occasion';
-      case 'comeback':
-        return 'Retour';
-      default:
-        return category;
-    }
   }
 
   void _showBadgeDetails(BuildContext context) {
@@ -1265,7 +1011,7 @@ class _BadgeCard extends StatelessWidget {
             // Description
             Text(
               _isSecretHidden
-                  ? 'Condition cachée... Continuez à lire pour le découvrir !'
+                  ? AppLocalizations.of(context).badgeSecretHint
                   : badge.description,
               style: TextStyle(
                 fontSize: 14,
@@ -1296,7 +1042,7 @@ class _BadgeCard extends StatelessWidget {
                         color: Colors.green.shade500, size: 20),
                     const SizedBox(width: 8),
                     Text(
-                      'Débloqué',
+                      AppLocalizations.of(context).badgeUnlockedLabel,
                       style: TextStyle(
                         color: isDark ? Colors.green.shade400 : Colors.green.shade600,
                         fontWeight: FontWeight.w600,
@@ -1308,7 +1054,7 @@ class _BadgeCard extends StatelessWidget {
               if (badge.unlockedAt != null) ...[
                 const SizedBox(height: 8),
                 Text(
-                  'Le ${_formatDate(badge.unlockedAt!)}',
+                  AppLocalizations.of(context).badgeUnlockedOn(_formatDate(badge.unlockedAt!)),
                   style: TextStyle(
                     fontSize: 12,
                     color: secondaryTextColor,
@@ -1342,7 +1088,7 @@ class _BadgeCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Passez à Premium pour débloquer',
+                      AppLocalizations.of(context).badgeUpgradeToUnlock,
                       style: TextStyle(
                         fontSize: 13,
                         color: Colors.amber.shade700,

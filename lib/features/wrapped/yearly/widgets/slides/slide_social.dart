@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lexday/utils/device_l10n.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../yearly_wrapped_data.dart';
 import '../yearly_animations.dart';
@@ -15,7 +16,7 @@ class SlideSocial extends StatelessWidget {
       children: [
         FadeUp(
           child: Text(
-            'Parmi la communaute LexDay',
+            deviceL10n().wrpAmongCommunity,
             style: GoogleFonts.libreBaskerville(
               fontSize: 14,
               fontStyle: FontStyle.italic,
@@ -65,7 +66,7 @@ class SlideSocial extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'des lecteurs les plus assidus',
+                  deviceL10n().wrpMostDevoted,
                   style: GoogleFonts.jetBrainsMono(
                     fontSize: 12,
                     color: Colors.white.withValues(alpha: 0.4),
@@ -87,22 +88,22 @@ class SlideSocial extends StatelessWidget {
     final rows = [
       _RankRow(
           emoji: '\u23F1\uFE0F',
-          metric: 'Temps de lecture',
+          metric: deviceL10n().wrpMetricReadingTime,
           rank: 'Top ${data.percentileRank}%',
           delay: const Duration(milliseconds: 500)),
       _RankRow(
           emoji: '\uD83D\uDCD6',
-          metric: 'Livres termines',
+          metric: deviceL10n().wrpMetricBooksFinished,
           rank: 'Top ${(data.percentileRank * 1.8).round().clamp(1, 99)}%',
           delay: const Duration(milliseconds: 620)),
       _RankRow(
           emoji: '\uD83D\uDD25',
-          metric: 'Flow le plus long',
+          metric: deviceL10n().wrpMetricLongestFlow,
           rank: 'Top ${(data.percentileRank * 2.7).round().clamp(1, 99)}%',
           delay: const Duration(milliseconds: 740)),
       _RankRow(
           emoji: '\uD83C\uDF19',
-          metric: 'Sessions de nuit',
+          metric: deviceL10n().wrpMetricNightSessions,
           rank: 'Top ${(data.percentileRank * 0.4).round().clamp(1, 99)}%',
           delay: const Duration(milliseconds: 860)),
     ];

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../models/reading_session.dart';
 import '../../features/wrapped/share/share_format.dart';
+import 'package:lexday/utils/device_l10n.dart';
 
 /// Share card for a reading session, rendered off-screen and captured as an image.
 class SessionShareCard extends StatelessWidget {
@@ -330,7 +331,7 @@ class _StoryCard extends StatelessWidget {
                   if (streak > 0)
                     _MetaChip(
                       icon: '\u{1F525}',
-                      label: streak == 1 ? '1 jour' : '$streak jours',
+                      label: streak == 1 ? deviceL10n().oneDay : deviceL10n().goalsDaysCount(streak),
                     ),
                   if (hasProgress)
                     _MetaChip(
@@ -470,7 +471,7 @@ class _SquareCard extends StatelessWidget {
                     const SizedBox(height: 20),
                     // ── Stats ──
                     Text(
-                      '${session.pagesRead} pages · ${_formatDuration(session.durationMinutes)} min',
+                      deviceL10n().sharePagesMinutes(session.pagesRead, _formatDuration(session.durationMinutes)),
                       style: GoogleFonts.jetBrainsMono(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -586,7 +587,7 @@ class _LexDayFooter extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         Text(
-          'UNE PAGE. CHAQUE JOUR.',
+          deviceL10n().splashTagline,
           style: GoogleFonts.jetBrainsMono(
             fontSize: compact ? 7 : 8,
             letterSpacing: 2,

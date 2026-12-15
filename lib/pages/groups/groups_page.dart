@@ -64,8 +64,8 @@ class _GroupsPageState extends State<GroupsPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content: Text(e.toString().contains('SocketException')
-                ? 'Connexion instable, réessaie dans un instant.'
-                : 'Erreur: $e')),
+                ? AppLocalizations.of(context).unstableConnectionRetry
+                : AppLocalizations.of(context).errorGeneric(e.toString()))),
       );
     }
   }
@@ -85,8 +85,8 @@ class _GroupsPageState extends State<GroupsPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content: Text(e.toString().contains('SocketException')
-                ? 'Connexion instable, réessaie dans un instant.'
-                : 'Erreur: $e')),
+                ? AppLocalizations.of(context).unstableConnectionRetry
+                : AppLocalizations.of(context).errorGeneric(e.toString()))),
       );
     }
   }

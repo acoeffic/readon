@@ -358,13 +358,11 @@ class _MainNavigationState extends State<MainNavigation>
     final ctx = _showcaseContext;
     if (ctx == null || !ctx.mounted) return;
 
-    ShowCaseWidget.of(ctx).startShowCase([
-      _feedShowcaseKey,
-      _feedContentShowcaseKey,
-      _museShowcaseKey,
-      _fabShowcaseKey,
-      _profileShowcaseKey,
-    ]);
+    // 05/12/2026 : recentrage « un livre, un timer, c'est tout ». Le tutoriel
+    // ne montre plus que le bouton de lecture (au lieu de 5 bulles sur le fil,
+    // Muse, le profil…). Les autres Showcase restent câblés mais ne sont plus
+    // démarrés.
+    ShowCaseWidget.of(ctx).startShowCase([_fabShowcaseKey]);
   }
 
   void _setupSyncListener() {
@@ -392,10 +390,10 @@ class _MainNavigationState extends State<MainNavigation>
       DeepLinkService.onRoute = null;
     }
     _activeSessionTimer?.cancel();
-    ReadingSessionService.pauseStateVersion
-        .removeListener(_refreshActiveSessionElapsed);
     ReadingSessionService.activeSessionsVersion
         .removeListener(_onActiveSessionsChanged);
+    ReadingSessionService.pauseStateVersion
+        .removeListener(_refreshActiveSessionElapsed);
     WatchSessionDraftService.draftVersion.removeListener(_onWatchDraftSaved);
     KindleAutoSyncService.connectedVersion.removeListener(_onKindleConnected);
     WidgetsBinding.instance.removeObserver(this);
@@ -543,6 +541,10 @@ class _MainNavigationState extends State<MainNavigation>
       await service.reEnrichSuspiciousBooks();
       // One-time Amazon cover backfill (version-gated). Quota-free.
       await service.enrichCoversWithAmazon();
+      // Livres sans nombre de pages (page_count 0/null) : nécessaire au % de
+      // progression (widget, fiche livre). Plafonné et retenté après 7 jours.
+      final filled = await service.enrichMissingPageCounts();
+      if (filled > 0) _updateHomeWidget();
     } catch (_) {}
   }
 
@@ -655,10 +657,10 @@ class _MainNavigationState extends State<MainNavigation>
             .single();
         final book = Book.fromJson(bookData);
 
-        final elapsed = await _pauseService.effectiveElapsed(session.startTime);
-        if (!mounted) return;
         if (!mounted) return;
 
+        final elapsed = await _pauseService.effectiveElapsed(session.startTime);
+        if (!mounted) return;
         setState(() {
           _activeSession = session;
           _activeSessionBook = book;
@@ -678,14 +680,14 @@ class _MainNavigationState extends State<MainNavigation>
     } catch (e) {
       debugPrint('Erreur _checkActiveSession: $e');
     }
+  }
+
   Future<void> _refreshActiveSessionElapsed() async {
     if (!mounted || _activeSession == null) return;
     final elapsed =
         await _pauseService.effectiveElapsed(_activeSession!.startTime);
     if (!mounted || _activeSession == null) return;
     setState(() => _activeSessionElapsed = elapsed);
-  }
-
   }
 
   void _startActiveSessionTimer() {

@@ -1,6 +1,7 @@
 // lib/features/badges/widgets/anniversary_unlock_overlay.dart
 
 import 'dart:io';
+import 'package:lexday/l10n/app_localizations.dart';
 import 'dart:ui';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -355,7 +356,7 @@ class _AnniversaryUnlockOverlayState extends State<AnniversaryUnlockOverlay>
           // Textes selon la phase
           if (_currentPhase == 0) ...[
             Text(
-              'Tu as un nouveau badge !',
+              AppLocalizations.of(context).annivNewBadge,
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
@@ -365,7 +366,7 @@ class _AnniversaryUnlockOverlayState extends State<AnniversaryUnlockOverlay>
             ),
             const SizedBox(height: 8),
             Text(
-              'Appuie pour le découvrir',
+              AppLocalizations.of(context).annivTapToDiscover,
               style: TextStyle(
                 fontSize: 15,
                 color: Colors.white.withValues(alpha: 0.6),
@@ -384,10 +385,10 @@ class _AnniversaryUnlockOverlayState extends State<AnniversaryUnlockOverlay>
                   borderRadius: BorderRadius.circular(30),
                 ),
               ),
-              child: const Text(
-                'Découvrir ✨',
+              child: Text(
+                AppLocalizations.of(context).annivDiscover,
                 style:
-                    TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
             ),
           ],
@@ -471,24 +472,24 @@ class _AnniversaryUnlockOverlayState extends State<AnniversaryUnlockOverlay>
           emoji: '📚',
           value: widget.stats.booksFinished,
           label: widget.stats.booksFinished <= 1
-              ? 'livre lu'
-              : 'livres lus'),
+              ? AppLocalizations.of(context).annivBookRead
+              : AppLocalizations.of(context).annivBooksRead),
       _StatItem(
           emoji: '⏱',
           value: widget.stats.hoursRead,
-          label: 'h de lecture'),
+          label: AppLocalizations.of(context).annivHoursReading),
       _StatItem(
           emoji: '🔥',
           value: widget.stats.bestFlow,
           label: widget.stats.bestFlow <= 1
-              ? 'jour consécutif'
-              : 'jours consécutifs max'),
+              ? AppLocalizations.of(context).annivConsecutiveDay
+              : AppLocalizations.of(context).annivConsecutiveDaysMax),
       _StatItem(
           emoji: '💬',
           value: widget.stats.commentsCount,
           label: widget.stats.commentsCount <= 1
-              ? 'commentaire'
-              : 'commentaires'),
+              ? AppLocalizations.of(context).annivComment
+              : AppLocalizations.of(context).annivComments),
     ];
 
     return AnimatedBuilder(
@@ -622,9 +623,11 @@ class _AnniversaryUnlockOverlayState extends State<AnniversaryUnlockOverlay>
           '${dir.path}/lexday_anniversary_${widget.badge.years}ans.png');
       await file.writeAsBytes(bytes);
 
-      final yearsText = widget.badge.years == 1
-          ? '1 an'
-          : '${widget.badge.years} ans';
+      final l10n = AppLocalizations.of(context);
+      final shareText = widget.badge.years == 1
+          ? l10n.annivYearsOneShare(widget.badge.icon, ReferralService.shareUrl)
+          : l10n.annivYearsManyShare(
+              widget.badge.years, widget.badge.icon, ReferralService.shareUrl);
 
       final box = context.findRenderObject() as RenderBox?;
       final origin = box != null
@@ -633,8 +636,7 @@ class _AnniversaryUnlockOverlayState extends State<AnniversaryUnlockOverlay>
 
       await Share.shareXFiles(
         [XFile(file.path)],
-        text:
-            '$yearsText sur LexDay ! ${widget.badge.icon} #LexDay\n${ReferralService.shareUrl}',
+        text: shareText,
         sharePositionOrigin: origin,
       );
     } catch (e) {

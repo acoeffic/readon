@@ -3990,6 +3990,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get allBadgesPageTitle => 'I miei badge';
 
   @override
+  String get badgesFilterAll => 'Tutti';
+
+  @override
+  String get badgeUnlockWhy => 'Perché l\'hai ottenuto';
+
+  @override
   String get peopleYouMayKnowPageTitle => 'Da scoprire';
 
   @override
@@ -5554,4 +5560,1304 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dataSection => 'I miei dati';
+
+  @override
+  String get bookSeriesTitle => 'Serie';
+
+  @override
+  String get bookSeriesEmptyTitle => 'Nessuna serie per ora';
+
+  @override
+  String get bookSeriesEmptyBody =>
+      'Raggruppa i volumi di una saga per seguire i tuoi progressi e sapere quale leggere dopo. Apri un libro della tua libreria e scegli «Aggiungi a una serie».';
+
+  @override
+  String bookSeriesProgress(int read, int total) {
+    return '$read/$total letti';
+  }
+
+  @override
+  String bookSeriesVolume(String n) {
+    return 'Volume $n';
+  }
+
+  @override
+  String get bookSeriesNextVolume => 'Prossimo volume';
+
+  @override
+  String bookSeriesStartVolume(String n) {
+    return 'Inizia il volume $n';
+  }
+
+  @override
+  String bookSeriesMissingVolume(String n) {
+    return 'Volume $n · non è nella tua libreria';
+  }
+
+  @override
+  String bookSeriesNextMissing(String n) {
+    return 'Il volume $n non è nella tua libreria';
+  }
+
+  @override
+  String get bookSeriesSuggestTitle => 'Aggiungere a una serie?';
+
+  @override
+  String bookSeriesSuggestBody(String name, String n) {
+    return '«$name»: sembra il volume $n.';
+  }
+
+  @override
+  String bookSeriesSuggestBodyNoName(String n) {
+    return 'Sembra il volume $n di una serie.';
+  }
+
+  @override
+  String get bookSeriesAddCta => 'Aggiungi a una serie';
+
+  @override
+  String bookSeriesInSeries(String name, String n) {
+    return '$name · Volume $n';
+  }
+
+  @override
+  String get bookSeriesEdit => 'Modifica la serie';
+
+  @override
+  String get bookSeriesSheetTitle => 'Inserisci in una serie';
+
+  @override
+  String get bookSeriesNameLabel => 'Nome della serie';
+
+  @override
+  String get bookSeriesAuthorLabel => 'Autore';
+
+  @override
+  String get bookSeriesVolumeLabel => 'Numero del volume';
+
+  @override
+  String get bookSeriesTotalLabel => 'Numero di volumi (facoltativo)';
+
+  @override
+  String get bookSeriesYourSeries => 'Le tue serie';
+
+  @override
+  String get bookSeriesNew => 'Nuova serie';
+
+  @override
+  String get bookSeriesSave => 'Salva';
+
+  @override
+  String get bookSeriesRemoveBook => 'Rimuovi dalla serie';
+
+  @override
+  String get bookSeriesDelete => 'Elimina la serie';
+
+  @override
+  String get bookSeriesDeleteConfirm =>
+      'I tuoi libri restano nella libreria; viene eliminato solo il raggruppamento.';
+
+  @override
+  String get bookSeriesCompleted => 'Serie completata';
+
+  @override
+  String get bookSeriesReminderTitle => 'Continui la storia?';
+
+  @override
+  String bookSeriesReminderBody(String n, String name) {
+    return 'Pronto per il volume $n di $name?';
+  }
+
+  @override
+  String get bookSeriesInvalidVolume => 'Numero di volume non valido';
+
+  @override
+  String get bookSeriesNameRequired => 'Dai un nome alla serie';
+
+  @override
+  String get readingCalendarTitle => 'Calendario di lettura';
+
+  @override
+  String get readingCalendarEntrySubtitle => 'Il tuo mese in copertine';
+
+  @override
+  String get readingCalendarToday => 'Oggi';
+
+  @override
+  String readingCalendarDaysRead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count giorni letti',
+      one: '1 giorno letto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String readingCalendarBooksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count libri',
+      one: '1 libro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String readingCalendarPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pagine',
+      one: '1 pagina',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get readingCalendarShelfTitle => 'Lo scaffale del mese';
+
+  @override
+  String get readingCalendarEmptyMonth => 'Nessuna lettura questo mese';
+
+  @override
+  String get readingCalendarLoadError => 'Impossibile caricare il calendario';
+
+  @override
+  String get soloMode => '🧘 Modalità solo';
+
+  @override
+  String get soloModeOn => 'Leggi per te: non viene pubblicato nulla';
+
+  @override
+  String get soloModeOff =>
+      'Le tue letture possono comparire nel feed dei tuoi amici';
+
+  @override
+  String get soloModeInfo =>
+      'Il tuo profilo resta privato, non compari nella ricerca né nei suggerimenti, e le tue letture non vengono più pubblicate nel feed. La tua serie e le tue statistiche restano invariate. I tuoi amici attuali mantengono l\'accesso alle tue statistiche.';
+
+  @override
+  String get soloModeEnabledSnack => 'Modalità solo attivata.';
+
+  @override
+  String get soloModeDisabledSnack =>
+      'Modalità solo disattivata. Il tuo profilo resta privato: puoi cambiarlo nelle impostazioni.';
+
+  @override
+  String get badgeCatReadingTime => 'Tempo di lettura';
+
+  @override
+  String get badgeCatHabit => 'Abitudine di lettura';
+
+  @override
+  String get badgeCatGoals => 'Obiettivi';
+
+  @override
+  String get badgeCatSocial => 'Social';
+
+  @override
+  String get badgeCatGenres => 'Esplorazione e generi';
+
+  @override
+  String get badgeCatEngagement => 'Coinvolgimento';
+
+  @override
+  String get badgeCatAnimated => 'Badge animati';
+
+  @override
+  String get badgeCatSecret => 'Badge segreti';
+
+  @override
+  String get badgeCatStyle => 'Stile e personalità';
+
+  @override
+  String get badgeCatMonthly => 'Sfide mensili';
+
+  @override
+  String get badgeCatYearly => 'Anno e riepilogo';
+
+  @override
+  String get badgeCatAnniversary => 'Anniversario';
+
+  @override
+  String get badgeCatAnnualBooks => 'Libri dell\'anno';
+
+  @override
+  String get badgeCatOccasion => 'Occasioni speciali';
+
+  @override
+  String get badgesHelpTitle => 'Come funziona?';
+
+  @override
+  String get badgesHelpRead =>
+      'Leggi libri e completa le sessioni per sbloccare i badge';
+
+  @override
+  String get badgesHelpLocked => 'I badge bloccati mostrano i tuoi progressi';
+
+  @override
+  String get badgesHelpPremium =>
+      'I badge Premium sono esclusivi per gli abbonati';
+
+  @override
+  String get badgesHelpSecret => 'I badge segreti hanno condizioni nascoste';
+
+  @override
+  String badgesUnlockedCount(int count) {
+    return '$count badge sbloccati';
+  }
+
+  @override
+  String badgesOutOfTotal(int total) {
+    return ' su $total';
+  }
+
+  @override
+  String get badgesPremiumTeaserTitle => 'Sblocca badge esclusivi';
+
+  @override
+  String get badgesPremiumTeaserSubtitle => 'Badge Premium + sfide segrete';
+
+  @override
+  String get seePremium => 'Scopri Premium';
+
+  @override
+  String get badgesFilterUnlocked => 'Sbloccati';
+
+  @override
+  String get badgesEmptyUnlocked =>
+      'Nessun badge sbloccato per ora.\nContinua a leggere per sbloccarne!';
+
+  @override
+  String get badgesEmptyAllUnlocked =>
+      'Tutti i badge sono sbloccati.\nComplimenti!';
+
+  @override
+  String get badgesEmptyNone => 'Nessun badge disponibile.';
+
+  @override
+  String get badgeSecretHint =>
+      'Condizione nascosta... Continua a leggere per scoprirla!';
+
+  @override
+  String get badgeUnlockedLabel => 'Sbloccato';
+
+  @override
+  String badgeUnlockedOn(String date) {
+    return 'Il $date';
+  }
+
+  @override
+  String get badgeUpgradeToUnlock => 'Passa a Premium per sbloccarlo';
+
+  @override
+  String pagesPerSessionValue(String count) {
+    return '$count pagine/sessione';
+  }
+
+  @override
+  String secPerPageValue(int count) {
+    return '$count sec/pagina';
+  }
+
+  @override
+  String minPerPageValue(String count) {
+    return '$count min/pagina';
+  }
+
+  @override
+  String timeAgoWeeks(int weeks) {
+    return '$weeks sett. fa';
+  }
+
+  @override
+  String get activityBookFinished => 'ha finito un libro';
+
+  @override
+  String get activityPreviousBookAdded => 'ha aggiunto un libro già letto';
+
+  @override
+  String get activityReadOnePage => 'ha letto 1 pagina';
+
+  @override
+  String activityReadPages(int count) {
+    return 'ha letto $count pagine';
+  }
+
+  @override
+  String get activitySessionFinished => 'ha concluso una sessione di lettura';
+
+  @override
+  String get shareDefaultBook => 'un libro';
+
+  @override
+  String shareByAuthor(String author) {
+    return ' di $author';
+  }
+
+  @override
+  String shareFinishedText(String title, String author, String url) {
+    return 'Ho appena finito \"$title\"$author! 📚✨\n\n#Lettura #LexDay\n$url';
+  }
+
+  @override
+  String shareReadPagesPrefix(int count) {
+    return '$count pagine di ';
+  }
+
+  @override
+  String shareReadText(String pages, String title, String author, String url) {
+    return 'Ho appena letto $pages\"$title\"$author 📖\n\n#Lettura #LexDay\n$url';
+  }
+
+  @override
+  String get friendDefaultName => 'Un amico';
+
+  @override
+  String get previousReadTitle => 'Lettura precedente';
+
+  @override
+  String get previousReadAddedToLibrary => '· aggiunta alla libreria';
+
+  @override
+  String get sessionDetailsTitle => 'Dettagli della sessione';
+
+  @override
+  String get shareAchievement => 'Condividi questo traguardo';
+
+  @override
+  String dateAtTime(String date, String time) {
+    return '$date alle $time';
+  }
+
+  @override
+  String get moreRewardsOne =>
+      '+1 altro premio sbloccato — lo trovi nel tuo profilo';
+
+  @override
+  String moreRewardsMany(int count) {
+    return '+$count altri premi sbloccati — li trovi nel tuo profilo';
+  }
+
+  @override
+  String get thisBookFallback => 'questo libro';
+
+  @override
+  String museFinishedPrompt(String title, String author) {
+    return 'Ho appena finito \"$title\"$author. Cosa mi consiglieresti di leggere dopo?';
+  }
+
+  @override
+  String startedAtPageDuration(String page, String duration) {
+    return 'Iniziata a pagina $page · $duration';
+  }
+
+  @override
+  String get iFinishedTheBook => 'Ho finito il libro';
+
+  @override
+  String get congratsExclaim => 'Complimenti!';
+
+  @override
+  String consecutiveDaysOne(int days) {
+    return '$days giorno consecutivo!';
+  }
+
+  @override
+  String consecutiveDaysMany(int days) {
+    return '$days giorni consecutivi!';
+  }
+
+  @override
+  String get statsKpiStreak => 'SERIE';
+
+  @override
+  String get statsKpiFinished => 'FINITI';
+
+  @override
+  String get statsKpiReading => 'LETTURA';
+
+  @override
+  String get statsKpiPace => 'RITMO';
+
+  @override
+  String get statsUnitDay => 'g';
+
+  @override
+  String get statsUnitBook => 'libro';
+
+  @override
+  String get statsUnitBooks => 'libri';
+
+  @override
+  String get statsUnitPagesPerSession => 'p./sessione';
+
+  @override
+  String get statsAuthorsHeadlineOne => 'Un autore ti accompagna';
+
+  @override
+  String get statsAuthorsHeadlineTwo => 'Due autori ti accompagnano';
+
+  @override
+  String get statsAuthorsHeadlineThree => 'Tre autori ti accompagnano';
+
+  @override
+  String get statsEyebrowPagesPerMonth => 'PAGINE AL MESE';
+
+  @override
+  String get statsEyebrowCurrentRhythm => 'RITMO — LIBRO IN CORSO';
+
+  @override
+  String get statsEyebrowGenres => 'DISTRIBUZIONE DEI GENERI';
+
+  @override
+  String get statsEyebrowWhen => 'QUANDO LEGGI?';
+
+  @override
+  String get statsHeadlineWeeklySlots =>
+      'I tuoi appuntamenti preferiti della settimana';
+
+  @override
+  String get statsEyebrowAuthors => 'I TUOI AUTORI';
+
+  @override
+  String statsBooksReadOne(int count) {
+    return '$count libro letto';
+  }
+
+  @override
+  String statsBooksReadMany(int count) {
+    return '$count libri letti';
+  }
+
+  @override
+  String get detailsTitle => 'Dettagli';
+
+  @override
+  String get goalsQtyTitle => 'Obiettivo di quantità';
+
+  @override
+  String get goalsQtySubtitle => 'Quanti libri vuoi leggere quest\'anno?';
+
+  @override
+  String get goalsRegTitle => 'Obiettivi di regolarità';
+
+  @override
+  String get goalsRegSubtitle =>
+      'La costanza è la chiave. Scegli ciò che ti motiva.';
+
+  @override
+  String get goalsQualTitle => 'Obiettivi di qualità';
+
+  @override
+  String get goalsQualSubtitle => 'Dai un\'intenzione alle tue letture.';
+
+  @override
+  String get goalsPreset6 => '6 libri all\'anno';
+
+  @override
+  String get goalsPresetSoft => 'Leggero / principiante';
+
+  @override
+  String goalsBooksPerYear(int count) {
+    return '$count libri/anno';
+  }
+
+  @override
+  String get goalsPresetMonthly1 => '1 libro al mese';
+
+  @override
+  String get goalsPresetMonthly2 => '2 libri al mese';
+
+  @override
+  String get goalsPresetWeekly => '1 libro a settimana';
+
+  @override
+  String goalsTimeMinPerDay(int minutes) {
+    return '~$minutes min/giorno';
+  }
+
+  @override
+  String get goalsTimeHourPerDay => '~1 h/giorno';
+
+  @override
+  String get goalsDaysPerWeekHeader => 'Giorni di lettura a settimana';
+
+  @override
+  String goalsDaysCount(int count) {
+    return '$count giorni';
+  }
+
+  @override
+  String get goalsFlowHeader => 'Mantenere un flow di';
+
+  @override
+  String get goalsMinutesHeader => 'Minuti di lettura al giorno';
+
+  @override
+  String goalsMinutesCount(int count) {
+    return '$count min';
+  }
+
+  @override
+  String goalsSummaryDaysPerWeek(int count) {
+    return 'Leggere $count giorni/settimana';
+  }
+
+  @override
+  String goalsSummaryFlow(int count) {
+    return 'Flow di $count giorni';
+  }
+
+  @override
+  String goalsSummaryMinutes(int count) {
+    return '$count min/giorno';
+  }
+
+  @override
+  String get goalNonfiction => 'Libri di saggistica';
+
+  @override
+  String get goalFiction => 'Romanzi';
+
+  @override
+  String get goalFinishStarted => 'Finire i libri iniziati';
+
+  @override
+  String get goalDifferentGenres => 'Esplorare generi diversi';
+
+  @override
+  String get readingSessionTitle => 'Sessione di lettura';
+
+  @override
+  String get readingInProgressEllipsis => 'Lettura in corso...';
+
+  @override
+  String get startAReading => 'Inizia una lettura';
+
+  @override
+  String get myReadingSheet => 'La mia scheda di lettura';
+
+  @override
+  String aiAnalyzingAnnotations(int count) {
+    return 'L\'IA sta analizzando le tue $count annotazioni...';
+  }
+
+  @override
+  String get sheetMainThemes => 'Temi principali';
+
+  @override
+  String get sheetThoughtProgression => 'Evoluzione del pensiero';
+
+  @override
+  String get sheetPersonalSynthesis => 'Sintesi personale';
+
+  @override
+  String get deleteAnnotationQuestion => 'Eliminare questa annotazione?';
+
+  @override
+  String fasterThanAverage(int percent) {
+    return '+$percent% più veloce';
+  }
+
+  @override
+  String slowerThanAverage(int percent) {
+    return '$percent% più lento';
+  }
+
+  @override
+  String pageAbbrev(int page) {
+    return 'p.$page';
+  }
+
+  @override
+  String sessionShareText(
+    int pages,
+    String title,
+    String author,
+    String duration,
+    String url,
+  ) {
+    return 'Ho appena letto $pages pagine di \"$title\"$author in $duration! 📚\n\n#LexDay #Lettura\n$url';
+  }
+
+  @override
+  String get groupCommentFallback => 'ha lasciato un commento';
+
+  @override
+  String get flowAutoProtectPremium =>
+      'Il tuo flow sarà protetto automaticamente, oppure usa il freeze manuale.';
+
+  @override
+  String get flowAutoProtectFree =>
+      'Il tuo flow sarà protetto automaticamente se oggi non leggi.';
+
+  @override
+  String get flowLimitReachedPremium =>
+      'Limite di giorni consecutivi raggiunto. Leggi oggi per proteggere il tuo flow!';
+
+  @override
+  String get flowLimitReachedFree =>
+      'Auto-freeze esauriti questo mese. Leggi oggi per proteggere il tuo flow!';
+
+  @override
+  String flowFreezeInfoPremium(int max) {
+    return 'Il tuo flow è protetto automaticamente se non leggi. Max $max giorni consecutivi senza leggere.';
+  }
+
+  @override
+  String flowFreezeInfoFree(int max) {
+    return '2 auto-freeze/mese. Max $max giorno/i consecutivo/i senza leggere.';
+  }
+
+  @override
+  String get notifChannelMonthly => 'Riepilogo mensile';
+
+  @override
+  String get notifChannelMonthlyDesc =>
+      'Notifica mensile per consultare il tuo riepilogo di lettura';
+
+  @override
+  String get notifChannelChallenge => 'Inizio sfida';
+
+  @override
+  String get notifChannelChallengeDesc =>
+      'Notifica quando inizia una sfida del club';
+
+  @override
+  String get notifChannelStale => 'Sessione in corso';
+
+  @override
+  String get notifChannelStaleDesc =>
+      'Promemoria quando una sessione di lettura resta aperta in background';
+
+  @override
+  String get notifChannelReading => 'Promemoria di lettura';
+
+  @override
+  String get notifChannelReadingDesc => 'Promemoria giornalieri per leggere';
+
+  @override
+  String monthlyReadyTitle(String month) {
+    return 'Il tuo riepilogo di $month è pronto!';
+  }
+
+  @override
+  String get monthlyReadyBody =>
+      'Scopri le tue statistiche di lettura del mese scorso';
+
+  @override
+  String get readingReminderTitle => '📚 È l\'ora di leggere!';
+
+  @override
+  String get readingReminderBody =>
+      'Prenditi qualche minuto per avanzare nel tuo libro';
+
+  @override
+  String get goalLabelBooksPerYear => 'Libri all\'anno';
+
+  @override
+  String get goalLabelDaysPerWeek => 'Giorni di lettura / settimana';
+
+  @override
+  String get goalLabelStreakTarget => 'Flow obiettivo';
+
+  @override
+  String get goalLabelMinutesPerDay => 'Minuti di lettura / giorno';
+
+  @override
+  String get goalLabelDifferentGenres => 'Generi diversi';
+
+  @override
+  String goalUnitBooks(int count) {
+    return '$count libri';
+  }
+
+  @override
+  String goalUnitDaysPerWeek(int count) {
+    return '$count giorni/sett.';
+  }
+
+  @override
+  String goalUnitNovels(int count) {
+    return '$count romanzi';
+  }
+
+  @override
+  String goalUnitGenres(int count) {
+    return '$count generi';
+  }
+
+  @override
+  String get goalUnitAll => 'Tutti';
+
+  @override
+  String suggReasonFriendReads(String name) {
+    return '$name sta leggendo questo libro';
+  }
+
+  @override
+  String suggReasonFriendsReading(int count) {
+    return '$count dei tuoi amici stanno leggendo questo libro';
+  }
+
+  @override
+  String get suggReasonPopularFriends => 'Popolare tra i tuoi amici';
+
+  @override
+  String get suggReasonSameAuthor => 'Dello stesso autore del tuo ultimo libro';
+
+  @override
+  String suggReasonLiked(String title) {
+    return 'Suggerito perché ti è piaciuto \"$title\"';
+  }
+
+  @override
+  String suggReasonUsersAdded(int count) {
+    return '$count lettori hanno aggiunto questo libro';
+  }
+
+  @override
+  String suggReasonGenre(String genre) {
+    return 'Perché ti piace il genere $genre';
+  }
+
+  @override
+  String get suggReasonAI => 'Consigliato dall\'IA';
+
+  @override
+  String wrpFinalSummary(int books, int hours, int sessions) {
+    return 'Un anno eccezionale.\n$books libri. $hours ore. $sessions sessioni.';
+  }
+
+  @override
+  String get wrpLabelFlow => 'flow';
+
+  @override
+  String wrpShareMyWrapped(int year) {
+    return 'Condividi il mio Wrapped $year';
+  }
+
+  @override
+  String wrpShareText(int year, String time, int books, int flow, int rank) {
+    return 'Il mio Wrapped $year su LexDay:\n$time di lettura\n$books libri finiti\n$flow giorni di flow!\nTop $rank% dei lettori';
+  }
+
+  @override
+  String get wrpCopied => 'Copiato negli appunti!';
+
+  @override
+  String wrpBravo(String name) {
+    return 'Bravo $name';
+  }
+
+  @override
+  String get wrpReaderProfile => 'Il tuo profilo di lettore';
+
+  @override
+  String wrpNightPeak(int percent, String hour) {
+    return '$percent% delle tue sessioni dopo le 21\nLa tua ora di punta: $hour';
+  }
+
+  @override
+  String get wrpActiveDays => 'Giorni attivi';
+
+  @override
+  String get wrpOutOf365 => 'su 365';
+
+  @override
+  String get wrpBestFlow => 'Miglior flow';
+
+  @override
+  String get wrpSessionRecord => 'Record sessione';
+
+  @override
+  String get wrpSessionsLabel => 'Sessioni';
+
+  @override
+  String wrpAvgMinutes(int minutes) {
+    return '$minutes min in media';
+  }
+
+  @override
+  String get wrpAmongCommunity => 'Nella community di LexDay';
+
+  @override
+  String get wrpMostDevoted => 'dei lettori più assidui';
+
+  @override
+  String get wrpMetricReadingTime => 'Tempo di lettura';
+
+  @override
+  String get wrpMetricBooksFinished => 'Libri finiti';
+
+  @override
+  String get wrpMetricLongestFlow => 'Flow più lungo';
+
+  @override
+  String get wrpMetricNightSessions => 'Sessioni notturne';
+
+  @override
+  String wrpHumanizedHours(int hours) {
+    return 'Ovvero $hours ore di pura lettura';
+  }
+
+  @override
+  String wrpHumanizedDays(int days, int hours) {
+    return 'Ovvero $days giorni e $hours ore di pura lettura';
+  }
+
+  @override
+  String get annivNewBadge => 'Hai un nuovo badge!';
+
+  @override
+  String get annivTapToDiscover => 'Tocca per scoprirlo';
+
+  @override
+  String get annivDiscover => 'Scopri ✨';
+
+  @override
+  String get annivBookRead => 'libro letto';
+
+  @override
+  String get annivBooksRead => 'libri letti';
+
+  @override
+  String get annivHoursReading => 'h di lettura';
+
+  @override
+  String get annivConsecutiveDay => 'giorno consecutivo';
+
+  @override
+  String get annivConsecutiveDaysMax => 'giorni consecutivi max';
+
+  @override
+  String get annivComment => 'commento';
+
+  @override
+  String get annivComments => 'commenti';
+
+  @override
+  String annivYearsOneShare(String icon, String url) {
+    return '1 anno su LexDay! $icon #LexDay\n$url';
+  }
+
+  @override
+  String annivYearsManyShare(int years, String icon, String url) {
+    return '$years anni su LexDay! $icon #LexDay\n$url';
+  }
+
+  @override
+  String wrpShareMonthly(String month) {
+    return 'Condividi il mio Wrapped di $month';
+  }
+
+  @override
+  String wrpMonthWas(String month) {
+    return '$month è stato\n';
+  }
+
+  @override
+  String get wrpGreatMonth => 'un ottimo mese';
+
+  @override
+  String get wrpQuietMonth => 'un mese tranquillo';
+
+  @override
+  String get notifYourReading => 'la tua lettura';
+
+  @override
+  String get notifYourClub => 'il tuo club';
+
+  @override
+  String notifLiked(String name, String title) {
+    return 'A $name è piaciuta la tua lettura di $title';
+  }
+
+  @override
+  String notifCommented(String name, String title) {
+    return '$name ha commentato la tua lettura di $title';
+  }
+
+  @override
+  String notifReplied(String name, String title) {
+    return '$name ha risposto al tuo commento su $title';
+  }
+
+  @override
+  String notifFriendRequest(String name) {
+    return '$name ti ha inviato una richiesta di amicizia';
+  }
+
+  @override
+  String notifGroupJoin(String name, String group) {
+    return '$name vuole unirsi a $group';
+  }
+
+  @override
+  String wrpPeriodSameMonth(int start, int end, String month) {
+    return 'Dal $start al $end $month';
+  }
+
+  @override
+  String wrpPeriodTwoMonths(
+    int startDay,
+    String startMonth,
+    int endDay,
+    String endMonth,
+  ) {
+    return 'Dal $startDay $startMonth al $endDay $endMonth';
+  }
+
+  @override
+  String wrpMilestoneFlow(int days) {
+    return 'Flow di $days giorni consecutivi';
+  }
+
+  @override
+  String wrpMilestoneMarathon(String duration) {
+    return 'Sessione maratona di $duration';
+  }
+
+  @override
+  String wrpMilestoneBestMonth(int count) {
+    return 'Mese più produttivo — $count libri';
+  }
+
+  @override
+  String get unstableConnectionRetry =>
+      'Connessione instabile, riprova tra un attimo.';
+
+  @override
+  String loadingErrorWithMessage(String message) {
+    return 'Errore durante il caricamento: $message';
+  }
+
+  @override
+  String get pymkEmptyTitle => 'Nessun suggerimento per ora';
+
+  @override
+  String get pymkEmptyBody =>
+      'Leggi qualche libro, unisciti a un club o aggiungi amici così potremo suggerirti lettori con interessi affini.';
+
+  @override
+  String get pymkMutualFriendsOne => '1 amico in comune';
+
+  @override
+  String pymkMutualFriendsMany(int count) {
+    return '$count amici in comune';
+  }
+
+  @override
+  String get pymkCommonBooksOne => '1 libro in comune';
+
+  @override
+  String pymkCommonBooksMany(int count) {
+    return '$count libri in comune';
+  }
+
+  @override
+  String get pymkSameClub => 'Membro dello stesso club';
+
+  @override
+  String pymkCommonClubs(int count) {
+    return '$count club in comune';
+  }
+
+  @override
+  String get pymkSameGenre => 'Stesso genere preferito';
+
+  @override
+  String pymkCommonGenres(int count) {
+    return '$count generi in comune';
+  }
+
+  @override
+  String get splashTagline => 'UNA PAGINA. OGNI GIORNO.';
+
+  @override
+  String get motivatedReader => 'Lettore motivato';
+
+  @override
+  String motivatedSince(String duration) {
+    return 'Lettore motivato da $duration';
+  }
+
+  @override
+  String get durDaysOne => '1 giorno';
+
+  @override
+  String durDaysMany(int count) {
+    return '$count giorni';
+  }
+
+  @override
+  String get durWeeksOne => '1 settimana';
+
+  @override
+  String durWeeksMany(int count) {
+    return '$count settimane';
+  }
+
+  @override
+  String durMonths(int count) {
+    return '$count mesi';
+  }
+
+  @override
+  String get durYearsOne => '1 anno';
+
+  @override
+  String durYearsMany(int count) {
+    return '$count anni';
+  }
+
+  @override
+  String durAnd(String a, String b) {
+    return '$a e $b';
+  }
+
+  @override
+  String get flowStatusUnlimited => 'Auto-freeze illimitato';
+
+  @override
+  String flowStatusLimitDays(int max) {
+    return 'Limite di $max giorni consecutivi raggiunto';
+  }
+
+  @override
+  String flowStatusRemaining(int count) {
+    return '$count auto-freeze rimasto/i questo mese';
+  }
+
+  @override
+  String flowStatusExhausted(int days) {
+    return 'Auto-freeze esauriti (rinnovo tra $days g)';
+  }
+
+  @override
+  String get flowStatusLimitReached => 'Limite di giorni consecutivi raggiunto';
+
+  @override
+  String get suggTypeSameAuthor => 'Dello stesso autore';
+
+  @override
+  String get suggTypeSimilarGenre => 'Genere simile';
+
+  @override
+  String get suggTypeRecommended => 'Consigliato';
+
+  @override
+  String get suggTypeTrending => 'Di tendenza';
+
+  @override
+  String get oneDay => '1 giorno';
+
+  @override
+  String sharePagesMinutes(int pages, String minutes) {
+    return '$pages pagine · $minutes min';
+  }
+
+  @override
+  String get communityCatFlow => 'Flow di lettura';
+
+  @override
+  String get badgeShareFollow => 'Segui la mia lettura su lexday.app';
+
+  @override
+  String get badgeUnlockedBanner => 'BADGE SBLOCCATO';
+
+  @override
+  String badgeRemainingOne(String unit) {
+    return 'Manca solo 1 $unit';
+  }
+
+  @override
+  String badgeRemainingMany(int count, String unit) {
+    return 'Mancano solo $count $unit';
+  }
+
+  @override
+  String badgeNearHoursMinutes(int hours, String minutes) {
+    return 'Ancora ${hours}h$minutes';
+  }
+
+  @override
+  String badgeNearHours(int hours) {
+    return 'Ancora ${hours}h';
+  }
+
+  @override
+  String badgeNearMinutes(int minutes) {
+    return 'Ancora $minutes min';
+  }
+
+  @override
+  String badgeShareText(String name, String url) {
+    return 'Ho appena sbloccato il badge \"$name\" 🏆 #LexDay\n$url';
+  }
+
+  @override
+  String get shareOn => 'Condividi su';
+
+  @override
+  String get flowCannotFreezeFuture => 'Impossibile congelare una data futura';
+
+  @override
+  String genericErrorOccurred(String message) {
+    return 'Si è verificato un errore: $message';
+  }
+
+  @override
+  String get reminderChannelFirstSession => 'Promemoria della prima lettura';
+
+  @override
+  String get reminderChannelFirstSessionDesc =>
+      'Un solo promemoria per iniziare la tua prima sessione di lettura';
+
+  @override
+  String get reminderChannelNextVolume => 'Prossimo volume';
+
+  @override
+  String get reminderChannelNextVolumeDesc =>
+      'Promemoria per proseguire con il prossimo volume di una serie';
+
+  @override
+  String pageRange(int start, int end) {
+    return 'p. $start → $end';
+  }
+
+  @override
+  String get saveError => 'Errore durante il salvataggio';
+
+  @override
+  String get anniv1Name => 'Prima Candelina 🌱';
+
+  @override
+  String get anniv2Name => 'Lettore Fedele 📖';
+
+  @override
+  String get anniv3Name => 'Saggio delle Pagine 🦉';
+
+  @override
+  String get anniv4Name => 'Stella Letteraria ✨';
+
+  @override
+  String get anniv5Name => 'Leggenda Vivente 👑';
+
+  @override
+  String get anniv1Desc =>
+      'Hai piantato il seme. Un anno di letture condivise, sessioni ispiranti e scoperte.';
+
+  @override
+  String get anniv2Desc =>
+      'Già due anni! La tua passione per la lettura non si spegne. Sei uno dei pilastri della community.';
+
+  @override
+  String get anniv3Desc =>
+      'Tre anni di saggezza letteraria. Il tuo percorso ispira i nuovi lettori che si uniscono all\'avventura.';
+
+  @override
+  String get anniv4Desc =>
+      'Quattro anni con le stelle negli occhi. La tua costanza è notevole, brilli nella galassia LexDay.';
+
+  @override
+  String get anniv5Desc =>
+      'Cinque anni. Sei una leggenda. I libri ti hanno trasformato e tu hai trasformato questa community.';
+
+  @override
+  String get anniversaryYearSingular => 'ANNO';
+
+  @override
+  String get anniversaryYearPlural => 'ANNI';
+
+  @override
+  String get themeSageName => 'Salvia';
+
+  @override
+  String get themeInkName => 'Inchiostro';
+
+  @override
+  String get themeTerraName => 'Terra';
+
+  @override
+  String get themeLavenderName => 'Lavanda';
+
+  @override
+  String get themeForestName => 'Foresta';
+
+  @override
+  String get themeDawnName => 'Alba';
+
+  @override
+  String get themeSageDesc => 'Lettura accogliente, predefinito LexDay';
+
+  @override
+  String get themeInkDesc => 'Biblioteca classica';
+
+  @override
+  String get themeTerraDesc => 'Lettura al caffè, autunnale';
+
+  @override
+  String get themeLavenderDesc => 'Dolce, romanzesco';
+
+  @override
+  String get themeForestDesc => 'Natura, contemplativo';
+
+  @override
+  String get themeDawnDesc => 'Vivace, moderno';
+
+  @override
+  String rsTitleByAuthor(String title, String author) {
+    return '$title di $author';
+  }
+
+  @override
+  String rsShareHeader(String book) {
+    return '📖 La mia scheda di lettura di $book';
+  }
+
+  @override
+  String rsAnnotationsAnalyzed(int count) {
+    return '$count annotazioni analizzate dall\'IA';
+  }
+
+  @override
+  String rsThemesLine(String themes) {
+    return 'Temi: $themes';
+  }
+
+  @override
+  String rsSheetHeading(String book) {
+    return 'SCHEDA DI LETTURA — $book';
+  }
+
+  @override
+  String get rsTakeaways => 'IDEE DA RICORDARE';
+
+  @override
+  String get rsMainThemes => 'TEMI PRINCIPALI';
+
+  @override
+  String get rsQuotes => 'CITAZIONI NOTEVOLI';
+
+  @override
+  String get rsQuestions => 'DOMANDE APERTE';
+
+  @override
+  String get rsProgression => 'EVOLUZIONE DEL PENSIERO';
+
+  @override
+  String get rsSynthesis => 'SINTESI PERSONALE';
+
+  @override
+  String rsGeneratedBy(String url) {
+    return 'Generato da LexDay — $url';
+  }
+
+  @override
+  String get rsCopied => 'Scheda copiata negli appunti';
 }

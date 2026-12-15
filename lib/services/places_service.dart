@@ -62,6 +62,16 @@ class PlacesService {
   /// Utilise l'endpoint `searchText` qui supporte la pagination via [pageToken].
   /// Retourne un [BookstoreSearchResult] contenant les résultats et un éventuel
   /// token pour charger la page suivante.
+  /// Mot-clé Google Places « librairie » selon la langue de l'interface.
+  static const Map<String, String> _bookstoreQueryByLanguage = {
+    'fr': 'librairie',
+    'es': 'librería',
+    'de': 'Buchhandlung',
+    'it': 'libreria',
+    'pt': 'livraria',
+    'en': 'bookstore',
+  };
+
   Future<BookstoreSearchResult> searchNearbyBookstores({
     required double latitude,
     required double longitude,
@@ -81,7 +91,7 @@ class PlacesService {
         );
       }
 
-      final textQuery = languageCode == 'fr' ? 'librairie' : 'bookstore';
+      final textQuery = _bookstoreQueryByLanguage[languageCode] ?? 'bookstore';
 
       final bodyMap = <String, dynamic>{
         'textQuery': textQuery,

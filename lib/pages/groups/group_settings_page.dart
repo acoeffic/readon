@@ -104,7 +104,7 @@ class _GroupSettingsPageState extends State<GroupSettingsPage> {
       if (mounted) {
         setState(() => _isUploadingCover = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur: $e')),
+          SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString()))),
         );
       }
     }
@@ -144,7 +144,7 @@ class _GroupSettingsPageState extends State<GroupSettingsPage> {
       setState(() => _isSaving = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur: $e')),
+          SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString()))),
         );
       }
     }
@@ -226,7 +226,7 @@ class _GroupSettingsPageState extends State<GroupSettingsPage> {
       setState(() => _isDeleting = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur: $e')),
+          SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString()))),
         );
       }
     }

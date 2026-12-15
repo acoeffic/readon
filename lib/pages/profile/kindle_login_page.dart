@@ -44,6 +44,8 @@ class _KindleLoginPageState extends State<KindleLoginPage>
   _SyncPhase _phase = _SyncPhase.login;
   bool _isLoading = true;
   int _booksFound = 0;
+  int _importDone = 0;
+  int _importTotal = 0;
   String? _errorMessage;
   bool _parallelStarted = false;
   bool _finalized = false;
@@ -345,6 +347,8 @@ class _KindleLoginPageState extends State<KindleLoginPage>
       _libraryBooks = null;
       _insightsData = null;
       _booksFound = 0;
+      _importDone = 0;
+      _importTotal = 0;
       _errorMessage = null;
     });
     _timeoutTimer?.cancel();
@@ -556,6 +560,13 @@ class _KindleLoginPageState extends State<KindleLoginPage>
         final imported = await booksService.importKindleBooks(
           books,
           isFirstSync: isFirstSync,
+          onProgress: (done, total) {
+            if (!mounted) return;
+            setState(() {
+              _importDone = done;
+              _importTotal = total;
+            });
+          },
         );
         debugPrint('Kindle: $imported nouveaux livres importés (firstSync: $isFirstSync)');
       }
@@ -845,6 +856,29 @@ class _KindleLoginPageState extends State<KindleLoginPage>
                     fontSize: 12,
                     color: Colors.black38,
                     height: 1.4,
+                  ),
+                ),
+              ],
+
+              // Décompte de l'import : « 42 / 180 » + barre de progression
+              if (_phase == _SyncPhase.importing && _importTotal > 0) ...[
+                const SizedBox(height: 20),
+                Text(
+                  '$_importDone / $_importTotal',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  child: LinearProgressIndicator(
+                    value: _importDone / _importTotal,
+                    minHeight: 6,
+                    backgroundColor: Colors.black12,
+                    color: AppColors.primary,
                   ),
                 ),
               ],

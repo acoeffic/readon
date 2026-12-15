@@ -70,7 +70,7 @@ class _GroupDetailPageState extends State<GroupDetailPage> {
       if (!mounted) return;
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur: $e')),
+        SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString()))),
       );
     }
   }
@@ -105,7 +105,7 @@ class _GroupDetailPageState extends State<GroupDetailPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur: $e')),
+          SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString()))),
         );
       }
     } finally {
@@ -129,7 +129,7 @@ class _GroupDetailPageState extends State<GroupDetailPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur: $e')),
+          SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString()))),
         );
       }
     }
@@ -234,7 +234,7 @@ class _GroupDetailPageState extends State<GroupDetailPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur: $e')),
+          SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString()))),
         );
       }
     }
@@ -931,17 +931,17 @@ class _ActivityCard extends StatelessWidget {
     switch (activity.activityType) {
       case 'reading_session':
         final pages = activity.payload['pages_read'] ?? 0;
-        final bookTitle = activity.payload['book_title'] ?? 'un livre';
+        final bookTitle = activity.payload['book_title'] ?? l.shareDefaultBook;
         return l.readPagesOf(pages as int, bookTitle as String);
       case 'book_finished':
-        final bookTitle = activity.payload['book_title'] ?? 'un livre';
+        final bookTitle = activity.payload['book_title'] ?? l.shareDefaultBook;
         return l.finishedBook(bookTitle as String);
       case 'joined':
         return l.joinedGroup;
       case 'comment':
-        return activity.payload['content'] ?? 'a laissé un commentaire';
+        return activity.payload['content'] ?? l.groupCommentFallback;
       case 'book_recommendation':
-        final bookTitle = activity.payload['book_title'] ?? 'un livre';
+        final bookTitle = activity.payload['book_title'] ?? l.shareDefaultBook;
         return l.recommendsBook(bookTitle as String);
       default:
         return l.unknownActivity;
