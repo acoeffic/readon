@@ -6,12 +6,27 @@ import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/back_header.dart';
 import '../../widgets/constrained_content.dart';
+import 'legal_content_en.dart';
+import 'legal_content_es.dart';
+import 'legal_content_it.dart';
+import 'legal_document_page.dart';
 
 class PrivacyPolicyPage extends StatelessWidget {
   const PrivacyPolicyPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    // Version anglaise (UK GDPR / ICO) pour toutes les langues sauf le français.
+    if (Localizations.localeOf(context).languageCode != 'fr') {
+      return LegalDocumentPage(
+        title: AppLocalizations.of(context).privacyPolicyTitle,
+        doc: switch (Localizations.localeOf(context).languageCode) {
+          'es' => kPrivacyPolicyEs,
+          'it' => kPrivacyPolicyIt,
+          _ => kPrivacyPolicyEn,
+        },
+      );
+    }
     return Scaffold(
       backgroundColor: AppColors.bgLight,
       body: ConstrainedContent(
@@ -70,6 +85,8 @@ class PrivacyPolicyPage extends StatelessWidget {
                       _buildBullet('Système d\'exploitation'),
                       _buildBullet('Adresse IP (de manière indirecte)'),
                       _buildBullet('Logs techniques nécessaires au fonctionnement et à la sécurité'),
+                      const SizedBox(height: AppSpace.s),
+                      _buildText('Si vous utilisez la transcription des notes vocales, l\'audio est envoyé à notre prestataire d\'intelligence artificielle (voir section 6) pour être transcrit et résumé.'),
                       const SizedBox(height: AppSpace.l),
 
                       _buildSectionTitle(context, '3. Finalités du traitement'),
@@ -105,6 +122,7 @@ class PrivacyPolicyPage extends StatelessWidget {
                       _buildText('Les données personnelles sont destinées :'),
                       _buildBullet('Aux équipes internes du Responsable du traitement'),
                       _buildBullet('Aux prestataires techniques strictement nécessaires (hébergement, maintenance)'),
+                      _buildBullet('À notre prestataire d\'intelligence artificielle, OpenAI (États-Unis), pour les fonctionnalités d\'IA que vous utilisez : assistant Muse et recommandations, fiches de lecture, transcription des notes vocales, scan de couvertures et d\'étagères, et modération automatisée des contenus publiés. Vous interagissez alors avec une IA, dont les réponses peuvent contenir des erreurs.'),
                       const SizedBox(height: AppSpace.s),
                       _buildText('Aucune donnée personnelle n\'est vendue à des tiers.'),
                       const SizedBox(height: AppSpace.l),

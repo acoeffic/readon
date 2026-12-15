@@ -9,6 +9,10 @@
 //   5. remplit aussi `description` / `page_count` quand ils sont vides.
 // Ne remplace JAMAIS une valeur existante. Réservée au service_role.
 //
+// Mode `refine_roman:true` : ne traite QUE les livres classés « Roman » (fourre-tout) et ne les
+// remplace que par un sous-genre exploitable par les badges (Thriller, Policier, Horreur, Fantasy,
+// Science-Fiction, Romance) ; sinon le livre reste « Roman ».
+//
 // Appel : POST {"limit":40,"after_id":0,"dry_run":true}  → renvoie next_after_id.
 // Voir tool/backfill_genres.sh pour boucler jusqu'au bout.
 
@@ -30,16 +34,16 @@ export function mapGoogleBooksCategory(raw: string): string | null {
   const has = (...k: string[]) => k.some((x) => l.includes(x));
   const word = (re: RegExp) => re.test(l);
 
-  if (has("science fiction", "science-fiction")) return "Science-Fiction";
+  if (has("science fiction", "science-fiction", "space opera", "cyberpunk", "steampunk", "post-apocalyptic", "postapocalyptic")) return "Science-Fiction";
   if (has("fantasy")) return "Fantasy";
   if (has("dystopi")) return "Science-Fiction";
 
-  if (has("thriller", "suspense")) return "Thriller";
-  if (has("mystery", "mystère", "detective", "détective", "crime", "polar", "policier", "enquête")) return "Policier";
+  if (has("thriller", "suspense", "espionage", "espionnage")) return "Thriller";
+  if (has("mystery", "mystère", "detective", "détective", "crime", "polar", "policier", "enquête", "whodunit")) return "Policier";
 
-  if (has("horror", "horreur", "ghost", "fantôme", "occult", "épouvante")) return "Horreur";
+  if (has("horror", "horreur", "ghost", "fantôme", "occult", "épouvante", "vampire", "zombie", "werewolf", "loup-garou")) return "Horreur";
 
-  if (has("romance", "erotica", "érotique", "amour", "sentimental") || word(/\blove\b/)) return "Romance";
+  if (has("romance", "erotica", "érotique", "amour", "sentimental", "chick lit") || word(/\blove\b/)) return "Romance";
 
   if (has("biograph", "autobiograph", "memoir", "mémoire", "témoignage", "récit personnel", "récit de vie", "portrait")) return "Biographie";
 
@@ -128,6 +132,9 @@ const ALLOWED_GENRES = [
   "Voyage", "Nature", "Cuisine", "Sport", "Langues", "Société", "Humour", "Non-fiction",
 ];
 
+// Sous-genres de fiction qui remplacent « Roman » en mode refine_roman.
+const FICTION_SUBGENRES = ["Thriller", "Policier", "Horreur", "Fantasy", "Science-Fiction", "Romance"];
+
 type BookRow = {
   id: number; title: string; author: string | null; google_id: string | null;
   genre: string | null; description: string | null; page_count: number | null;
@@ -160,7 +167,10 @@ async function lookupVolume(b: BookRow): Promise<any | null> {
   return data?.items?.[0]?.volumeInfo ?? null;
 }
 
-async function classifyWithLLM(items: { id: number; title: string; author: string | null }[]): Promise<Record<number, string>> {
+async function classifyWithLLM(
+  items: { id: number; title: string; author: string | null }[],
+  allowed: string[] = ALLOWED_GENRES,
+): Promise<Record<number, string>> {
   if (!OPENAI_API_KEY || !items.length) return {};
   try {
     const res = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -193,7 +203,7 @@ async function classifyWithLLM(items: { id: number; title: string; author: strin
                     type: "object",
                     additionalProperties: false,
                     required: ["id", "genre"],
-                    properties: { id: { type: "integer" }, genre: { type: "string", enum: [...ALLOWED_GENRES, "Inconnu"] } },
+                    properties: { id: { type: "integer" }, genre: { type: "string", enum: [...allowed, "Inconnu"] } },
                   },
                 },
               },
@@ -223,12 +233,13 @@ serve(async (req) => {
   const limit = Math.min(Math.max(Number(body.limit) || 40, 1), 100);
   const afterId = Number(body.after_id) || 0;
   const dryRun = body.dry_run === true;
+  const refineRoman = body.refine_roman === true;
 
   const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
   const { data: rows, error } = await supabase
     .from("books")
     .select("id, title, author, google_id, genre, description, page_count")
-    .or("genre.is.null,genre.eq.,description.is.null,description.eq.")
+    .or(refineRoman ? "genre.eq.Roman" : "genre.is.null,genre.eq.,description.is.null,description.eq.")
     .gt("id", afterId)
     .order("id", { ascending: true })
     .limit(limit);
@@ -242,7 +253,7 @@ serve(async (req) => {
     await Promise.all(
       books.slice(i, i + 5).map(async (b) => {
         const f: Found = {};
-        const needGenre = !b.genre;
+        const needGenre = !b.genre || refineRoman;
         const needDesc = !b.description;
         const needPages = !b.page_count;
         if (needGenre || needDesc || needPages) {
@@ -250,7 +261,7 @@ serve(async (req) => {
           if (v) {
             if (needGenre && Array.isArray(v.categories) && v.categories.length) {
               const g = mapGoogleBooksCategory(v.categories.join(" / "));
-              if (g) { f.genre = g; f.source = "google"; }
+              if (g && (!refineRoman || FICTION_SUBGENRES.includes(g))) { f.genre = g; f.source = "google"; }
             }
             if (needDesc && typeof v.description === "string" && v.description.trim().length > 30) {
               f.description = v.description.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 4000);
@@ -259,7 +270,7 @@ serve(async (req) => {
           }
         }
         // 2) déduction par le titre
-        if (needGenre && !f.genre) {
+        if (needGenre && !f.genre && !refineRoman) {
           const g = inferGenreFromTitle(b.title);
           if (g) { f.genre = g; f.source = "title"; }
         }
@@ -269,9 +280,13 @@ serve(async (req) => {
   }
 
   // 3) repli LLM pour les genres restants
-  const stillNoGenre = books.filter((b) => !b.genre && !found[b.id]?.genre);
-  const llm = await classifyWithLLM(stillNoGenre.map((b) => ({ id: b.id, title: b.title, author: b.author })));
+  const stillNoGenre = books.filter((b) => (refineRoman || !b.genre) && !found[b.id]?.genre);
+  const llm = await classifyWithLLM(
+    stillNoGenre.map((b) => ({ id: b.id, title: b.title, author: b.author })),
+    refineRoman ? [...FICTION_SUBGENRES, "Roman"] : ALLOWED_GENRES,
+  );
   for (const [id, g] of Object.entries(llm)) {
+    if (refineRoman && g === "Roman") continue; // pas de changement
     found[Number(id)] = { ...found[Number(id)], genre: g, source: "llm" };
   }
 
@@ -280,7 +295,7 @@ serve(async (req) => {
   for (const b of books) {
     const f = found[b.id] ?? {};
     const patch: Record<string, unknown> = {};
-    if (!b.genre) {
+    if (!b.genre || refineRoman) {
       if (f.genre) {
         patch.genre = f.genre;
         if (f.source === "google") stats.genre_google++;

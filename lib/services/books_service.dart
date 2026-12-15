@@ -2,6 +2,7 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -508,7 +509,7 @@ class BooksService {
       if (userId == null) return null;
 
       // 2 requêtes en parallèle : livres terminés + dernières sessions
-      final results = await Future.wait([
+      final results = await Future.wait<dynamic>([
         _supabase
             .from('user_books')
             .select('book_id')
@@ -568,7 +569,7 @@ class BooksService {
       final bookIdInt = int.parse(candidate['book_id'].toString());
       final candidateBookId = candidate['book_id'].toString();
       // Fiche livre + progression Kindle en parallèle (indépendantes).
-      final fetched = await Future.wait([
+      final fetched = await Future.wait<dynamic>([
         _supabase.from('books').select().eq('id', bookIdInt).maybeSingle(),
         getKindleCurrentPage(candidateBookId),
       ]);
@@ -882,16 +883,63 @@ class BooksService {
     List<KindleBookProgress> kindleBooks, {
     bool isFirstSync = false,
     KindleInsightsCalendar? calendar,
+    void Function(int done, int total)? onProgress,
   }) async {
     int imported = 0;
     kindleSessionsCreated = 0;
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) return 0;
 
+    // Préchargement parallèle des métadonnées Google Books : c'était l'appel
+    // réseau le plus lent de la boucle, exécuté un livre à la fois. On ne
+    // précharge que les livres que la boucle va réellement créer.
+    final metadataCache = <String, Map<String, dynamic>?>{};
+    try {
+      final candidates = kindleBooks.where((b) {
+        final pc = b.percentComplete;
+        return isFirstSync || (pc != null && pc > 0);
+      }).toList();
+      final known = <String>{};
+      final titles = candidates.map((b) => b.title).toSet().toList();
+      for (var i = 0; i < titles.length; i += 100) {
+        final chunk = titles.sublist(
+            i, i + 100 > titles.length ? titles.length : i + 100);
+        final rows = await _supabase
+            .from('books')
+            .select('title')
+            .eq('source', 'kindle')
+            .inFilter('title', chunk);
+        for (final r in rows) {
+          known.add(r['title'] as String);
+        }
+      }
+      final toFetch =
+          candidates.where((b) => !known.contains(b.title)).toList();
+      const poolSize = 6;
+      for (var i = 0; i < toFetch.length; i += poolSize) {
+        if (GoogleBooksService.isCircuitOpen) break;
+        final batch = toFetch.skip(i).take(poolSize);
+        await Future.wait(batch.map((b) async {
+          try {
+            metadataCache[b.title] = await _fetchGoogleBooksMetadata(
+                _cleanBookTitle(b.title),
+                kindleAuthor: b.author);
+          } catch (_) {}
+        }));
+      }
+    } catch (e) {
+      debugPrint('importKindleBooks: préchargement métadonnées KO: $e');
+    }
+
+    var processed = 0;
+    final totalBooks = kindleBooks.length;
+
     // Du moins récent au plus récent (l'API Amazon trie par récence) : le
     // livre le plus récent reçoit ainsi le `kindle_progress_at` le plus
     // tardif, et gagne le rôle de « livre en cours » dès la baseline.
     for (final kindleBook in kindleBooks.reversed) {
+      processed++;
+      onProgress?.call(processed, totalBooks);
       try {
         // Un livre « lu » = Kindle rapporte une progression > 0. La
         // bibliothèque Kindle contient aussi achats, échantillons et envois
@@ -931,9 +979,12 @@ class BooksService {
           // Chercher les métadonnées sur Google Books (titre nettoyé + auteur Kindle si disponible)
           // Skip if circuit breaker is open — unreliable results would pollute the DB.
           final cleanTitle = _cleanBookTitle(kindleBook.title);
-          final metadata = GoogleBooksService.isCircuitOpen
-              ? null
-              : await _fetchGoogleBooksMetadata(cleanTitle, kindleAuthor: kindleBook.author);
+          final metadata = metadataCache.containsKey(kindleBook.title)
+              ? metadataCache[kindleBook.title]
+              : GoogleBooksService.isCircuitOpen
+                  ? null
+                  : await _fetchGoogleBooksMetadata(cleanTitle,
+                      kindleAuthor: kindleBook.author);
 
           // Utiliser la couverture Kindle en priorité, sinon Google Books
           // Ignorer les URLs Kindle qui pointent vers des images promotionnelles
@@ -1529,6 +1580,94 @@ class BooksService {
     }
   }
 
+  /// Comble `page_count` pour les livres de la bibliothèque où il vaut 0 ou
+  /// null (sans total de pages, ni le widget ni les % de progression ne
+  /// peuvent fonctionner). Recherche par ISBN d'abord, puis par titre/auteur.
+  /// Un livre introuvable n'est retenté qu'après 7 jours, et le nombre de
+  /// livres traités par appel est plafonné pour ménager le quota Google Books.
+  /// Retourne le nombre de livres mis à jour.
+  static const String _pageCountTriedKey = 'books_page_count_tried';
+
+  Future<int> enrichMissingPageCounts({int maxBooks = 10}) async {
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId == null) return 0;
+
+    try {
+      final response = await _supabase
+          .from('user_books')
+          .select('book_id, books(id, title, author, page_count, isbn)')
+          .eq('user_id', userId);
+
+      final prefs = await SharedPreferences.getInstance();
+      final now = DateTime.now().millisecondsSinceEpoch;
+      const retryDelayMs = 7 * 24 * 3600 * 1000;
+      // Format : "bookId:timestampMs"
+      final tried = <String, int>{};
+      for (final e in prefs.getStringList(_pageCountTriedKey) ?? const <String>[]) {
+        final parts = e.split(':');
+        if (parts.length == 2) tried[parts[0]] = int.tryParse(parts[1]) ?? 0;
+      }
+
+      final missing = (response as List).where((item) {
+        final book = item['books'] as Map<String, dynamic>?;
+        if (book == null) return false;
+        final pages = (book['page_count'] as num?)?.toInt() ?? 0;
+        if (pages > 0) return false;
+        final last = tried['${book['id']}'];
+        return last == null || now - last > retryDelayMs;
+      }).take(maxBooks).toList();
+
+      if (missing.isEmpty) return 0;
+
+      int updated = 0;
+      for (final item in missing) {
+        final book = item['books'] as Map<String, dynamic>;
+        final bookId = book['id'] as int;
+        final title = book['title'] as String;
+        final author = book['author'] as String?;
+        final isbn = book['isbn'] as String?;
+
+        try {
+          int pages = 0;
+          if (isbn != null && isbn.isNotEmpty) {
+            final gb = await _googleBooksService.searchByISBN(isbn);
+            pages = gb?.pageCount ?? 0;
+          }
+          if (pages <= 0) {
+            final metadata = await _fetchGoogleBooksMetadata(
+              _cleanBookTitle(title),
+              kindleAuthor: author,
+            );
+            pages = (metadata?['page_count'] as num?)?.toInt() ?? 0;
+          }
+
+          if (pages > 0) {
+            await _supabase.rpc('update_book_metadata', params: {
+              'p_book_id': bookId,
+              'p_page_count': pages,
+            });
+            tried.remove('$bookId');
+            updated++;
+          } else {
+            tried['$bookId'] = now;
+          }
+        } catch (e) {
+          debugPrint('Erreur enrichissement page_count pour "$title": $e');
+          tried['$bookId'] = now;
+        }
+      }
+
+      await prefs.setStringList(
+        _pageCountTriedKey,
+        tried.entries.map((e) => '${e.key}:${e.value}').toList(),
+      );
+      return updated;
+    } catch (e) {
+      debugPrint('Erreur enrichMissingPageCounts: $e');
+      return 0;
+    }
+  }
+
   /// Rafraîchir les couvertures de TOUS les livres de l'utilisateur
   /// en cherchant via Google Books, iTunes, Open Library et BnF.
   /// Retourne le nombre de livres mis à jour.
@@ -1607,11 +1746,17 @@ class BooksService {
     }
   }
 
+  /// Pays iTunes à interroger : celui de l'appareil d'abord, puis FR et US.
+  List<String> _itunesCountries() {
+    final device = PlatformDispatcher.instance.locale.countryCode?.toLowerCase();
+    return <String>{if (device != null && device.length == 2) device, 'fr', 'us'}.toList();
+  }
+
   /// Fetch a book cover from iTunes / Apple Books by ISBN or title+author.
   Future<String?> _fetchItunesCover(String? isbn, String title, String? author) async {
     // Try by ISBN first
     if (isbn != null && isbn.isNotEmpty) {
-      for (final country in ['fr', 'us']) {
+      for (final country in _itunesCountries()) {
         try {
           final uri = Uri.parse(
             'https://itunes.apple.com/search'
@@ -1632,7 +1777,7 @@ class BooksService {
     }
     // Try by title + author
     final query = '$title ${author ?? ''}'.trim();
-    for (final country in ['fr', 'us']) {
+    for (final country in _itunesCountries()) {
       try {
         final uri = Uri.parse(
           'https://itunes.apple.com/search'
@@ -2190,7 +2335,10 @@ class BooksService {
     if ((existing.description == null || existing.description!.isEmpty) && googleBook.description != null) {
       updates['description'] = googleBook.description;
     }
-    if (existing.pageCount == null && googleBook.pageCount != null) {
+    // page_count = 0 signifie « inconnu » (comme null) : on le comble aussi.
+    if ((existing.pageCount == null || existing.pageCount! <= 0) &&
+        googleBook.pageCount != null &&
+        googleBook.pageCount! > 0) {
       updates['page_count'] = googleBook.pageCount;
     }
     if (existing.googleId == null && googleBook.id.isNotEmpty) {
@@ -2301,7 +2449,9 @@ class BooksService {
       if (metadata['description'] != null && (current?['description'] == null || (current!['description'] as String).isEmpty)) {
         updates['description'] = metadata['description'];
       }
-      if (metadata['page_count'] != null && current?['page_count'] == null) {
+      final newPages = (metadata['page_count'] as num?)?.toInt() ?? 0;
+      final curPages = (current?['page_count'] as num?)?.toInt() ?? 0;
+      if (newPages > 0 && curPages <= 0) {
         updates['page_count'] = metadata['page_count'];
       }
       if (metadata['author'] != null && (current?['author'] == null || (current!['author'] as String).isEmpty)) {

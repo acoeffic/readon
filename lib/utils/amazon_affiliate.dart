@@ -12,6 +12,7 @@
 // jamais sur cette page.
 
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -55,7 +56,23 @@ enum AmazonClickSource {
 
 class AmazonAffiliate {
   static const String affiliateTag = 'lexday04-21';
-  static const String _host = 'www.amazon.fr';
+
+  /// Boutique Amazon par pays de l'appareil. Le tag affilié `lexday04-21` n'est
+  /// valable que sur amazon.fr : pour une autre boutique, ajouter ici son propre
+  /// StoreID (Programme Partenaires de cette boutique) — tant qu'il est `null`,
+  /// le lien est ouvert SANS tag (aucune commission, mais pas de tag invalide).
+  static const Map<String, ({String host, String? tag})> _storesByCountry = {
+    'ES': (host: 'www.amazon.es', tag: null),
+    // Royaume-Uni : boutique locale, sans tag tant que le compte Amazon
+    // Associates UK (distinct du compte FR) n'est pas créé.
+    'GB': (host: 'www.amazon.co.uk', tag: null),
+  };
+
+  static ({String host, String? tag}) get _store {
+    final country = PlatformDispatcher.instance.locale.countryCode?.toUpperCase();
+    return _storesByCountry[country] ??
+        (host: 'www.amazon.fr', tag: affiliateTag);
+  }
 
   /// Construit l'URL Amazon affiliée pour un livre.
   ///
@@ -74,10 +91,11 @@ class AmazonAffiliate {
     final query = [title, if (author != null && author.isNotEmpty) author]
         .join(' ')
         .trim();
-    return Uri.https(_host, '/s', {
+    final store = _store;
+    return Uri.https(store.host, '/s', {
       'k': query,
       'i': 'stripbooks',
-      'tag': affiliateTag,
+      if (store.tag != null) 'tag': store.tag!,
     });
   }
 

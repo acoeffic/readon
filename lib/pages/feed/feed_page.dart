@@ -216,6 +216,29 @@ class _FeedPageState extends State<FeedPage> {
   // notification, cliquable pour ré-ouvrir l'écran Wrapped depuis le feed.
   WrappedBannerData? _wrappedBanner;
 
+  /// 05/12/2026 — recentrage « un livre, un timer, c'est tout ». `false` =
+  /// l'utilisateur n'a encore JAMAIS lu : le feed se réduit alors à l'appel
+  /// à lire (FirstSessionBanner). `null` = inconnu (réseau/erreur) → on
+  /// n'épure rien, une épuration ratée coûte plus cher qu'un feed complet.
+  bool? _hasAnySession;
+
+  Future<void> _checkHasAnySession() async {
+    try {
+      final userId = supabase.auth.currentUser?.id;
+      if (userId == null) return;
+      final rows = await supabase
+          .from('reading_sessions')
+          .select('id')
+          .eq('user_id', userId)
+          .limit(1);
+      if (!mounted) return;
+      final has = (rows as List).isNotEmpty;
+      if (_hasAnySession != has) setState(() => _hasAnySession = has);
+    } catch (e) {
+      debugPrint('Erreur _checkHasAnySession: $e');
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -457,6 +480,7 @@ class _FeedPageState extends State<FeedPage> {
     // Objectifs : hors cache feed, hydratés en arrière-plan quel que soit
     // le chemin (cache mémoire, Hive ou réseau).
     _loadGoals();
+    _checkHasAnySession();
 
     // Catalogue des listes curatées : rafraîchi en arrière-plan pour que le
     // carousel reflète la base même quand le feed est servi depuis le cache.
@@ -1434,6 +1458,8 @@ class _FeedPageState extends State<FeedPage> {
   @override
   Widget build(BuildContext context) {
     final isGuest = context.watch<GuestModeProvider>().isGuest;
+    // Nouvel inscrit sans aucune session : un livre, un timer, rien d'autre.
+    final focusFirstSession = !isGuest && _hasAnySession == false;
     final l10n = AppLocalizations.of(context);
     Widget header = const FeedHeader();
     if (widget.headerShowcaseKey != null) {
@@ -1480,7 +1506,7 @@ class _FeedPageState extends State<FeedPage> {
                         children: [
 
               // 👉 Bannière "Wrapped mensuel à voir" (24 h après notif)
-              if (_wrappedBanner != null) ...[
+              if (_wrappedBanner != null && !focusFirstSession) ...[
                 WrappedBanner(
                   month: _wrappedBanner!.month,
                   year: _wrappedBanner!.year,
@@ -1529,13 +1555,15 @@ class _FeedPageState extends State<FeedPage> {
               ],
 
               // 👉 Lire ensemble (invitations + progression côte à côte)
-              if (!loading && !isGuest) const BuddyReadsSection(),
+              if (!loading && !isGuest && !focusFirstSession)
+                const BuddyReadsSection(),
 
               // 🎯 Défi à deux (invitations + jours validés côte à côte)
-              if (!loading && !isGuest) const FriendChallengesSection(),
+              if (!loading && !isGuest && !focusFirstSession)
+                const FriendChallengesSection(),
 
               // 👉 Flow de lecture
-              if (!loading && currentFlow != null)
+              if (!loading && currentFlow != null && !focusFirstSession)
                 FlowCard(
                   flow: currentFlow!,
                   onTap: () {
@@ -1551,7 +1579,7 @@ class _FeedPageState extends State<FeedPage> {
                 ),
 
               // 👉 Objectifs de lecture
-              if (!loading && !isGuest && _goalsLoaded) ...[
+              if (!loading && !isGuest && _goalsLoaded && !focusFirstSession) ...[
                 GoalsProgressCard(
                   goals: activeGoals,
                   onTap: () async {
@@ -1573,6 +1601,8 @@ class _FeedPageState extends State<FeedPage> {
                 const FeedSkeletonList()
               else if (isGuest)
                 ..._buildGuestFeedContent()
+              else if (focusFirstSession)
+                const SizedBox.shrink()
               else
                 ..._buildFeedContent(),
 

@@ -31,7 +31,7 @@ struct SubscriptionPaywallView: View {
                         .background(sageGreen.opacity(0.12))
                         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
 
-                    Text("Passez à")
+                    Text(LXL10n.t("pw.upgradeTo"))
                         .font(.system(size: 26, weight: .bold))
 
                     Text("LexDay Premium")
@@ -39,7 +39,7 @@ struct SubscriptionPaywallView: View {
                         .italic()
                         .foregroundStyle(sageGreen)
 
-                    Text("Débloquez tout le potentiel de votre lecture")
+                    Text(LXL10n.t("pw.tagline"))
                         .font(.system(size: 15))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -67,7 +67,7 @@ struct SubscriptionPaywallView: View {
                             .font(.system(size: 24))
                             .foregroundStyle(.tertiary)
                     }
-                    .accessibilityLabel("Fermer")
+                    .accessibilityLabel(LXL10n.t("pw.close"))
                 }
             }
             .onInAppPurchaseCompletion { _, result in
@@ -87,11 +87,11 @@ private struct FeatureBullets: View {
     private let sageGreen = Color(red: 107/255, green: 152/255, blue: 141/255)
 
     private let items: [(String, String)] = [
-        ("chart.bar.fill", "Statistiques avancées"),
-        ("sparkles", "Muse — conseillère de lecture"),
-        ("infinity", "Listes de lecture illimitées"),
-        ("arrow.triangle.2.circlepath", "Sync Kindle automatique"),
-        ("paintpalette.fill", "Thèmes personnalisés"),
+        ("chart.bar.fill", LXL10n.t("pw.stats")),
+        ("sparkles", LXL10n.t("pw.muse")),
+        ("infinity", LXL10n.t("pw.lists")),
+        ("arrow.triangle.2.circlepath", LXL10n.t("pw.kindle")),
+        ("paintpalette.fill", LXL10n.t("pw.themes")),
     ]
 
     var body: some View {
@@ -108,4 +108,33 @@ private struct FeatureBullets: View {
         }
         .padding(.horizontal, 32)
     }
+}
+
+
+// MARK: - Localisation native
+/// Textes du paywall natif (cible Runner).
+/// Langue de l'appareil (fr, en, es, de, it, pt) ; repli sur l'anglais.
+enum LXL10n {
+    private static let supported = ["fr", "en", "es", "de", "it", "pt"]
+
+    static var lang: String {
+        let code = String((Locale.preferredLanguages.first ?? "en").prefix(2))
+        return supported.contains(code) ? code : "en"
+    }
+
+    static func t(_ key: String) -> String {
+        guard let row = table[key] else { return key }
+        return row[lang] ?? row["en"] ?? key
+    }
+
+    private static let table: [String: [String: String]] = [
+        "pw.upgradeTo": ["fr": "Passez à", "en": "Upgrade to", "es": "Pásate a", "de": "Upgrade auf", "it": "Passa a", "pt": "Mude para"],
+        "pw.tagline": ["fr": "Débloquez tout le potentiel de votre lecture", "en": "Unlock the full potential of your reading", "es": "Desbloquea todo el potencial de tu lectura", "de": "Entfalte das volle Potenzial deines Lesens", "it": "Sblocca tutto il potenziale della tua lettura", "pt": "Libere todo o potencial da sua leitura"],
+        "pw.close": ["fr": "Fermer", "en": "Close", "es": "Cerrar", "de": "Schließen", "it": "Chiudi", "pt": "Fechar"],
+        "pw.stats": ["fr": "Statistiques avancées", "en": "Advanced statistics", "es": "Estadísticas avanzadas", "de": "Erweiterte Statistiken", "it": "Statistiche avanzate", "pt": "Estatísticas avançadas"],
+        "pw.muse": ["fr": "Muse — conseillère de lecture", "en": "Muse — your reading advisor", "es": "Muse — tu asesora de lectura", "de": "Muse — deine Leseberaterin", "it": "Muse — la tua consulente di lettura", "pt": "Muse — sua conselheira de leitura"],
+        "pw.lists": ["fr": "Listes de lecture illimitées", "en": "Unlimited reading lists", "es": "Listas de lectura ilimitadas", "de": "Unbegrenzte Leselisten", "it": "Liste di lettura illimitate", "pt": "Listas de leitura ilimitadas"],
+        "pw.kindle": ["fr": "Sync Kindle automatique", "en": "Automatic Kindle sync", "es": "Sincronización automática con Kindle", "de": "Automatische Kindle-Synchronisierung", "it": "Sincronizzazione Kindle automatica", "pt": "Sincronização automática do Kindle"],
+        "pw.themes": ["fr": "Thèmes personnalisés", "en": "Custom themes", "es": "Temas personalizados", "de": "Eigene Designs", "it": "Temi personalizzati", "pt": "Temas personalizados"],
+    ]
 }

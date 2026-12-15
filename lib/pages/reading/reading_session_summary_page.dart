@@ -1112,7 +1112,7 @@ class _ReadingSessionSummaryPageState
                           )
                         else
                           Text(
-                            'p. ${session.startPage} → ${session.endPage}',
+                            AppLocalizations.of(context).pageRange(session.startPage, session.endPage!),
                             style: TextStyle(
                               fontSize: 13,
                               color: isDark
@@ -1591,7 +1591,7 @@ class _ReadingSessionSummaryPageState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erreur : $e'),
+            content: Text(AppLocalizations.of(context).errorGeneric(e.toString())),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -1643,8 +1643,8 @@ class _ReadingSessionSummaryPageState
       debugPrint('Erreur sauvegarde image: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Erreur lors de la sauvegarde'),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).saveError),
             behavior: SnackBarBehavior.floating,
           ),
         );

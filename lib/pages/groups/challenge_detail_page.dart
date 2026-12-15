@@ -75,7 +75,7 @@ class _ChallengeDetailPageState extends State<ChallengeDetailPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur: $e')),
+          SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString()))),
         );
       }
     } finally {
@@ -125,7 +125,7 @@ class _ChallengeDetailPageState extends State<ChallengeDetailPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur: $e')),
+          SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString()))),
         );
       }
     }

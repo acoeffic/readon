@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/cached_profile_avatar.dart';
+import 'package:lexday/utils/device_l10n.dart';
+import 'package:lexday/features/badges/widgets/remote_badge_image.dart';
 
 class CommunityBadgeUnlockCard extends StatelessWidget {
   final Map<String, dynamic> unlock;
@@ -201,10 +203,13 @@ class CommunityBadgeUnlockCard extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    // Badge icon (emoji)
-                    Text(
-                      badgeIcon,
-                      style: const TextStyle(fontSize: 32),
+                    // Visuel du badge (sticker) ; emoji si l'id est absent
+                    // (anciennes activités) ou le visuel manquant.
+                    RemoteBadgeImage(
+                      badgeId: unlock['badge_id'] as String? ?? '',
+                      fallbackEmoji: badgeIcon,
+                      fallbackColorHex: unlock['badge_color'] as String?,
+                      size: 48,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -253,13 +258,15 @@ class CommunityBadgeUnlockCard extends StatelessWidget {
   String _categoryLabel(String? category) {
     switch (category) {
       case 'books_completed':
-        return 'Livres terminés';
+        return deviceL10n().statsRecordBooksFinished;
       case 'reading_time':
-        return 'Temps de lecture';
+        return deviceL10n().badgeCatReadingTime;
+      case 'habit':
+        return deviceL10n().badgeCatHabit;
       case 'flow':
-        return 'Flow de lecture';
+        return deviceL10n().communityCatFlow;
       case 'goals':
-        return 'Objectifs';
+        return deviceL10n().badgeCatGoals;
       case 'social':
         return 'Social';
       case 'genres':

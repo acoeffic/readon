@@ -101,7 +101,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erreur: $e'),
+            content: Text(AppLocalizations.of(context).errorGeneric(e.toString())),
             backgroundColor: Colors.red,
           ),
         );
@@ -192,7 +192,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  'Choisir une couverture',
+                                  AppLocalizations.of(context).chooseCoverTitle,
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,

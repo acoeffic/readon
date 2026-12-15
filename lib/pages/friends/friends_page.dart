@@ -34,7 +34,7 @@ class _FriendsPageState extends State<FriendsPage> {
 
     if (user == null) {
       setState(() {
-        _error = 'Non connecté';
+        _error = AppLocalizations.of(context).notConnected;
         _loading = false;
       });
       return;
@@ -64,7 +64,7 @@ class _FriendsPageState extends State<FriendsPage> {
       debugPrint('❌ Erreur: $e');
       if (!mounted) return;
       setState(() {
-        _error = 'Erreur lors du chargement: $e';
+        _error = AppLocalizations.of(context).loadingErrorWithMessage(e.toString());
         _loading = false;
       });
     }
@@ -108,7 +108,7 @@ class _FriendsPageState extends State<FriendsPage> {
         actions: [
           IconButton(
             icon: const Icon(Icons.auto_awesome, color: AppColors.primary),
-            tooltip: 'À découvrir',
+            tooltip: AppLocalizations.of(context).peopleYouMayKnowPageTitle,
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(

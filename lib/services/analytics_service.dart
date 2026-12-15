@@ -88,6 +88,8 @@ abstract final class AnalyticsEvent {
   /// pousse réellement vers l'import.
   static const importPromoTapped = 'import_promo_tapped';
   static const importPromoDismissed = 'import_promo_dismissed';
+  /// Mode solo (réglage Confidentialité, jamais proposé). `enabled` = nouvel état.
+  static const soloModeToggled = 'solo_mode_toggled';
 
   // ── Passages (capture hors session) ──
   //

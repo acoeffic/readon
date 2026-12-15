@@ -37,7 +37,7 @@ struct ContentView: View {
         HStack(alignment: .top, spacing: 8) {
             cover
             VStack(alignment: .leading, spacing: 2) {
-                Text(state.hasBook ? state.bookTitle : "Aucune lecture")
+                Text(state.hasBook ? state.bookTitle : LXL10n.t("w.noReading"))
                     .font(.system(size: 14, weight: .semibold, design: .serif))
                     .foregroundColor(.lexGreenDark)
                     .lineLimit(2)
@@ -79,7 +79,7 @@ struct ContentView: View {
                 Circle()
                     .fill(state.isPaused ? Color.orange : Color.green)
                     .frame(width: 6, height: 6)
-                Text(state.isPaused ? "En pause" : "Lecture")
+                Text(state.isPaused ? LXL10n.t("w.paused") : LXL10n.t("w.reading"))
                     .font(.system(size: 10, weight: .medium))
                     .foregroundColor(.lexGreen)
             }
@@ -106,7 +106,7 @@ struct ContentView: View {
     @ViewBuilder
     private var controls: some View {
         if !state.isReading {
-            actionButton(title: "Lancer la lecture",
+            actionButton(title: LXL10n.t("w.start"),
                          systemImage: "play.fill",
                          tint: .lexGreen) {
                 session.send(.start)
@@ -115,19 +115,19 @@ struct ContentView: View {
         } else {
             HStack(spacing: 8) {
                 if state.isPaused {
-                    actionButton(title: "Reprendre",
+                    actionButton(title: LXL10n.t("w.resume"),
                                  systemImage: "play.fill",
                                  tint: .lexGreen) {
                         session.send(.resume)
                     }
                 } else {
-                    actionButton(title: "Pause",
+                    actionButton(title: LXL10n.t("w.pause"),
                                  systemImage: "pause.fill",
                                  tint: .orange) {
                         session.send(.pause)
                     }
                 }
-                actionButton(title: "Arrêter",
+                actionButton(title: LXL10n.t("w.stop"),
                              systemImage: "stop.fill",
                              tint: .red) {
                     session.send(.stop)
@@ -196,4 +196,32 @@ struct ContentView: View {
 #Preview {
     ContentView()
         .environmentObject(WatchSessionManager.shared)
+}
+
+
+// MARK: - Localisation native
+/// Textes de l'app Apple Watch (cible LexDayWatchApp).
+/// Langue de l'appareil (fr, en, es, de, it, pt) ; repli sur l'anglais.
+enum LXL10n {
+    private static let supported = ["fr", "en", "es", "de", "it", "pt"]
+
+    static var lang: String {
+        let code = String((Locale.preferredLanguages.first ?? "en").prefix(2))
+        return supported.contains(code) ? code : "en"
+    }
+
+    static func t(_ key: String) -> String {
+        guard let row = table[key] else { return key }
+        return row[lang] ?? row["en"] ?? key
+    }
+
+    private static let table: [String: [String: String]] = [
+        "w.noReading": ["fr": "Aucune lecture", "en": "No reading", "es": "Sin lectura", "de": "Keine Lektüre", "it": "Nessuna lettura", "pt": "Nenhuma leitura"],
+        "w.paused": ["fr": "En pause", "en": "Paused", "es": "En pausa", "de": "Pausiert", "it": "In pausa", "pt": "Em pausa"],
+        "w.reading": ["fr": "Lecture", "en": "Reading", "es": "Leyendo", "de": "Lesen", "it": "Lettura", "pt": "Lendo"],
+        "w.start": ["fr": "Lancer la lecture", "en": "Start reading", "es": "Empezar a leer", "de": "Lesen starten", "it": "Inizia a leggere", "pt": "Começar a ler"],
+        "w.resume": ["fr": "Reprendre", "en": "Resume", "es": "Reanudar", "de": "Fortsetzen", "it": "Riprendi", "pt": "Retomar"],
+        "w.pause": ["fr": "Pause", "en": "Pause", "es": "Pausa", "de": "Pause", "it": "Pausa", "pt": "Pausar"],
+        "w.stop": ["fr": "Arrêter", "en": "Stop", "es": "Detener", "de": "Beenden", "it": "Interrompi", "pt": "Parar"],
+    ]
 }

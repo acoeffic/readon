@@ -1,5 +1,7 @@
 // Data models for the Yearly Wrapped feature.
 
+import 'package:lexday/utils/device_l10n.dart';
+
 class GenreData {
   final String name;
   final int totalMinutes;
@@ -156,8 +158,8 @@ class YearlyWrappedData {
   String get totalTimeHumanized {
     final days = totalMinutes ~/ (60 * 24);
     final hours = (totalMinutes % (60 * 24)) ~/ 60;
-    if (days == 0) return 'Soit $hours heures de lecture pure';
-    return 'Soit $days jours et $hours heures de lecture pure';
+    if (days == 0) return deviceL10n().wrpHumanizedHours(hours);
+    return deviceL10n().wrpHumanizedDays(days, hours);
   }
 
   bool get hasPreviousYear => previousYearMinutes > 0;

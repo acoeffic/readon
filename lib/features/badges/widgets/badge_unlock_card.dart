@@ -5,20 +5,39 @@
 //   1. Affichée plein-écran dans BadgeUnlockedDialog (après le confetti d'intro)
 //   2. Rendue off-screen et capturée pour le partage (à venir)
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:lexday/features/badges/services/badges_service.dart';
+import '../../../l10n/app_localizations.dart';
+import 'particle_painter.dart';
 import 'remote_badge_image.dart';
+import 'package:lexday/utils/device_l10n.dart';
 
 class BadgeUnlockCard extends StatelessWidget {
   final UserBadge badge;
   final DateTime date;
 
+  /// Animation de révélation (0 → 1). `null` = carte statique (partage,
+  /// capture). Quand elle est fournie, le médaillon jaillit puis les textes
+  /// apparaissent l'un après l'autre.
+  final Animation<double>? reveal;
+
+  /// Particules de l'explosion (générées une fois par le parent).
+  final List<ParticleData>? particles;
+
+  /// Couleur des rayons de lumière derrière le médaillon.
+  final Color rayColor;
+
   const BadgeUnlockCard({
     super.key,
     required this.badge,
     required this.date,
+    this.reveal,
+    this.particles,
+    this.rayColor = _gold,
   });
 
   // ── Palette éditoriale ──
@@ -94,17 +113,17 @@ class BadgeUnlockCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(28, 28, 28, 28),
               child: Column(
                 children: [
-                  _buildHeader(),
+                  _stage(_buildHeader(), 0.0, 0.14, dy: 0),
                   const Spacer(flex: 2),
-                  _buildBadgeLabel(),
+                  _stage(_buildBadgeLabel(), 0.30, 0.50),
                   const SizedBox(height: 32),
                   _buildMedallion(),
                   const SizedBox(height: 36),
-                  _buildTitle(),
+                  _stage(_buildTitle(), 0.46, 0.70),
                   const SizedBox(height: 14),
-                  _buildSubtitle(),
+                  _stage(_buildSubtitle(context), 0.56, 0.80),
                   const Spacer(flex: 3),
-                  _buildFooter(),
+                  _stage(_buildFooter(), 0.70, 0.92, dy: 0),
                 ],
               ),
             ),
@@ -178,7 +197,7 @@ class BadgeUnlockCard extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         Text(
-          'BADGE DÉBLOQUÉ',
+          deviceL10n().badgeUnlockedBanner,
           style: GoogleFonts.cormorantGaramond(
             color: _gold,
             fontSize: 16,
@@ -228,10 +247,119 @@ class BadgeUnlockCard extends StatelessWidget {
     );
   }
 
+  // ── Animation ──
+
+  /// Progression 0 → 1 d'une portion [a, b] de la révélation.
+  double _t(double a, double b, [Curve curve = Curves.easeOutCubic]) {
+    final r = reveal;
+    if (r == null) return 1.0;
+    final x = ((r.value - a) / (b - a)).clamp(0.0, 1.0);
+    return curve.transform(x);
+  }
+
+  /// Fait apparaître [child] (fondu + léger glissement vers le haut)
+  /// entre les instants [a] et [b] de la révélation.
+  Widget _stage(Widget child, double a, double b, {double dy = 14}) {
+    final r = reveal;
+    if (r == null) return child;
+    return AnimatedBuilder(
+      animation: r,
+      child: child,
+      builder: (_, c) {
+        final t = _t(a, b);
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(offset: Offset(0, dy * (1 - t)), child: c),
+        );
+      },
+    );
+  }
+
+  Widget _animatedMedallion(double size, Widget core) {
+    final r = reveal;
+    if (r == null) return core;
+    return AnimatedBuilder(
+      animation: r,
+      builder: (_, __) {
+        final fade = _t(0.05, 0.14, Curves.easeOut);
+        final pop = _t(0.05, 0.36, Curves.easeOutBack);
+        final rays = _t(0.10, 0.45, Curves.easeOut);
+        final burst = _t(0.16, 0.58);
+        final shine = _t(0.40, 0.62, Curves.easeInOut);
+        final extra = size * 0.6;
+        return SizedBox(
+          width: size,
+          height: size,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              // Rayons de lumière
+              Positioned(
+                left: -extra,
+                right: -extra,
+                top: -extra,
+                bottom: -extra,
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: _RaysPainter(
+                      opacity: rays,
+                      rotation: r.value * math.pi * 0.6,
+                      color: rayColor,
+                    ),
+                  ),
+                ),
+              ),
+              // Médaillon qui jaillit, avec reflet
+              Opacity(
+                opacity: fade,
+                child: Transform.scale(
+                  scale: pop,
+                  child: Stack(
+                    children: [
+                      core,
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: CustomPaint(painter: _ShinePainter(shine)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              // Explosion de particules
+              if (particles != null && burst > 0 && burst < 1)
+                Positioned(
+                  left: -extra,
+                  right: -extra,
+                  top: -extra,
+                  bottom: -extra,
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: ParticlePainter(
+                        progress: burst,
+                        particles: particles!,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildMedallion() {
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = (constraints.maxWidth * 0.75).clamp(160.0, 260.0);
+        return _animatedMedallion(size, _medallionCore(size));
+      },
+    );
+  }
+
+  Widget _medallionCore(double size) {
         return Container(
           width: size,
           height: size,
@@ -261,8 +389,6 @@ class BadgeUnlockCard extends StatelessWidget {
             child: RemoteBadgeImage.fromBadge(badge, size: size - 60),
           ),
         );
-      },
-    );
   }
 
   Widget _buildTitle() {
@@ -281,21 +407,38 @@ class BadgeUnlockCard extends StatelessWidget {
     );
   }
 
-  Widget _buildSubtitle() {
+  Widget _buildSubtitle(BuildContext context) {
     if (badge.description.isEmpty) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Text(
-        badge.description,
-        textAlign: TextAlign.center,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: GoogleFonts.cormorantGaramond(
-          color: _goldSoft,
-          fontSize: 17,
-          fontStyle: FontStyle.italic,
-          height: 1.3,
-        ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            l10n.badgeUnlockWhy.toUpperCase(),
+            textAlign: TextAlign.center,
+            style: GoogleFonts.cormorantGaramond(
+              color: _gold.withValues(alpha: 0.85),
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 3,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            badge.description,
+            textAlign: TextAlign.center,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.cormorantGaramond(
+              color: _parchment.withValues(alpha: 0.92),
+              fontSize: 19,
+              fontStyle: FontStyle.italic,
+              height: 1.3,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -317,7 +460,7 @@ class BadgeUnlockCard extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(
-          'SUIS MA LECTURE SUR LEXDAY.APP',
+          deviceL10n().badgeShareFollow.toUpperCase(),
           style: GoogleFonts.cormorantGaramond(
             color: _gold.withValues(alpha: 0.85),
             fontSize: 11,
@@ -328,4 +471,87 @@ class BadgeUnlockCard extends StatelessWidget {
       ],
     );
   }
+}
+
+
+/// Rayons de lumière dorés qui tournent lentement derrière le médaillon.
+class _RaysPainter extends CustomPainter {
+  final double opacity; // 0 → 1
+  final double rotation; // radians
+  final Color color;
+
+  _RaysPainter({
+    required this.opacity,
+    required this.rotation,
+    required this.color,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (opacity <= 0) return;
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.shortestSide / 2;
+    final paint = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          color.withValues(alpha: 0.38 * opacity),
+          color.withValues(alpha: 0.0),
+        ],
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
+
+    const rays = 14;
+    for (var i = 0; i < rays; i++) {
+      final a = rotation + i * 2 * math.pi / rays;
+      const spread = 0.075;
+      final path = Path()
+        ..moveTo(center.dx, center.dy)
+        ..lineTo(center.dx + radius * math.cos(a - spread),
+            center.dy + radius * math.sin(a - spread))
+        ..lineTo(center.dx + radius * math.cos(a + spread),
+            center.dy + radius * math.sin(a + spread))
+        ..close();
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _RaysPainter old) =>
+      old.opacity != opacity || old.rotation != rotation || old.color != color;
+}
+
+/// Reflet blanc diagonal qui traverse le médaillon une fois.
+class _ShinePainter extends CustomPainter {
+  final double progress; // 0 → 1
+
+  _ShinePainter(this.progress);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (progress <= 0 || progress >= 1) return;
+    final r = size.width / 2;
+    canvas.clipPath(
+      Path()..addOval(Rect.fromCircle(center: Offset(r, r), radius: r)),
+    );
+    final band = size.width * 0.28;
+    final skew = size.width * 0.3;
+    final x = -size.width * 0.4 + size.width * 1.8 * progress;
+    final path = Path()
+      ..moveTo(x, 0)
+      ..lineTo(x + band, 0)
+      ..lineTo(x + band - skew, size.height)
+      ..lineTo(x - skew, size.height)
+      ..close();
+    final paint = Paint()
+      ..shader = LinearGradient(
+        colors: [
+          Colors.white.withValues(alpha: 0.0),
+          Colors.white.withValues(alpha: 0.42),
+          Colors.white.withValues(alpha: 0.0),
+        ],
+      ).createShader(Rect.fromLTWH(x - skew, 0, band + skew, size.height));
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ShinePainter old) => old.progress != progress;
 }

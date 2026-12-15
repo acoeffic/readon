@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
 import '../../models/reading_session.dart';
 import '../../widgets/constrained_content.dart';
 import '../../models/reading_flow.dart';
@@ -9,7 +10,11 @@ import '../../widgets/cached_book_cover.dart';
 import '../feed/widgets/flow_card.dart';
 import '../feed/flow_detail_page.dart';
 import 'session_detail_page.dart';
+import 'widgets/sessions_calendar.dart';
 
+/// Onglet « Mes sessions » : carte de flow, calendrier du mois (couverture +
+/// heatmap par jour) et sessions du jour sélectionné (05/12/2026 — remplace
+/// l'ancienne liste paginée groupée par date).
 class SessionsTab extends StatefulWidget {
   const SessionsTab({super.key});
 
@@ -20,79 +25,78 @@ class SessionsTab extends StatefulWidget {
 class _SessionsTabState extends State<SessionsTab> {
   final ReadingSessionService _sessionService = ReadingSessionService();
   final FlowService _flowService = FlowService();
-  final ScrollController _scrollController = ScrollController();
 
   ReadingFlow? _flow;
-  List<Map<String, dynamic>> _sessionsData = [];
   bool _isLoading = true;
-  bool _isLoadingMore = false;
-  bool _hasMore = true;
+  bool _monthLoading = false;
 
-  static const int _pageSize = 20;
-  int _currentOffset = 0;
+  late DateTime _month; // 1er du mois affiché
+  late DateTime _selectedDay;
+
+  /// Cache des sessions par mois (clé « yyyy-mm »), vidé au rafraîchissement.
+  final Map<String, List<Map<String, dynamic>>> _monthCache = {};
+
+  static String _key(DateTime m) =>
+      '${m.year}-${m.month.toString().padLeft(2, '0')}';
+
+  List<Map<String, dynamic>> get _monthSessions =>
+      _monthCache[_key(_month)] ?? const [];
 
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_onScroll);
+    final today = SessionsCalendar.dayOf(DateTime.now());
+    _selectedDay = today;
+    _month = DateTime(today.year, today.month);
     _loadData();
   }
 
-  @override
-  void dispose() {
-    _scrollController.removeListener(_onScroll);
-    _scrollController.dispose();
-    super.dispose();
+  Future<void> _loadData() async {
+    setState(() => _isLoading = true);
+    _monthCache.clear();
+    final results = await Future.wait([
+      _flowService.getUserFlow(),
+      _fetchMonth(_month),
+    ]);
+    if (!mounted) return;
+    setState(() {
+      _flow = results[0] as ReadingFlow;
+      _isLoading = false;
+    });
   }
 
-  void _onScroll() {
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 200) {
-      _loadMoreSessions();
+  Future<List<Map<String, dynamic>>> _fetchMonth(DateTime month) async {
+    final data = await _sessionService.getSessionsInRange(
+      month,
+      DateTime(month.year, month.month + 1),
+    );
+    _monthCache[_key(month)] = data;
+    return data;
+  }
+
+  Future<void> _goToMonth(DateTime month) async {
+    final today = DateTime.now();
+    final isCurrent = month.year == today.year && month.month == today.month;
+    setState(() {
+      _month = month;
+      // Mois courant : on revient sur aujourd'hui ; sinon sur le 1er du mois.
+      _selectedDay = isCurrent
+          ? SessionsCalendar.dayOf(today)
+          : DateTime(month.year, month.month);
+    });
+    if (!_monthCache.containsKey(_key(month))) {
+      setState(() => _monthLoading = true);
+      await _fetchMonth(month);
+      if (!mounted) return;
+      setState(() => _monthLoading = false);
     }
   }
 
-  Future<void> _loadData() async {
-    setState(() {
-      _isLoading = true;
-      _currentOffset = 0;
-      _hasMore = true;
-    });
-
-    final results = await Future.wait([
-      _flowService.getUserFlow(),
-      _sessionService.getSessionsPaginated(limit: _pageSize, offset: 0),
-    ]);
-
-    if (!mounted) return;
-
-    setState(() {
-      _flow = results[0] as ReadingFlow;
-      _sessionsData = results[1] as List<Map<String, dynamic>>;
-      _isLoading = false;
-      _hasMore = _sessionsData.length >= _pageSize;
-      _currentOffset = _sessionsData.length;
-    });
-  }
-
-  Future<void> _loadMoreSessions() async {
-    if (_isLoadingMore || !_hasMore) return;
-
-    setState(() => _isLoadingMore = true);
-
-    final data = await _sessionService.getSessionsPaginated(
-      limit: _pageSize,
-      offset: _currentOffset,
-    );
-
-    if (!mounted) return;
-
-    setState(() {
-      _sessionsData.addAll(data);
-      _isLoadingMore = false;
-      _hasMore = data.length >= _pageSize;
-      _currentOffset += data.length;
-    });
+  List<Map<String, dynamic>> _sessionsOfSelectedDay() {
+    return _monthSessions.where((data) {
+      final start = DateTime.parse(data['start_time'] as String).toLocal();
+      return SessionsCalendar.dayOf(start) == _selectedDay;
+    }).toList();
   }
 
   @override
@@ -101,106 +105,64 @@ class _SessionsTabState extends State<SessionsTab> {
       return const Center(child: CircularProgressIndicator());
     }
 
+    final now = DateTime.now();
+    final isCurrentMonth = _month.year == now.year && _month.month == now.month;
+    final daySessions = _sessionsOfSelectedDay();
+    final l10n = AppLocalizations.of(context);
+
     return RefreshIndicator(
       onRefresh: _loadData,
-      child: _sessionsData.isEmpty && _flow == null
-          ? _buildEmptyState()
-          : _buildContent(),
-    );
-  }
-
-  Widget _buildEmptyState() {
-    return ListView(
-      children: const [
-        SizedBox(height: 100),
-        Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.menu_book, size: 64, color: Colors.grey),
-              SizedBox(height: 16),
-              Text(
-                'Aucune session de lecture',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-              ),
-              SizedBox(height: 8),
-              Text(
-                'Lancez une session pour commencer !',
-                style: TextStyle(color: Colors.grey),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildContent() {
-    final grouped = _groupSessionsByDate(_sessionsData);
-    // +1 for flow card at top, +1 for loading indicator at bottom
-    final itemCount =
-        1 + grouped.length + (_isLoadingMore || _hasMore ? 1 : 0);
-
-    return ConstrainedContent(
-      child: ListView.builder(
-      controller: _scrollController,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      itemCount: itemCount,
-      itemBuilder: (context, index) {
-        // Flow card at top
-        if (index == 0) {
-          if (_flow == null) return const SizedBox.shrink();
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: FlowCard(
-              flow: _flow!,
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => FlowDetailPage(
-                      initialFlow: _flow!,
-                    ),
-                  ),
-                );
-              },
-            ),
-          );
-        }
-
-        final groupIndex = index - 1;
-
-        // Loading indicator at the end
-        if (groupIndex >= grouped.length) {
-          return Padding(
-            padding: const EdgeInsets.all(16),
-            child: Center(
-              child: _isLoadingMore
-                  ? const CircularProgressIndicator()
-                  : const SizedBox.shrink(),
-            ),
-          );
-        }
-
-        final group = grouped[groupIndex];
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      child: ConstrainedContent(
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 16, bottom: 8),
-              child: Text(
-                group.label,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey.shade600,
+            if (_flow != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: FlowCard(
+                  flow: _flow!,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => FlowDetailPage(initialFlow: _flow!),
+                      ),
+                    );
+                  },
                 ),
               ),
+            SessionsCalendar(
+              month: _month,
+              sessions: _monthSessions,
+              selectedDay: _selectedDay,
+              onDaySelected: (d) => setState(() => _selectedDay = d),
+              onPreviousMonth: () =>
+                  _goToMonth(DateTime(_month.year, _month.month - 1)),
+              onNextMonth: isCurrentMonth
+                  ? null
+                  : () => _goToMonth(DateTime(_month.year, _month.month + 1)),
             ),
-            ...group.sessions.map((data) => _buildSessionCard(data)),
+            if (_monthLoading)
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: LinearProgressIndicator(minHeight: 2),
+              ),
+            const SizedBox(height: 16),
+            if (daySessions.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Center(
+                  child: Text(
+                    l10n.noReadingSession,
+                    style: const TextStyle(color: Colors.grey),
+                  ),
+                ),
+              )
+            else
+              ...daySessions.map(_buildSessionCard),
           ],
-        );
-      },
-    ),
+        ),
+      ),
     );
   }
 
@@ -246,7 +208,7 @@ class _SessionsTabState extends State<SessionsTab> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      book?.title ?? 'Livre inconnu',
+                      book?.title ?? AppLocalizations.of(context).unknownBook,
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
@@ -302,7 +264,7 @@ class _SessionsTabState extends State<SessionsTab> {
                       ),
                     const SizedBox(height: 4),
                     Text(
-                      'p.${session.startPage}${session.endPage != null ? ' → p.${session.endPage}' : ''}',
+                      '${AppLocalizations.of(context).pageAbbrev(session.startPage)}${session.endPage != null ? ' → ${AppLocalizations.of(context).pageAbbrev(session.endPage!)}' : ''}',
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey.shade500,
@@ -329,44 +291,6 @@ class _SessionsTabState extends State<SessionsTab> {
     );
   }
 
-  List<_DateGroup> _groupSessionsByDate(List<Map<String, dynamic>> sessions) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final yesterday = today.subtract(const Duration(days: 1));
-    final thisWeekStart = today.subtract(Duration(days: today.weekday - 1));
-
-    final Map<String, List<Map<String, dynamic>>> groups = {};
-
-    for (final data in sessions) {
-      final startTime =
-          DateTime.parse(data['start_time'] as String).toLocal();
-      final sessionDate =
-          DateTime(startTime.year, startTime.month, startTime.day);
-
-      String key;
-      if (sessionDate == today) {
-        key = "Aujourd'hui";
-      } else if (sessionDate == yesterday) {
-        key = 'Hier';
-      } else if (sessionDate.isAfter(thisWeekStart) ||
-          sessionDate == thisWeekStart) {
-        key = 'Cette semaine';
-      } else if (sessionDate.month == now.month &&
-          sessionDate.year == now.year) {
-        key = 'Ce mois';
-      } else {
-        key = _formatMonthYear(sessionDate);
-      }
-
-      groups.putIfAbsent(key, () => []);
-      groups[key]!.add(data);
-    }
-
-    return groups.entries
-        .map((e) => _DateGroup(label: e.key, sessions: e.value))
-        .toList();
-  }
-
   String _formatDuration(int minutes) {
     if (minutes < 60) return '${minutes}min';
     final hours = minutes ~/ 60;
@@ -378,19 +302,4 @@ class _SessionsTabState extends State<SessionsTab> {
   String _formatTime(DateTime time) {
     return '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
   }
-
-  String _formatMonthYear(DateTime date) {
-    const months = [
-      'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
-      'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre',
-    ];
-    return '${months[date.month - 1]} ${date.year}';
-  }
-}
-
-class _DateGroup {
-  final String label;
-  final List<Map<String, dynamic>> sessions;
-
-  _DateGroup({required this.label, required this.sessions});
 }

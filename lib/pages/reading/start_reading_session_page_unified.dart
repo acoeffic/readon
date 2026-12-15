@@ -21,6 +21,7 @@ import '../../providers/connectivity_provider.dart';
 import 'active_reading_session_page.dart';
 import 'add_past_session_page.dart';
 import 'end_reading_session_page.dart';
+import 'package:lexday/utils/device_l10n.dart';
 
 const _kBgColor = Color(0xFFFAF3E8);
 const _kSageGreen = Color(0xFF6B988D);
@@ -378,7 +379,7 @@ class _StartReadingSessionPageUnifiedState extends State<StartReadingSessionPage
     } catch (e) {
       setState(() {
         _isProcessing = false;
-        _errorMessage = 'Erreur: $e';
+        _errorMessage = deviceL10n().errorGeneric(e.toString());
       });
     }
   }

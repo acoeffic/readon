@@ -5,6 +5,10 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/constrained_content.dart';
+import 'legal_content_en.dart';
+import 'legal_content_es.dart';
+import 'legal_content_it.dart';
+import 'legal_document_page.dart';
 
 class TermsOfServicePage extends StatelessWidget {
   final bool requireAcceptance;
@@ -18,6 +22,21 @@ class TermsOfServicePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (Localizations.localeOf(context).languageCode != 'fr') {
+      final l10n = AppLocalizations.of(context);
+      return LegalDocumentPage(
+        title: l10n.termsOfServiceTitle,
+        doc: switch (Localizations.localeOf(context).languageCode) {
+          'es' => kTermsOfUseEs,
+          'it' => kTermsOfUseIt,
+          _ => kTermsOfUseEn,
+        },
+        useAppBar: true,
+        requireAcceptance: requireAcceptance,
+        onAccept: onAccept,
+        acceptLabel: l10n.iAcceptTerms,
+      );
+    }
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(

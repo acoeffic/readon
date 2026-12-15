@@ -38,6 +38,17 @@ class LexDayApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
+            // Langue de l'appareil si on la gère (fr, en, es, de, it, pt),
+            // en testant aussi les langues secondaires de l'utilisateur ;
+            // sinon anglais (et non plus français, 1re langue de la liste).
+            localeListResolutionCallback: (locales, supported) {
+              for (final l in locales ?? const <Locale>[]) {
+                for (final s in supported) {
+                  if (s.languageCode == l.languageCode) return s;
+                }
+              }
+              return const Locale('en');
+            },
             theme: AppTheme.light(variant: themeProvider.variant),
             darkTheme: AppTheme.dark(variant: themeProvider.variant),
             themeMode: themeProvider.themeMode,

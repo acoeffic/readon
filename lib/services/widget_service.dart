@@ -64,7 +64,9 @@ class WidgetService {
       String bookTitle = 'Aucun livre';
       String bookAuthor = '';
       List<String> coverCandidates = const [];
-      double progressPercent = 0.0;
+      // -1 = total de pages inconnu (page_count = 0) : le widget masque alors
+      // le pourcentage au lieu d'afficher un « 0 % » trompeur.
+      double progressPercent = -1.0;
 
       if (currentBookData != null) {
         final book = currentBookData['book'] as Book;

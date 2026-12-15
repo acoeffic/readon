@@ -152,7 +152,7 @@ class _ReadingGoalsPageState extends State<ReadingGoalsPage> {
         setState(() => _isSaving = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erreur: $e'),
+            content: Text(AppLocalizations.of(context).errorGeneric(e.toString())),
             backgroundColor: Colors.red,
           ),
         );
@@ -201,24 +201,24 @@ class _ReadingGoalsPageState extends State<ReadingGoalsPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // ===== SECTION 1 : QUANTITE =====
-                          _buildSectionHeader('📊', 'Objectif de quantite'),
-                          _buildSectionSubtitle('Combien de livres veux-tu lire cette annee ?'),
+                          _buildSectionHeader('📊', AppLocalizations.of(context).goalsQtyTitle),
+                          _buildSectionSubtitle(AppLocalizations.of(context).goalsQtySubtitle),
                           const SizedBox(height: AppSpace.m),
                           _buildQuantitySection(),
 
                           _buildDivider(),
 
                           // ===== SECTION 2 : REGULARITE =====
-                          _buildSectionHeader('🔥', 'Objectifs de regularite'),
-                          _buildSectionSubtitle('La constance est la cle. Choisis ce qui te motive.'),
+                          _buildSectionHeader('🔥', AppLocalizations.of(context).goalsRegTitle),
+                          _buildSectionSubtitle(AppLocalizations.of(context).goalsRegSubtitle),
                           const SizedBox(height: AppSpace.m),
                           _buildRegularitySection(),
 
                           _buildDivider(),
 
                           // ===== SECTION 3 : QUALITE =====
-                          _buildSectionHeader('🎯', 'Objectifs de qualite'),
-                          _buildSectionSubtitle('Donne une intention a tes lectures.'),
+                          _buildSectionHeader('🎯', AppLocalizations.of(context).goalsQualTitle),
+                          _buildSectionSubtitle(AppLocalizations.of(context).goalsQualSubtitle),
                           const SizedBox(height: AppSpace.m),
                           _buildQualitySection(),
 
@@ -290,11 +290,12 @@ class _ReadingGoalsPageState extends State<ReadingGoalsPage> {
   // ================================================================
 
   Widget _buildQuantitySection() {
+    final l = AppLocalizations.of(context);
     final presets = [
-      _QuantityPreset('📘', '6 livres par an', 'Soft / debutant', '~10 min/jour', 6),
-      _QuantityPreset('📗', '1 livre par mois', '12 livres/an', '~20 min/jour', 12),
-      _QuantityPreset('📕', '2 livres par mois', '24 livres/an', '~40 min/jour', 24),
-      _QuantityPreset('📙', '1 livre par semaine', '52 livres/an', '~1h/jour', 52),
+      _QuantityPreset('📘', l.goalsPreset6, l.goalsPresetSoft, l.goalsTimeMinPerDay(10), 6),
+      _QuantityPreset('📗', l.goalsPresetMonthly1, l.goalsBooksPerYear(12), l.goalsTimeMinPerDay(20), 12),
+      _QuantityPreset('📕', l.goalsPresetMonthly2, l.goalsBooksPerYear(24), l.goalsTimeMinPerDay(40), 24),
+      _QuantityPreset('📙', l.goalsPresetWeekly, l.goalsBooksPerYear(52), l.goalsTimeHourPerDay, 52),
     ];
 
     return Column(
@@ -483,11 +484,11 @@ class _ReadingGoalsPageState extends State<ReadingGoalsPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Jours par semaine
-        _buildRegularitySubHeader('🔁', 'Jours de lecture par semaine'),
+        _buildRegularitySubHeader('🔁', AppLocalizations.of(context).goalsDaysPerWeekHeader),
         const SizedBox(height: AppSpace.m),
         _buildChipRow(
           values: [3, 5, 7],
-          labels: ['3 jours', '5 jours', '7 jours'],
+          labels: [3, 5, 7].map((d) => AppLocalizations.of(context).goalsDaysCount(d)).toList(),
           selectedValue: _daysPerWeek,
           onSelected: (v) => setState(() {
             _daysPerWeek = _daysPerWeek == v ? null : v;
@@ -497,11 +498,11 @@ class _ReadingGoalsPageState extends State<ReadingGoalsPage> {
         const SizedBox(height: AppSpace.l),
 
         // Flow cible
-        _buildRegularitySubHeader('🔥', 'Maintenir un flow de'),
+        _buildRegularitySubHeader('🔥', AppLocalizations.of(context).goalsFlowHeader),
         const SizedBox(height: AppSpace.m),
         _buildChipRow(
           values: [7, 30, 100],
-          labels: ['7 jours', '30 jours', '100 jours'],
+          labels: [7, 30, 100].map((d) => AppLocalizations.of(context).goalsDaysCount(d)).toList(),
           selectedValue: _streakTarget,
           onSelected: (v) => setState(() {
             _streakTarget = _streakTarget == v ? null : v;
@@ -511,11 +512,17 @@ class _ReadingGoalsPageState extends State<ReadingGoalsPage> {
         const SizedBox(height: AppSpace.l),
 
         // Minutes par jour
-        _buildRegularitySubHeader('⏱', 'Minutes de lecture par jour'),
+        _buildRegularitySubHeader('⏱', AppLocalizations.of(context).goalsMinutesHeader),
         const SizedBox(height: AppSpace.m),
         _buildChipRow(
           values: [10, 20, 30, 45, 60],
-          labels: ['10 min', '20 min', '30 min', '45 min', '1h'],
+          labels: [
+            AppLocalizations.of(context).goalsMinutesCount(10),
+            AppLocalizations.of(context).goalsMinutesCount(20),
+            AppLocalizations.of(context).goalsMinutesCount(30),
+            AppLocalizations.of(context).goalsMinutesCount(45),
+            '1h',
+          ],
           selectedValue: _minutesPerDay,
           onSelected: (v) => setState(() {
             _minutesPerDay = _minutesPerDay == v ? null : v;
@@ -547,9 +554,9 @@ class _ReadingGoalsPageState extends State<ReadingGoalsPage> {
                 const SizedBox(height: 6),
                 Text(
                   [
-                    if (_daysPerWeek != null) 'Lire $_daysPerWeek jours/semaine',
-                    if (_streakTarget != null) 'Flow de $_streakTarget jours',
-                    if (_minutesPerDay != null) '$_minutesPerDay min/jour',
+                    if (_daysPerWeek != null) AppLocalizations.of(context).goalsSummaryDaysPerWeek(_daysPerWeek!),
+                    if (_streakTarget != null) AppLocalizations.of(context).goalsSummaryFlow(_streakTarget!),
+                    if (_minutesPerDay != null) AppLocalizations.of(context).goalsSummaryMinutes(_minutesPerDay!),
                   ].join(' · '),
                   style: TextStyle(
                     fontSize: 14,
@@ -622,11 +629,12 @@ class _ReadingGoalsPageState extends State<ReadingGoalsPage> {
   // ================================================================
 
   Widget _buildQualitySection() {
+    final l = AppLocalizations.of(context);
     final options = [
-      _QualityOption(GoalType.nonfictionBooks, '🧠', 'Livres de non-fiction', true),
-      _QualityOption(GoalType.fictionBooks, '📖', 'Romans', true),
-      _QualityOption(GoalType.finishStarted, '🎯', 'Finir les livres commences', false),
-      _QualityOption(GoalType.differentGenres, '🌍', 'Explorer differents genres', true),
+      _QualityOption(GoalType.nonfictionBooks, '🧠', l.goalNonfiction, true),
+      _QualityOption(GoalType.fictionBooks, '📖', l.goalFiction, true),
+      _QualityOption(GoalType.finishStarted, '🎯', l.goalFinishStarted, false),
+      _QualityOption(GoalType.differentGenres, '🌍', l.goalDifferentGenres, true),
     ];
 
     return Column(

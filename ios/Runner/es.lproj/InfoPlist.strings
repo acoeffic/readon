@@ -1,0 +1,8 @@
+/* LexDay — permissions iOS (es) */
+"NSCameraUsageDescription" = "LexDay necesita acceder a tu cámara para escanear las páginas de tus libros y detectar automáticamente los números de página.";
+"NSContactsUsageDescription" = "LexDay usa tus contactos para encontrar a tus amigos que ya usan la aplicación.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "LexDay usa tu ubicación para enriquecer tus sesiones de lectura.";
+"NSLocationWhenInUseUsageDescription" = "LexDay usa tu ubicación para enriquecer tus sesiones de lectura.";
+"NSMicrophoneUsageDescription" = "LexDay usa el micrófono para grabar tus notas de voz mientras lees.";
+"NSPhotoLibraryAddUsageDescription" = "LexDay necesita acceder a tus fotos para guardar tu Wrapped.";
+"NSPhotoLibraryUsageDescription" = "LexDay necesita acceder a tus fotos para seleccionar imágenes de páginas de libros que analizar.";

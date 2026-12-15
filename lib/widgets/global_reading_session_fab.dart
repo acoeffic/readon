@@ -2,6 +2,7 @@
 
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/books_service.dart';
 import '../services/reading_session_service.dart';
@@ -18,6 +19,10 @@ import 'active_session_dialog.dart';
 import 'cached_book_cover.dart';
 import 'require_account_sheet.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:provider/provider.dart';
+import '../providers/connectivity_provider.dart';
+import '../services/last_page_cache.dart';
+import '../models/reading_session.dart';
 import '../theme/app_theme.dart';
 import '../pages/chat/ai_conversations_page.dart';
 import '../l10n/app_localizations.dart';
@@ -61,7 +66,7 @@ class GlobalReadingSessionFAB extends StatelessWidget {
       Navigator.pop(context);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur: $e'), backgroundColor: Colors.red),
+        SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString())), backgroundColor: Colors.red),
       );
       return null;
     }
@@ -103,7 +108,7 @@ class GlobalReadingSessionFAB extends StatelessWidget {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur: $e'), backgroundColor: Colors.red),
+        SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString())), backgroundColor: Colors.red),
       );
     }
   }
@@ -194,14 +199,95 @@ class GlobalReadingSessionFAB extends StatelessWidget {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur: $e'), backgroundColor: Colors.red),
+        SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString())), backgroundColor: Colors.red),
       );
+    }
+  }
+
+  /// Action principale (05/12/2026, « un livre, un timer, c'est tout ») : un
+  /// tap sur le bouton central LANCE la lecture au lieu d'ouvrir un menu.
+  ///  - session déjà active → on garde le dialogue de reprise existant ;
+  ///  - livre en cours → le chrono démarre tout de suite (même chemin que
+  ///    « Lire 5 minutes maintenant » de l'onboarding : page présumée) ;
+  ///  - pas de livre en cours → sélecteur de bibliothèque (ou scan si vide).
+  /// Les autres actions (passage, scan, « J'ai lu », Muse) restent dans le
+  /// menu, ouvert par appui long ou par le petit « + ».
+  Future<void> _handleRead(BuildContext context) async {
+    if (Supabase.instance.client.auth.currentUser == null) {
+      await showRequireAccountSheet(context, source: 'fab_read');
+      return;
+    }
+    if (await _checkActiveSession(context)) return;
+    if (!context.mounted) return;
+
+    Book? book;
+    try {
+      final current = await BooksService().getCurrentReadingBook();
+      book = current?['book'] as Book?;
+    } catch (e) {
+      debugPrint('FAB lire: livre en cours introuvable: $e');
+    }
+    if (!context.mounted) return;
+
+    if (book == null) {
+      await _selectFromLibraryAndStart(context);
+      return;
+    }
+
+    final isOnline =
+        Provider.of<ConnectivityProvider>(context, listen: false).isOnline;
+    final session = await _startSessionDirectly(book, offline: !isOnline);
+    if (!context.mounted) return;
+
+    if (session == null) {
+      // Démarrage direct impossible : écran de démarrage classique.
+      await _startSession(context, book);
+      return;
+    }
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ActiveReadingSessionPage(
+          activeSession: session,
+          book: book!,
+        ),
+      ),
+    );
+  }
+
+  /// Démarre la session sans écran intermédiaire : dernière page connue
+  /// (serveur, sinon cache local), sinon 1. `null` en cas d'échec.
+  Future<ReadingSession?> _startSessionDirectly(
+    Book book, {
+    required bool offline,
+  }) async {
+    final service = ReadingSessionService();
+    try {
+      final bookId = book.id.toString();
+      int? knownPage;
+      try {
+        knownPage = (await service.getBookStats(bookId)).currentPage;
+      } catch (_) {}
+      knownPage ??= await LastPageCache.get(bookId);
+
+      return await service.startSession(
+        bookId: bookId,
+        manualPageNumber: knownPage ?? 1,
+        pageSource: 'inferred',
+        offlineMode: offline,
+      );
+    } catch (e) {
+      debugPrint('FAB lire: démarrage direct échoué: $e');
+      return null;
+    } finally {
+      service.dispose();
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return _ExpandableFAB(
+      onReadPressed: () => _handleRead(context),
       onCapturePassagePressed: () => capturePassage(context, source: 'fab'),
       onScanPressed: () => _handleScan(context),
       onLibraryPressed: () => _handleLibrary(context),
@@ -257,7 +343,7 @@ class GlobalReadingSessionFAB extends StatelessWidget {
               } catch (e) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Erreur: $e'), backgroundColor: Colors.red),
+                    SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString())), backgroundColor: Colors.red),
                   );
                 }
               }
@@ -293,7 +379,7 @@ class GlobalReadingSessionFAB extends StatelessWidget {
                 if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Erreur: $e'),
+                    content: Text(AppLocalizations.of(context).errorGeneric(e.toString())),
                     backgroundColor: Colors.red,
                   ),
                 );
@@ -342,7 +428,7 @@ class GlobalReadingSessionFAB extends StatelessWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString())), backgroundColor: Colors.red),
         );
       }
       return false;
@@ -391,6 +477,7 @@ class GlobalReadingSessionFAB extends StatelessWidget {
 
 /// FAB Expandable avec design Liquid Glass — utilise un Overlay pour le menu
 class _ExpandableFAB extends StatefulWidget {
+  final Future<void> Function() onReadPressed;
   final VoidCallback onCapturePassagePressed;
   final VoidCallback onScanPressed;
   final VoidCallback onLibraryPressed;
@@ -399,6 +486,7 @@ class _ExpandableFAB extends StatefulWidget {
   final Future<bool> Function() checkActiveSession;
 
   const _ExpandableFAB({
+    required this.onReadPressed,
     required this.onCapturePassagePressed,
     required this.onScanPressed,
     required this.onLibraryPressed,
@@ -486,6 +574,25 @@ class _ExpandableFABState extends State<_ExpandableFAB> with TickerProviderState
   void _removeOverlay() {
     _overlayEntry?.remove();
     _overlayEntry = null;
+  }
+
+  bool _readBusy = false;
+
+  /// Tap sur le bouton central : lance la lecture (garde anti double-tap,
+  /// le démarrage de session fait des appels réseau).
+  Future<void> _onMainTap() async {
+    _dismissTooltip();
+    if (_isExpanded) {
+      _close();
+      return;
+    }
+    if (_readBusy) return;
+    _readBusy = true;
+    try {
+      await widget.onReadPressed();
+    } finally {
+      _readBusy = false;
+    }
   }
 
   void _toggle() {
@@ -671,9 +778,56 @@ class _ExpandableFABState extends State<_ExpandableFAB> with TickerProviderState
         Semantics(
           identifier: 'start_session_fab',
           button: true,
-          child: GestureDetector(
-            onTap: _toggle,
-            child: _buildMainLiquidGlassButton(isDark, context.appColors.primary),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              GestureDetector(
+                onTap: _onMainTap,
+                // Appui long : menu des actions secondaires (passage, scan,
+                // « J'ai lu », Muse). Vibration explicite : geste « fort ».
+                onLongPress: () {
+                  HapticFeedback.mediumImpact();
+                  _toggle();
+                },
+                child: _buildMainLiquidGlassButton(
+                    isDark, context.appColors.primary),
+              ),
+              // Petit « + » : rend le menu découvrable sans appui long.
+              Positioned(
+                // Dans les bornes du bouton (60x60) : hors bornes, le tap ne
+                // serait pas capté par le Stack.
+                right: 0,
+                top: 0,
+                child: GestureDetector(
+                  onTap: _toggle,
+                  behavior: HitTestBehavior.opaque,
+                  child: Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: isDark ? Colors.grey[800] : Colors.white,
+                      border: Border.all(
+                        color: context.appColors.primary.withValues(alpha: 0.6),
+                        width: 1.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.15),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      _isExpanded ? Icons.close_rounded : Icons.add_rounded,
+                      size: 16,
+                      color: isDark ? Colors.white : Colors.black87,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ],

@@ -296,8 +296,8 @@ class _EndReadingSessionPageState extends State<EndReadingSessionPage> {
         SnackBar(
           content: Text(
             remaining == 1
-                ? '+1 autre récompense débloquée — à retrouver dans ton profil'
-                : '+$remaining autres récompenses débloquées — à retrouver dans ton profil',
+                ? AppLocalizations.of(context).moreRewardsOne
+                : AppLocalizations.of(context).moreRewardsMany(remaining),
           ),
           duration: const Duration(seconds: 3),
         ),
@@ -670,7 +670,7 @@ class _EndReadingSessionPageState extends State<EndReadingSessionPage> {
 
         // Proposer Muse pour la prochaine lecture
         if (mounted) {
-          final bookTitle = book?.title ?? 'ce livre';
+          final bookTitle = book?.title ?? AppLocalizations.of(context).thisBookFallback;
           final l2 = AppLocalizations.of(context)!;
           final openMuse = await showDialog<bool>(
             context: context,
@@ -706,9 +706,12 @@ class _EndReadingSessionPageState extends State<EndReadingSessionPage> {
             await Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => AiChatPage(
-                  initialMessage:
-                      'Je viens de terminer "$bookTitle"${book?.author != null ? " de ${book!.author}" : ""}. '
-                      'Qu\'est-ce que tu me conseillerais de lire ensuite ?',
+                  initialMessage: AppLocalizations.of(context).museFinishedPrompt(
+                        bookTitle,
+                        book?.author != null
+                            ? AppLocalizations.of(context).shareByAuthor(book!.author!)
+                            : '',
+                      ),
                 ),
               ),
             );
@@ -877,7 +880,7 @@ class _EndReadingSessionPageState extends State<EndReadingSessionPage> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'FIN DE SESSION',
+                                      AppLocalizations.of(context).sessionEnd.toUpperCase(),
                                       style: GoogleFonts.dmSans(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
@@ -887,7 +890,7 @@ class _EndReadingSessionPageState extends State<EndReadingSessionPage> {
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      'Terminer la lecture',
+                                      AppLocalizations.of(context).endReading,
                                       style: GoogleFonts.cormorantGaramond(
                                         fontSize: 28,
                                         fontWeight: FontWeight.w700,
@@ -1030,7 +1033,10 @@ class _EndReadingSessionPageState extends State<EndReadingSessionPage> {
                                     borderRadius: BorderRadius.circular(20),
                                   ),
                                   child: Text(
-                                    'Démarrée page $currentPage · ${_formatDuration(_effectiveElapsed)}',
+                                    AppLocalizations.of(context).startedAtPageDuration(
+                                      '$currentPage',
+                                      _formatDuration(_effectiveElapsed),
+                                    ),
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.dmSans(
                                       fontSize: 13,
@@ -1138,7 +1144,7 @@ class _EndReadingSessionPageState extends State<EndReadingSessionPage> {
                             children: [
                               Expanded(
                                 child: _DashedButton(
-                                  label: '📷  Scanner la page',
+                                  label: '📷  ${AppLocalizations.of(context).scanPageBtn}',
                                   onTap: _isProcessing ? null : _takePicture,
                                 ),
                               ),
@@ -1273,7 +1279,7 @@ class _EndReadingSessionPageState extends State<EndReadingSessionPage> {
                               elevation: 0,
                             ),
                             child: Text(
-                              'Terminer la session 📖',
+                              '${AppLocalizations.of(context).endSessionSlide} 📖',
                               style: GoogleFonts.dmSans(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
@@ -1291,7 +1297,7 @@ class _EndReadingSessionPageState extends State<EndReadingSessionPage> {
                                 },
                           icon: const Text('✨', style: TextStyle(fontSize: 16)),
                           label: Text(
-                            'J\'ai terminé le livre',
+                            AppLocalizations.of(context).iFinishedTheBook,
                             style: GoogleFonts.dmSans(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
@@ -1333,7 +1339,7 @@ class _EndReadingSessionPageState extends State<EndReadingSessionPage> {
                             Opacity(
                               opacity: value,
                               child: Text(
-                                'Félicitations !',
+                                AppLocalizations.of(context).congratsExclaim,
                                 style: GoogleFonts.cormorantGaramond(
                                   fontSize: 32,
                                   fontWeight: FontWeight.bold,
@@ -1345,7 +1351,7 @@ class _EndReadingSessionPageState extends State<EndReadingSessionPage> {
                             Opacity(
                               opacity: value,
                               child: Text(
-                                'Livre terminé !',
+                                AppLocalizations.of(context).bookCompletedTitle,
                                 style: GoogleFonts.dmSans(
                                   fontSize: 22,
                                   color: Colors.white,
@@ -1553,7 +1559,9 @@ class _FlowBadgeDialogState extends State<_FlowBadgeDialog>
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      '${widget.badgeLevel.days} jour${widget.badgeLevel.days > 1 ? 's' : ''} consécutifs!',
+                      widget.badgeLevel.days > 1
+                          ? AppLocalizations.of(context).consecutiveDaysMany(widget.badgeLevel.days)
+                          : AppLocalizations.of(context).consecutiveDaysOne(widget.badgeLevel.days),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,

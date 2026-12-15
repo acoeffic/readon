@@ -4,6 +4,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'deep_link_service.dart';
 import 'notification_permission.dart';
+import 'package:lexday/utils/device_l10n.dart';
 
 /// En dessous de cette durée effective (hors pauses), une session ne compte
 /// pas comme « première session ».
@@ -66,9 +67,9 @@ class FirstSessionReminderService {
 
   static const int _notificationId = 4001;
   static const String _channelId = 'first_session_reminder';
-  static const String _channelName = 'Rappel de première lecture';
-  static const String _channelDescription =
-      'Un seul rappel pour lancer ta première session de lecture';
+  static String get _channelName => deviceL10n().reminderChannelFirstSession;
+  static String get _channelDescription =>
+      deviceL10n().reminderChannelFirstSessionDesc;
 
   /// Payload reconnu par `MonthlyNotificationService._onNotificationTapped`.
   static const String payload = 'first_session_reminder';
@@ -95,7 +96,7 @@ class FirstSessionReminderService {
         title,
         body,
         at,
-        const NotificationDetails(
+        NotificationDetails(
           android: AndroidNotificationDetails(
             _channelId,
             _channelName,
@@ -104,7 +105,7 @@ class FirstSessionReminderService {
             priority: Priority.high,
             icon: '@mipmap/ic_launcher',
           ),
-          iOS: DarwinNotificationDetails(
+          iOS: const DarwinNotificationDetails(
             presentAlert: true,
             presentBadge: true,
             presentSound: true,

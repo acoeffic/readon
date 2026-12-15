@@ -1099,8 +1099,12 @@ class _CachedBookCoverState extends State<CachedBookCover> {
       imageUrl: _urls[_urlIndex],
       width: widget.width,
       height: widget.height,
-      memCacheWidth: (widget.width * dpr).toInt(),
-      memCacheHeight: (widget.height * dpr).toInt(),
+      // Garde-fou : width/height infinis (double.infinity) → pas de
+      // memCache plutôt qu'un crash toInt().
+      memCacheWidth:
+          widget.width.isFinite ? (widget.width * dpr).toInt() : null,
+      memCacheHeight:
+          widget.height.isFinite ? (widget.height * dpr).toInt() : null,
       fit: widget.fit,
       placeholder: (context, url) =>
           widget.placeholder ??

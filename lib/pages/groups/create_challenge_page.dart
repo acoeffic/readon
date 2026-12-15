@@ -153,7 +153,7 @@ class _CreateChallengePageState extends State<CreateChallengePage> {
       setState(() => _isCreating = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur: $e')),
+          SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString()))),
         );
       }
     }
@@ -711,7 +711,7 @@ class _BookSearchDialogState extends State<_BookSearchDialog> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur: $e')),
+          SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString()))),
         );
       }
     }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lexday/utils/device_l10n.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../yearly_wrapped_data.dart';
 import '../yearly_animations.dart';
@@ -15,7 +16,7 @@ class SlideHabits extends StatelessWidget {
       children: [
         FadeUp(
           child: Text(
-            'Ton profil de lecteur',
+            deviceL10n().wrpReaderProfile,
             style: GoogleFonts.libreBaskerville(
               fontSize: 14,
               fontStyle: FontStyle.italic,
@@ -66,8 +67,7 @@ class SlideHabits extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '${data.nightSessionsPercent}% de tes sessions apres 21h\n'
-                  'Ton heure de pointe : ${data.peakHour}',
+                  deviceL10n().wrpNightPeak(data.nightSessionsPercent, data.peakHour),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.jetBrainsMono(
                     fontSize: 11,
@@ -86,18 +86,18 @@ class SlideHabits extends StatelessWidget {
           children: [
             Expanded(
               child: _StatBox(
-                label: 'Sessions',
+                label: deviceL10n().wrpSessionsLabel,
                 value: '${data.totalSessions}',
-                sub: '${data.avgSessionMinutes} min en moyenne',
+                sub: deviceL10n().wrpAvgMinutes(data.avgSessionMinutes),
                 delay: const Duration(milliseconds: 500),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: _StatBox(
-                label: 'Jours actifs',
+                label: deviceL10n().wrpActiveDays,
                 value: '${data.activeDays}',
-                sub: 'sur 365',
+                sub: deviceL10n().wrpOutOf365,
                 delay: const Duration(milliseconds: 600),
               ),
             ),
@@ -108,7 +108,7 @@ class SlideHabits extends StatelessWidget {
           children: [
             Expanded(
               child: _StatBox(
-                label: 'Meilleur flow',
+                label: deviceL10n().wrpBestFlow,
                 value: '${data.bestFlow}j',
                 sub: data.bestFlowPeriod,
                 delay: const Duration(milliseconds: 700),
@@ -117,7 +117,7 @@ class SlideHabits extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: _StatBox(
-                label: 'Record session',
+                label: deviceL10n().wrpSessionRecord,
                 value: data.formattedLongestSession,
                 sub: data.longestSessionDateLabel,
                 delay: const Duration(milliseconds: 800),

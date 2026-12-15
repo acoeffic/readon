@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:lexday/features/wrapped/share/share_format.dart';
 import 'package:lexday/features/badges/services/badges_service.dart';
 import 'remote_badge_image.dart';
+import 'package:lexday/utils/device_l10n.dart';
 
 /// Share card for a badge unlock, rendered off-screen and captured as an image.
 class BadgeShareCard extends StatelessWidget {
@@ -160,7 +161,7 @@ class _StoryCard extends StatelessWidget {
 
                     // Footer
                     Text(
-                      'Suis ma lecture sur lexday.app',
+                      deviceL10n().badgeShareFollow,
                       style: GoogleFonts.jetBrainsMono(
                         fontSize: 10,
                         color: Colors.white.withValues(alpha: 0.35),
@@ -280,7 +281,7 @@ class _SquareCard extends StatelessWidget {
 
                     const Spacer(),
                     Text(
-                      'Suis ma lecture sur lexday.app',
+                      deviceL10n().badgeShareFollow,
                       style: GoogleFonts.jetBrainsMono(
                         fontSize: 9,
                         color: Colors.white.withValues(alpha: 0.35),
@@ -368,7 +369,7 @@ class _UnlockedLabel extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Text(
-          'BADGE DÉBLOQUÉ',
+          deviceL10n().badgeUnlockedBanner,
           style: GoogleFonts.jetBrainsMono(
             fontSize: 12,
             fontWeight: FontWeight.w700,

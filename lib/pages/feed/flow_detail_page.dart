@@ -3,6 +3,7 @@
 
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/feature_flags.dart';
@@ -33,11 +34,6 @@ class _FlowDetailPageState extends State<FlowDetailPage> {
   bool _isLoading = true;
   List<DateTime> _months = [];
   int _currentMonthIndex = 0;
-
-  static const _frenchMonths = [
-    'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
-    'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre',
-  ];
 
   @override
   void initState() {
@@ -478,8 +474,8 @@ class _FlowDetailPageState extends State<FlowDetailPage> {
                     Expanded(
                       child: Text(
                         isPremium
-                            ? 'Ton flow sera protégé automatiquement, ou utilise le freeze manuel.'
-                            : 'Ton flow sera protégé automatiquement si tu ne lis pas aujourd\'hui.',
+                            ? l.flowAutoProtectPremium
+                            : l.flowAutoProtectFree,
                         style: const TextStyle(
                           fontSize: 12,
                           color: Color(0xFF5C6BC0),
@@ -503,8 +499,8 @@ class _FlowDetailPageState extends State<FlowDetailPage> {
                     Expanded(
                       child: Text(
                         isPremium
-                            ? 'Limite de jours consécutifs atteinte. Lis aujourd\'hui pour protéger ton flow !'
-                            : 'Auto-freezes épuisés ce mois. Lis aujourd\'hui pour protéger ton flow !',
+                            ? l.flowLimitReachedPremium
+                            : l.flowLimitReachedFree,
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.orange.shade700,
@@ -553,8 +549,8 @@ class _FlowDetailPageState extends State<FlowDetailPage> {
           const SizedBox(height: 8),
           Text(
             isPremium
-                ? 'Ton flow est protégé automatiquement si tu ne lis pas. Max ${freezeStatus?.maxConsecutive ?? 2} jours consécutifs sans lire.'
-                : '2 auto-freezes/mois. Max ${freezeStatus?.maxConsecutive ?? 1} jour consécutif sans lire.',
+                ? l.flowFreezeInfoPremium(freezeStatus?.maxConsecutive ?? 2)
+                : l.flowFreezeInfoFree(freezeStatus?.maxConsecutive ?? 1),
             style: TextStyle(
               fontSize: 11,
               color: Theme.of(context).colorScheme.onSurface.withValues(alpha:0.5),
@@ -637,7 +633,10 @@ class _FlowDetailPageState extends State<FlowDetailPage> {
     final l = AppLocalizations.of(context);
     final isPremium = context.watch<SubscriptionProvider>().isPremium;
     final month = _months[_currentMonthIndex];
-    final monthLabel = '${_frenchMonths[month.month - 1]} ${month.year}';
+    final monthLabelRaw = DateFormat.yMMMM(Localizations.localeOf(context).toString()).format(month);
+    final monthLabel = monthLabelRaw.isEmpty
+        ? monthLabelRaw
+        : monthLabelRaw[0].toUpperCase() + monthLabelRaw.substring(1);
     final canGoPrev = _currentMonthIndex > 0;
     final canGoNext = _currentMonthIndex < _months.length - 1;
 

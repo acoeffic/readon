@@ -19,6 +19,7 @@ import '../../widgets/premium_gate.dart';
 import 'widgets/activity_rings_card.dart';
 import 'widgets/pages_per_month_chart.dart';
 import 'widgets/genre_distribution_chart.dart';
+import 'reading_calendar_page.dart';
 import 'widgets/reading_heatmap.dart';
 import 'widgets/personal_records_card.dart';
 import 'widgets/badge_overview_card.dart';
@@ -478,23 +479,23 @@ class _StatsTabState extends State<StatsTab> {
           children: [
             Expanded(
               child: _KpiCell(
-                label: 'SÉRIE',
+                label: AppLocalizations.of(context).statsKpiStreak,
                 value: '${r.bestFlow}',
-                unit: 'j',
+                unit: AppLocalizations.of(context).statsUnitDay,
               ),
             ),
             const _KpiDivider(),
             Expanded(
               child: _KpiCell(
-                label: 'TERMINÉS',
+                label: AppLocalizations.of(context).statsKpiFinished,
                 value: '${r.totalBooksFinished}',
-                unit: r.totalBooksFinished > 1 ? 'livres' : 'livre',
+                unit: r.totalBooksFinished > 1 ? AppLocalizations.of(context).statsUnitBooks : AppLocalizations.of(context).statsUnitBook,
               ),
             ),
             const _KpiDivider(),
             Expanded(
               child: _KpiCell(
-                label: 'LECTURE',
+                label: AppLocalizations.of(context).statsKpiReading,
                 value: '$hours',
                 unit: 'h',
               ),
@@ -502,9 +503,9 @@ class _StatsTabState extends State<StatsTab> {
             const _KpiDivider(),
             Expanded(
               child: _KpiCell(
-                label: 'RYTHME',
+                label: AppLocalizations.of(context).statsKpiPace,
                 value: '$rythme',
-                unit: 'p./séance',
+                unit: AppLocalizations.of(context).statsUnitPagesPerSession,
               ),
             ),
           ],
@@ -527,11 +528,11 @@ class _StatsTabState extends State<StatsTab> {
   String _topAuthorsHeadline(int count) {
     switch (count) {
       case 1:
-        return 'Une plume vous accompagne';
+        return AppLocalizations.of(context).statsAuthorsHeadlineOne;
       case 2:
-        return 'Deux plumes vous accompagnent';
+        return AppLocalizations.of(context).statsAuthorsHeadlineTwo;
       default:
-        return 'Trois plumes vous accompagnent';
+        return AppLocalizations.of(context).statsAuthorsHeadlineThree;
     }
   }
 
@@ -610,6 +611,14 @@ class _StatsTabState extends State<StatsTab> {
                 const SizedBox(height: AppSpace.l),
                 _buildKpiStrip(_stats!),
                 const SizedBox(height: AppSpace.l),
+                _CalendarEntryCard(
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const ReadingCalendarPage(),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpace.l),
                 if (Responsive.isWide(context))
                   IntrinsicHeight(
                     child: Row(
@@ -650,7 +659,7 @@ class _StatsTabState extends State<StatsTab> {
                 feature: Feature.advancedStats,
                 lockedWidget: _buildBlurredPremiumCard(
                   context,
-                  eyebrow: 'PAGES PAR MOIS',
+                  eyebrow: AppLocalizations.of(context).statsEyebrowPagesPerMonth,
                   headline: _peakMonthHeadline(_stats!),
                   child: PagesPerMonthChart(
                     data: _stats!.pagesPerMonth,
@@ -658,7 +667,7 @@ class _StatsTabState extends State<StatsTab> {
                   ),
                 ),
                 child: _StatsCard(
-                  eyebrow: 'PAGES PAR MOIS',
+                  eyebrow: AppLocalizations.of(context).statsEyebrowPagesPerMonth,
                   headline: _peakMonthHeadline(_stats!),
                   child: PagesPerMonthChart(
                     data: _stats!.pagesPerMonth,
@@ -672,7 +681,7 @@ class _StatsTabState extends State<StatsTab> {
                   feature: Feature.advancedStats,
                   lockedWidget: _buildBlurredPremiumCard(
                     context,
-                    eyebrow: 'RYTHME — LIVRE EN COURS',
+                    eyebrow: AppLocalizations.of(context).statsEyebrowCurrentRhythm,
                     headline: _stats!.currentBookRhythm!.title,
                     child: _CurrentBookRhythmCard(
                       rhythm: _stats!.currentBookRhythm!,
@@ -688,7 +697,7 @@ class _StatsTabState extends State<StatsTab> {
                 feature: Feature.advancedStats,
                 lockedWidget: _buildBlurredPremiumCard(
                   context,
-                  eyebrow: 'RÉPARTITION DES GENRES',
+                  eyebrow: AppLocalizations.of(context).statsEyebrowGenres,
                   headline: _topGenreHeadline(_stats!),
                   child: GenreDistributionChart(
                     data: _stats!.genreDistribution,
@@ -696,7 +705,7 @@ class _StatsTabState extends State<StatsTab> {
                   ),
                 ),
                 child: _StatsCard(
-                  eyebrow: 'RÉPARTITION DES GENRES',
+                  eyebrow: AppLocalizations.of(context).statsEyebrowGenres,
                   headline: _topGenreHeadline(_stats!),
                   child: GenreDistributionChart(
                     data: _stats!.genreDistribution,
@@ -709,16 +718,16 @@ class _StatsTabState extends State<StatsTab> {
                 feature: Feature.advancedStats,
                 lockedWidget: _buildBlurredPremiumCard(
                   context,
-                  eyebrow: 'QUAND LISEZ-VOUS ?',
-                  headline: 'Vos rendez-vous favoris de la semaine',
+                  eyebrow: AppLocalizations.of(context).statsEyebrowWhen,
+                  headline: AppLocalizations.of(context).statsHeadlineWeeklySlots,
                   child: ReadingHeatmap(
                     data: _stats!.readingHeatmap,
                     embedded: true,
                   ),
                 ),
                 child: _StatsCard(
-                  eyebrow: 'QUAND LISEZ-VOUS ?',
-                  headline: 'Vos rendez-vous favoris de la semaine',
+                  eyebrow: AppLocalizations.of(context).statsEyebrowWhen,
+                  headline: AppLocalizations.of(context).statsHeadlineWeeklySlots,
                   child: ReadingHeatmap(
                     data: _stats!.readingHeatmap,
                     embedded: true,
@@ -731,12 +740,12 @@ class _StatsTabState extends State<StatsTab> {
                   feature: Feature.advancedStats,
                   lockedWidget: _buildBlurredPremiumCard(
                     context,
-                    eyebrow: 'VOS AUTEURS',
+                    eyebrow: AppLocalizations.of(context).statsEyebrowAuthors,
                     headline: _topAuthorsHeadline(_stats!.topAuthors.length),
                     child: _TopAuthorsList(authors: _stats!.topAuthors),
                   ),
                   child: _StatsCard(
-                    eyebrow: 'VOS AUTEURS',
+                    eyebrow: AppLocalizations.of(context).statsEyebrowAuthors,
                     headline: _topAuthorsHeadline(_stats!.topAuthors.length),
                     child: _TopAuthorsList(authors: _stats!.topAuthors),
                   ),
@@ -753,6 +762,67 @@ class _StatsTabState extends State<StatsTab> {
           ],
         ),
       ),
+      ),
+    );
+  }
+}
+
+class _CalendarEntryCard extends StatelessWidget {
+  final VoidCallback onTap;
+  const _CalendarEntryCard({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final color = Theme.of(context).colorScheme.onSurface;
+    return Material(
+      color: Theme.of(context).cardColor,
+      borderRadius: BorderRadius.circular(AppRadius.l),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.l),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.l),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(AppRadius.m),
+                ),
+                child: const Icon(Icons.calendar_month_rounded,
+                    color: AppColors.primary),
+              ),
+              const SizedBox(width: AppSpace.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.readingCalendarTitle,
+                      style: GoogleFonts.cormorantGaramond(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: color,
+                      ),
+                    ),
+                    Text(
+                      l.readingCalendarEntrySubtitle,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: color.withValues(alpha: 0.55),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded,
+                  color: color.withValues(alpha: 0.4)),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -950,8 +1020,8 @@ class _TopAuthorsList extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       a.booksRead > 1
-                          ? '${a.booksRead} livres lus'
-                          : '${a.booksRead} livre lu',
+                          ? AppLocalizations.of(context).statsBooksReadMany(a.booksRead)
+                          : AppLocalizations.of(context).statsBooksReadOne(a.booksRead),
                       style: TextStyle(
                         fontSize: 12,
                         color: color.withValues(alpha: 0.55),
@@ -1027,7 +1097,7 @@ class _CurrentBookRhythmCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'RYTHME — LIVRE EN COURS',
+                      AppLocalizations.of(context).statsEyebrowCurrentRhythm,
                       style: TextStyle(
                         fontSize: 11,
                         letterSpacing: 1.6,

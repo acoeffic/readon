@@ -7,6 +7,7 @@ import '../models/book_series.dart';
 import 'deep_link_service.dart';
 import 'notification_permission.dart';
 import 'series_service.dart';
+import 'package:lexday/utils/device_l10n.dart';
 
 /// Rappel local « prêt pour le tome suivant ? », posé quand un tome de série
 /// est terminé et qu'un tome suivant est dans la bibliothèque. Un seul rappel
@@ -21,9 +22,9 @@ class SeriesReminderService {
 
   static const int _notificationId = 4002;
   static const String _channelId = 'next_volume_reminder';
-  static const String _channelName = 'Tome suivant';
-  static const String _channelDescription =
-      'Rappel pour enchaîner sur le tome suivant d\'une série';
+  static String get _channelName => deviceL10n().reminderChannelNextVolume;
+  static String get _channelDescription =>
+      deviceL10n().reminderChannelNextVolumeDesc;
 
   /// Payload reconnu par `MonthlyNotificationService._onNotificationTapped`.
   static const String payload = 'next_volume';
@@ -60,7 +61,7 @@ class SeriesReminderService {
         l10n.bookSeriesReminderBody(
             formatSeriesVolume(next.volume), series.name),
         at,
-        const NotificationDetails(
+        NotificationDetails(
           android: AndroidNotificationDetails(
             _channelId,
             _channelName,
@@ -69,7 +70,7 @@ class SeriesReminderService {
             priority: Priority.defaultPriority,
             icon: '@mipmap/ic_launcher',
           ),
-          iOS: DarwinNotificationDetails(
+          iOS: const DarwinNotificationDetails(
             presentAlert: true,
             presentBadge: true,
             presentSound: true,
