@@ -45,6 +45,9 @@ class StepFirstSession extends StatelessWidget {
   Widget _buildWithBook(BuildContext context) {
     final book = selectedBook!;
     final l10n = AppLocalizations.of(context);
+    final slots = FirstSessionReminderSlot.availableAt(DateTime.now());
+    final defaultSlot = slots.first;
+    final otherSlots = slots.skip(1).toList();
     return Padding(
       padding: const EdgeInsets.all(AppSpace.l),
       child: Column(
@@ -56,8 +59,10 @@ class StepFirstSession extends StatelessWidget {
             googleId: book.googleId,
             title: book.title,
             author: book.author,
-            width: 140,
-            height: 210,
+            // 120×180 (au lieu de 140×210) : place pour le second bouton sur
+            // les petits écrans.
+            width: 120,
+            height: 180,
             borderRadius: BorderRadius.circular(AppRadius.m),
           ),
           const SizedBox(height: AppSpace.l),
@@ -81,8 +86,15 @@ class StepFirstSession extends StatelessWidget {
             ),
           ],
           const SizedBox(height: AppSpace.l),
+          // 15/12/2026 : la question est posée AVANT le chrono. Sur 82
+          // inscrits iOS de novembre arrivés ici, 19 ont appuyé sur « Lire »
+          // et ~4 seulement ont fait une vraie session : les autres n'avaient
+          // pas leur livre et ressortaient du chrono en une minute. Le « non »
+          // mène désormais à un rappel (11 sur 17 lisent ensuite), plus au
+          // petit lien « Sans rappel » choisi par la moitié en 7 secondes.
           Text(
-            l10n.onboardingFirstSessionReady,
+            l10n.onboardingBookInHandQuestion,
+            textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 18,
               color: Colors.black87,
@@ -90,12 +102,8 @@ class StepFirstSession extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpace.s),
-          // Le diagnostic du 02/09 : 100 % des inscrits d'août qui n'ont pas
-          // lancé de session ICI ne sont jamais revenus. On abaisse donc le
-          // coût perçu du « oui » (5 minutes, arrêt libre) plutôt que de
-          // laisser « Plus tard » à égalité avec « Lire ».
           Text(
-            l10n.onboardingFirstSessionHint,
+            l10n.onboardingBookInHandHint,
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 14,
@@ -118,38 +126,59 @@ class StepFirstSession extends StatelessWidget {
               onPressed: onStartSession,
               icon: const Icon(Icons.play_arrow_rounded, size: 24),
               label: Text(
-                l10n.onboardingFirstSessionCta,
+                l10n.onboardingBookInHandYes,
                 style: const TextStyle(
                     fontSize: 16, fontWeight: FontWeight.w600),
               ),
             ),
           ),
-          const SizedBox(height: AppSpace.m),
-          // Plutôt qu'un « Pas maintenant » sec : un horaire précis à choisir.
-          // Le rappel tient la promesse que l'utilisateur vient de se faire.
-          Text(
-            l10n.onboardingReminderPick,
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppColors.textSecondary,
+          const SizedBox(height: AppSpace.s),
+          // « Non » = rappel au premier créneau disponible (« Ce soir 21h »
+          // avant 20h), en un tap. Les autres créneaux et « Sans rappel »
+          // restent accessibles en dessous, en secondaire.
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                side: const BorderSide(color: AppColors.primary),
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.m),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+              ),
+              onPressed: () => onRemind(defaultSlot),
+              icon: const Icon(Icons.notifications_active_outlined, size: 22),
+              label: Text(
+                l10n.onboardingBookInHandNo(_slotLabel(l10n, defaultSlot)),
+                style: const TextStyle(
+                    fontSize: 15, fontWeight: FontWeight.w600),
+              ),
             ),
           ),
-          const SizedBox(height: AppSpace.s),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: AppSpace.s,
-            runSpacing: AppSpace.xs,
-            children: [
-              for (final slot
-                  in FirstSessionReminderSlot.availableAt(DateTime.now()))
-                ActionChip(
-                  avatar: const Icon(Icons.notifications_none_rounded,
-                      size: 18, color: AppColors.primary),
-                  label: Text(_slotLabel(l10n, slot)),
-                  onPressed: () => onRemind(slot),
-                ),
-            ],
-          ),
+          if (otherSlots.isNotEmpty) ...[
+            const SizedBox(height: AppSpace.s),
+            Text(
+              l10n.onboardingReminderPick,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: AppSpace.xs),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: AppSpace.s,
+              runSpacing: AppSpace.xs,
+              children: [
+                for (final slot in otherSlots)
+                  ActionChip(
+                    label: Text(_slotLabel(l10n, slot)),
+                    onPressed: () => onRemind(slot),
+                  ),
+              ],
+            ),
+          ],
           TextButton(
             onPressed: onSkip,
             child: Text(

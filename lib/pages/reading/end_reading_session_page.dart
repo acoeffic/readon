@@ -35,6 +35,9 @@ import '../../widgets/constrained_content.dart';
 import '../../services/push_notification_service.dart';
 import '../../services/first_session_goal_offer.dart';
 import '../../widgets/rate_book_sheet.dart';
+import '../../widgets/first_session_reminder_sheet.dart';
+import '../../services/first_session_reminder_service.dart';
+import '../../services/analytics_service.dart';
 
 /// Timeout des appels réseau post-session (badges, contacts…) : sans ça, une
 /// requête qui pend (Wi-Fi « connecté sans internet ») bloque le spinner de
@@ -302,6 +305,26 @@ class _EndReadingSessionPageState extends State<EndReadingSessionPage> {
     }
   }
 
+  bool _isTooShortForFirstSession(ReadingSession session) {
+    final end = session.endTime;
+    if (end == null) return false;
+    return end.difference(session.startTime) < kMinFirstSessionDuration;
+  }
+
+  Future<void> _handleTooShortFirstSession(ReadingSession session) async {
+    final seconds = session.endTime!.difference(session.startTime).inSeconds;
+    unawaited(AnalyticsService().track(
+      AnalyticsEvent.firstSessionTooShort,
+      properties: {'seconds': seconds < 0 ? 0 : seconds},
+    ));
+    if (!mounted) return;
+    await showFirstSessionReminderSheet(
+      context,
+      bookTitle: _book?.title,
+      trigger: FirstSessionRetryTrigger.shortSession,
+    );
+  }
+
   Future<void> _endSession() async {
     final pageNumber = _detectedPageNumber ?? _manualPageNumber;
 
@@ -423,6 +446,17 @@ class _EndReadingSessionPageState extends State<EndReadingSessionPage> {
               .timeout(_kPostSessionTimeout);
         } catch (e) {
           debugPrint('Erreur checks contacts (non bloquante): $e');
+        }
+
+        // Première session de moins de 2 minutes : elle n'est pas comptée
+        // comme première session (pas de paywall, de popup notifications ni
+        // de suggestions de contacts derrière). On propose plutôt un rappel.
+        // Cf. kMinFirstSessionDuration.
+        if (!hasCompleted && _isTooShortForFirstSession(completedSession)) {
+          await _handleTooShortFirstSession(completedSession);
+          if (!mounted) return;
+          hasCompleted = true; // ne pas marquer la 1re session ci-dessous
+          hasSeen = true; // ni pousser les suggestions de contacts
         }
 
         if (!hasCompleted && !hasSeen) {

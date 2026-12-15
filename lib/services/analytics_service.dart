@@ -65,6 +65,15 @@ abstract final class AnalyticsEvent {
   static const sessionResumed = 'reading_session_resumed';
   static const sessionAbandoned = 'reading_session_abandoned';
   static const sessionRecovered = 'reading_session_recovered';
+  /// Première session terminée en moins de [kMinFirstSessionDuration] : elle
+  /// n'est pas comptée comme « première session » (pas de paywall, pas de
+  /// popup notifications, pas de suggestions de contacts). Propriété
+  /// `seconds`.
+  static const firstSessionTooShort = 'first_session_too_short';
+  /// Feuille « Pas ton livre sous la main ? » présentée après une première
+  /// session trop courte ou abandonnée. Propriétés `trigger`
+  /// (short_session | abandon), `answer` (slot ou `none`), `scheduled`.
+  static const firstSessionRetryReminder = 'first_session_retry_reminder';
 
   // ── Livres ──
   static const bookAdded = 'book_added';
