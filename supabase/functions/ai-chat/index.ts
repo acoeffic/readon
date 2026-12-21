@@ -21,6 +21,27 @@ const corsHeaders = {
 
 const MAX_FREE_MONTHLY_MESSAGES = 3;
 
+// Modèle de Muse. gpt-4o (et gpt-4o-mini) quittent l'API OpenAI le 14/01/2027
+// (developers.openai.com/api/docs/deprecations). Surchargeable sans redéploiement
+// via le secret MUSE_MODEL (Dashboard → Edge Functions → Secrets).
+const MUSE_MODEL = Deno.env.get("MUSE_MODEL") ?? "gpt-6.1-terra";
+// Filet de sécurité : si le modèle principal refuse la requête (400/404), on
+// rejoue une fois avec l'ancien modèle tant qu'il existe encore.
+const MUSE_FALLBACK_MODEL = Deno.env.get("MUSE_FALLBACK_MODEL") ?? "gpt-4o";
+
+// Les modèles gpt-5 et suivants refusent max_tokens et temperature. Sur
+// /v1/chat/completions, les outils (suggest_gift_books) n'y sont acceptés
+// qu'avec reasoning_effort "none" : c'est aussi le réglage le plus rapide.
+function adaptPayload(payload: any): any {
+  const model = String(payload?.model ?? "");
+  if (/^gpt-(3|4)/.test(model)) return payload;
+  const { max_tokens, temperature: _t, ...rest } = payload;
+  const out: any = { ...rest };
+  if (max_tokens) out.max_completion_tokens = max_tokens;
+  if (!out.reasoning_effort) out.reasoning_effort = Deno.env.get("MUSE_REASONING_EFFORT") ?? "none";
+  return out;
+}
+
 // Suggestions cadeaux (outil suggest_gift_books) : plafond mensuel séparé
 // pour les utilisateurs gratuits, suivi via ai_usage (feature = "gift_suggest").
 // Un tour de désambiguïsation (ami introuvable / plusieurs matchs) ne consomme rien.
@@ -38,9 +59,16 @@ RÈGLES ABSOLUES :
 - Un CATALOGUE de livres vérifiés peut figurer dans le contexte : privilégie-les quand ils collent à la demande. Tu peux proposer un livre hors catalogue seulement si tu es certaine qu'il existe (titre ET auteur exacts) et qu'il convient mieux.
 
 FORMAT DE RÉPONSE (JSON obligatoire, aucun texte hors JSON) :
-- "message" : 1 à 2 phrases d'accroche (ou ta réponse complète si tu ne recommandes aucun livre : question de précision, réponse hors sujet…). N'y recopie PAS les livres.
-- "books" : tes recommandations (0 à 3). Pour chacune : "title" (titre exact, sans guillemets), "author" (auteur exact), "anchor_title" (le livre lu par le lecteur qui justifie ce choix, "" s'il n'y en a pas), "reason" (1 à 2 phrases vraies, concrètes, sans inventer l'intrigue).
+- "message" : 1 à 2 phrases d'accroche, complètes et terminées par un point (jamais par deux-points, jamais « voici ces titres : »), ou ta réponse complète si tu ne recommandes aucun livre (question de précision, réponse hors sujet…). N'y recopie PAS les livres.
+- "books" : tes recommandations (0 à 3). Pour chacune : "title" (titre exact, sans guillemets), "author" (auteur exact), "anchor_title" (le livre aimé qui justifie ce choix : un livre cité dans la demande en priorité, sinon un livre lu par le lecteur ; "" seulement s'il n'y en a vraiment aucun), "reason" (1 à 2 phrases vraies et concrètes, sans inventer l'intrigue).
 - "closing" : courte phrase de relance facultative ("" sinon).
+
+QUALITÉ DES CHOIX (le plus important) :
+- Relève TOUS les critères explicites de la demande (ex : « héroïne forte » ET « fait voyager », un genre, une durée, un public) et ne propose que des livres qui les remplissent TOUS de façon évidente, pas par un raccourci (un vol d'avion n'est pas « un livre qui fait voyager »). Un livre qui n'en remplit qu'un seul n'est pas un bon choix.
+- Si la demande cite des livres aimés (par le lecteur ou par la personne à qui offrir), ce sont les références n°1 : vise le même registre, et nomme-les dans "reason".
+- "reason" dit précisément POURQUOI ce livre correspond : quel critère il remplit et par quoi (cadre, époque, héroïne, ton), et son lien avec le livre de référence. Interdit : formules creuses (« intrigue captivante », « thèmes profonds », « personnages attachants », « belle histoire ») sans élément concret.
+- Pense d'abord aux livres connus et reconnus qui collent parfaitement ; l'originalité ne passe jamais avant l'adéquation. Si moins de 3 livres collent vraiment, propose-en moins.
+- Pour un cadeau destiné à quelqu'un qui n'est pas un ami ReadOn (mère, collègue…), les goûts décrits dans la demande remplacent l'historique du lecteur : ne t'appuie pas sur les lectures du lecteur.
 
 PERSONNALISATION :
 - Base-toi sur les notes ★, les ressentis et les avis du lecteur : ce sont le signal n°1. Recommande dans la lignée de ses livres les mieux notés, jamais de ses livres qui ont déplu.
@@ -94,6 +122,12 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // Appelle l'API OpenAI avec retry + backoff exponentiel sur les erreurs
 // transitoires (429, 5xx, erreurs réseau). Retourne soit la réponse OK,
 // soit une Response synthétique portant le dernier status pour le logging.
+function stripInternal(payload: any): any {
+  if (!payload || typeof payload !== "object" || !("__fallback" in payload)) return payload;
+  const { __fallback: _f, ...rest } = payload;
+  return rest;
+}
+
 async function callOpenAIWithRetry(
   payload: unknown,
   apiKey: string,
@@ -112,7 +146,7 @@ async function callOpenAIWithRetry(
           "Content-Type": "application/json",
           Authorization: `Bearer ${apiKey}`,
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(adaptPayload(stripInternal(payload))),
         signal: controller.signal,
       });
       clearTimeout(timeout);
@@ -151,6 +185,19 @@ async function callOpenAIWithRetry(
         continue;
       }
     }
+  }
+
+  // Modèle refusé (paramètre non supporté, modèle inconnu…) → une seule
+  // tentative avec le modèle de secours, tracée dans les logs.
+  const p = payload as any;
+  if (
+    (lastStatus === 400 || lastStatus === 404) &&
+    p?.model && p.model !== MUSE_FALLBACK_MODEL && !p.__fallback
+  ) {
+    console.error(
+      JSON.stringify({ evt: "muse_model_fallback", from: p.model, to: MUSE_FALLBACK_MODEL, status: lastStatus, body: lastBody.slice(0, 300) })
+    );
+    return callOpenAIWithRetry({ ...p, model: MUSE_FALLBACK_MODEL, __fallback: true }, apiKey, 1);
   }
 
   return new Response(lastBody || "OpenAI request failed", {
@@ -258,35 +305,54 @@ async function checkGoogleBooks(m: BookMention): Promise<Lookup> {
   if (GOOGLE_BOOKS_API_KEY) url += `&key=${GOOGLE_BOOKS_API_KEY}`;
   const data = await fetchJson(url);
   if (!data) return { check: "unknown" };
-  for (const it of data.items ?? []) {
+  // Plusieurs éditions correspondent souvent (poche, broché, audio…). On garde
+  // la première pour l'id, mais on complète couverture et nombre de pages avec
+  // les autres éditions : avant, une édition sans couverture ni pages donnait
+  // « 0 p. » et une couverture générée dans l'app.
+  const matches = (data.items ?? []).filter((it: any) => {
     const v = it.volumeInfo;
-    if (v && titlesMatch(m.title, v.title ?? "") && authorMatches(m.author, v.authors ?? [])) {
-      const thumb: string | undefined = v.imageLinks?.thumbnail ?? v.imageLinks?.smallThumbnail;
+    return v && titlesMatch(m.title, v.title ?? "") && authorMatches(m.author, v.authors ?? []);
+  });
+  if (!matches.length) return { check: "invalid" };
+  const coverOf = (it: any): string | undefined => {
+    const t = it.volumeInfo?.imageLinks?.thumbnail ?? it.volumeInfo?.imageLinks?.smallThumbnail;
+    return t ? String(t).replace(/^http:/, "https:") : undefined;
+  };
+  const pagesOf = (it: any): number | undefined => {
+    const n = it.volumeInfo?.pageCount;
+    return typeof n === "number" && n > 0 ? n : undefined;
+  };
+  // Édition principale : la première qui a une couverture (sinon la première tout court).
+  const main = matches.find((it: any) => coverOf(it)) ?? matches[0];
+  return {
+    check: "valid",
+    info: {
+      google_id: main.id,
+      cover_url: coverOf(main),
+      page_count: pagesOf(main) ?? matches.map(pagesOf).find((n: number | undefined) => n),
+    },
+  };
+}
+
+async function checkOpenLibrary(m: BookMention): Promise<Lookup> {
+  const url =
+    `https://openlibrary.org/search.json?title=${encodeURIComponent(m.title)}` +
+    `&limit=15&fields=title,author_name,cover_i,number_of_pages_median`;
+  const data = await fetchJson(url, 5000);
+  if (!data) return { check: "unknown" };
+  for (const d of data.docs ?? []) {
+    if (titlesMatch(m.title, d.title ?? "") && authorMatches(m.author, d.author_name ?? [])) {
+      const pages = Number(d.number_of_pages_median);
       return {
         check: "valid",
         info: {
-          google_id: it.id,
-          cover_url: thumb ? thumb.replace(/^http:/, "https:") : undefined,
-          page_count: typeof v.pageCount === "number" ? v.pageCount : undefined,
+          cover_url: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : undefined,
+          page_count: Number.isFinite(pages) && pages > 0 ? pages : undefined,
         },
       };
     }
   }
   return { check: "invalid" };
-}
-
-async function checkOpenLibrary(m: BookMention): Promise<BookCheck> {
-  const url =
-    `https://openlibrary.org/search.json?title=${encodeURIComponent(m.title)}` +
-    `&limit=15&fields=title,author_name`;
-  const data = await fetchJson(url, 5000);
-  if (!data) return "unknown";
-  for (const d of data.docs ?? []) {
-    if (titlesMatch(m.title, d.title ?? "") && authorMatches(m.author, d.author_name ?? [])) {
-      return "valid";
-    }
-  }
-  return "invalid";
 }
 
 // Cache mémoire (par isolat) des vérifications définitives : évite de
@@ -305,13 +371,24 @@ async function verifyMention(m: BookMention): Promise<Lookup> {
   const olPromise = checkOpenLibrary(m);
   const g = await checkGoogleBooks(m);
   let result: Lookup;
-  if (g.check === "valid") {
+  if (g.check === "valid" && g.info?.cover_url && g.info?.page_count) {
     result = g;
     olPromise.catch(() => {}); // résultat ignoré
+  } else if (g.check === "valid") {
+    // Google a trouvé le livre mais sans couverture ou sans pages : Open Library complète.
+    const o = await olPromise;
+    result = {
+      check: "valid",
+      info: {
+        ...g.info,
+        cover_url: g.info?.cover_url ?? o.info?.cover_url,
+        page_count: g.info?.page_count ?? o.info?.page_count,
+      },
+    };
   } else {
     const o = await olPromise;
-    if (o === "valid") result = { check: "valid", info: g.info };
-    else if (g.check === "invalid" && o === "invalid") result = { check: "invalid" };
+    if (o.check === "valid") result = { check: "valid", info: o.info };
+    else if (g.check === "invalid" && o.check === "invalid") result = { check: "invalid" };
     else result = { check: "unknown" }; // au moins une source injoignable → on ne sanctionne pas
   }
   if (result.check !== "unknown") {
@@ -427,7 +504,7 @@ async function enforceRealBooks(
 
     const retry = await callOpenAIWithRetry(
       {
-        model: "gpt-4o",
+        model: MUSE_MODEL,
         messages: [...baseMessages, { role: "assistant", content: text }, { role: "system", content: warning }],
         max_tokens: 900,
         temperature: 0.3,
@@ -513,7 +590,9 @@ function parseMuseReply(raw: string): MuseReply | null {
       }))
       .filter((b: MuseBook) => b.title && b.author);
     return {
-      message: String(o.message ?? "").trim(),
+      // Les cartes livres s'affichent sous le texte : une accroche qui finit par
+      // « ces titres : » paraît coupée (et l'est vraiment si des livres sont retirés).
+      message: String(o.message ?? "").trim().replace(/\s*:\s*$/, "."),
       books: books.slice(0, 3),
       closing: String(o.closing ?? "").trim(),
     };
@@ -645,7 +724,8 @@ async function finalizeStructured(
   baseMessages: unknown[],
   locale: string,
   known: OwnedBook[],
-  userMessage: string
+  userMessage: string,
+  model: string = MUSE_MODEL
 ): Promise<Finalized> {
   const check = async (r: MuseReply) => {
     const results = await Promise.all(
@@ -692,7 +772,7 @@ async function finalizeStructured(
         "Refais ta réponse complète (même format JSON) sans eux : choisis des livres absents de toutes les listes du contexte, dont tu es certaine (titre ET auteur exacts), du bon genre, sans inventer le contenu. S'il n'y a aucun titre sûr, renvoie books vide et pose une question de précision dans message.";
       const retry = await callOpenAIWithRetry(
         {
-          model: "gpt-4o",
+          model,
           messages: [...baseMessages, { role: "assistant", content: JSON.stringify(current) }, { role: "system", content: warning }],
           max_tokens: 800,
           temperature: 0.3,
@@ -1447,7 +1527,7 @@ serve(async (req) => {
 
     const openaiResponse = await callOpenAIWithRetry(
       {
-        model: "gpt-4o",
+        model: MUSE_MODEL,
         messages,
         max_tokens: 800,
         temperature: 0.3,
@@ -1583,10 +1663,9 @@ serve(async (req) => {
           },
         ];
 
-        // gpt-4o pour la qualité des recos finales (aligné sur ai-suggest-books)
         const secondResponse = await callOpenAIWithRetry(
           {
-            model: giftGranted ? "gpt-4o" : "gpt-4o-mini",
+            model: MUSE_MODEL,
             messages: secondMessages,
             max_tokens: 900,
             temperature: 0.5,
@@ -1636,6 +1715,7 @@ serve(async (req) => {
           JSON.stringify({
             evt: "muse_metrics",
             ms: Date.now() - startedAt,
+            model: openaiData.model ?? MUSE_MODEL,
             ctx_ms: tContext,
             llm_ms: tLlm,
             ...fin.stats,

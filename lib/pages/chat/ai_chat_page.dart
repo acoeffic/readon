@@ -781,7 +781,7 @@ class _AiChatPageState extends State<AiChatPage> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              rec.pageCount != null
+                              (rec.pageCount ?? 0) > 0
                                   ? '${rec.author} · ${rec.pageCount} p.'
                                   : rec.author,
                               style: TextStyle(fontSize: 12, color: muted),
