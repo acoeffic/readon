@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.44.4";
+import { AI_QUALITY_MODEL, openaiChat } from "../_shared/openai.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
@@ -19,7 +20,7 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-// Chaque GÉNÉRATION déclenche une requête gpt-4o (coûteuse). On plafonne les
+// Chaque GÉNÉRATION déclenche une requête au modèle qualité (AI_QUALITY_MODEL). On plafonne les
 // utilisateurs gratuits comme pour ai-chat / summarize-passage. Premium =
 // illimité. Suivi via la table `ai_usage` (feature = "suggest_books").
 // Depuis le 28/10/2026 : seules les générations réelles comptent. Le feed
@@ -196,19 +197,14 @@ async function verifySuggestion(s: Suggestion): Promise<BookCheck> {
   }
 }
 
-async function callOpenAI(payload: unknown): Promise<Response> {
+async function callOpenAI(payload: { model: string } & Record<string, unknown>): Promise<Response> {
   let last: Response | null = null;
   for (let attempt = 0; attempt < 2; attempt++) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
     try {
-      const res = await fetch("https://api.openai.com/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${OPENAI_API_KEY}`,
-        },
-        body: JSON.stringify(payload),
+      const res = await openaiChat(OPENAI_API_KEY!, payload, {
+        fn: "ai-suggest-books",
         signal: controller.signal,
       });
       clearTimeout(timeout);
@@ -589,7 +585,7 @@ serve(async (req) => {
     if (toRead?.length) userContext += `Liste à lire (NE PAS recommander) :\n${formatSimpleBooks(toRead)}\n\n`;
 
     if (!userContext.trim()) {
-      // Bibliothèque vide : rien à personnaliser, on n'appelle pas gpt-4o.
+      // Bibliothèque vide : rien à personnaliser, on n'appelle pas l'IA.
       return jsonResponse({ suggestions: [] });
     }
 
@@ -613,7 +609,7 @@ serve(async (req) => {
         : `Rédige le champ "reason" en ${langName}. Donne le titre dans la langue de l'utilisateur s'il existe une édition officielle, sinon le titre original.`;
 
     const openaiResponse = await callOpenAI({
-      model: "gpt-4o",
+      model: AI_QUALITY_MODEL,
       messages: [
         { role: "system", content: `${SYSTEM_PROMPT}\n\n${localeRule}` },
         {
