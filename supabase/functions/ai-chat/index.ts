@@ -300,12 +300,16 @@ async function verifyMention(m: BookMention): Promise<Lookup> {
   const hit = verifyCache.get(key);
   if (hit && Date.now() - hit.at < VERIFY_TTL_MS) return hit.v;
 
+  // Google Books et Open Library interrogés EN PARALLÈLE : avant, Open Library
+  // n'était appelé qu'après l'échec de Google (jusqu'à +5 s sur un livre douteux).
+  const olPromise = checkOpenLibrary(m);
   const g = await checkGoogleBooks(m);
   let result: Lookup;
   if (g.check === "valid") {
     result = g;
+    olPromise.catch(() => {}); // résultat ignoré
   } else {
-    const o = await checkOpenLibrary(m);
+    const o = await olPromise;
     if (o === "valid") result = { check: "valid", info: g.info };
     else if (g.check === "invalid" && o === "invalid") result = { check: "invalid" };
     else result = { check: "unknown" }; // au moins une source injoignable → on ne sanctionne pas
@@ -541,10 +545,9 @@ const NO_SAFE_TITLE: Record<string, string> = {
 
 // Candidats réels du catalogue (tendances + listes curatées), hors livres
 // déjà connus du lecteur. Donné au modèle comme réservoir de titres fiables.
-async function buildCatalogContext(
-  supabase: ReturnType<typeof createClient>,
-  known: OwnedBook[]
-): Promise<string> {
+async function fetchCatalogRows(
+  supabase: ReturnType<typeof createClient>
+): Promise<any[]> {
   try {
     const [{ data: trending }, { data: lists }] = await Promise.all([
       supabase.from("trending_curated").select("title, author").eq("active", true).limit(60),
@@ -560,9 +563,20 @@ async function buildCatalogContext(
         .limit(400);
       listBooks = data ?? [];
     }
+    return [...(trending ?? []), ...listBooks];
+  } catch (e) {
+    console.error("fetchCatalogRows:", e);
+    return [];
+  }
+}
+
+// Filtrage (synchrone) des livres du catalogue déjà connus du lecteur. Séparé de
+// la lecture en base pour que celle-ci parte en parallèle du reste du contexte.
+function buildCatalogContext(rows: any[], known: OwnedBook[]): string {
+  try {
     const seen = new Set<string>();
     const pool: OwnedBook[] = [];
-    for (const b of [...(trending ?? []), ...listBooks]) {
+    for (const b of rows) {
       if (!b?.title || !b?.author) continue;
       const key = normTitle(b.title) + "|" + fold(b.author);
       if (seen.has(key)) continue;
@@ -664,6 +678,11 @@ async function finalizeStructured(
       console.warn(
         `Muse: livres rejetés → ${bad.map((x) => `"${x.b.title}" / ${x.b.author} (${x.reason})`).join(" | ")}`
       );
+    }
+    // Vitesse : on ne relance le modèle (≈ +5 à 8 s) que si AUCUN livre valide
+    // ne reste. S'il en reste au moins un, on retire simplement les fautifs
+    // (le prompt dit déjà « mieux vaut un seul bon choix que trois approximatifs »).
+    if (bad.length && bad.length === results.length) {
       const fmt = (reason: string) =>
         bad.filter((x) => x.reason === reason).map((x) => `"${x.b.title}" de ${x.b.author}`).join(" ; ");
       let warning = "ATTENTION, ta réponse est refusée. ";
@@ -1296,49 +1315,88 @@ serve(async (req) => {
       return jsonResponse({ error: "Message requis" }, 400);
     }
 
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("is_premium")
-      .eq("id", user.id)
-      .single();
+    // ------------------------------------------------------------------
+    // Vitesse : tout ce qui ne dépend pas d'une étape précédente part en
+    // parallèle (quota, contexte lecteur, catalogue, historique). Avant, ces
+    // ~12 requêtes s'enchaînaient une par une avant même d'appeler OpenAI.
+    // ------------------------------------------------------------------
+    const isNew = !!is_new_conversation;
+    const startOfMonth = new Date();
+    startOfMonth.setDate(1);
+    startOfMonth.setHours(0, 0, 0, 0);
 
-    const isPremium = profile?.is_premium === true;
-
-    if (!isPremium) {
-      const startOfMonth = new Date();
-      startOfMonth.setDate(1);
-      startOfMonth.setHours(0, 0, 0, 0);
-
+    const gatePromise = (async () => {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("is_premium")
+        .eq("id", user.id)
+        .single();
+      const premium = profile?.is_premium === true;
+      if (premium) return { isPremium: true, limitReached: false };
       const { data: convIds } = await supabase
         .from("ai_conversations")
         .select("id")
         .eq("user_id", user.id);
-
       const ids = (convIds ?? []).map((c: any) => c.id);
+      if (!ids.length) return { isPremium: false, limitReached: false };
+      const { count } = await supabase
+        .from("ai_messages")
+        .select("id", { count: "exact", head: true })
+        .in("conversation_id", ids)
+        .eq("role", "user")
+        .gte("created_at", startOfMonth.toISOString());
+      return { isPremium: false, limitReached: (count ?? 0) >= MAX_FREE_MONTHLY_MESSAGES };
+    })();
 
-      if (ids.length > 0) {
-        const { count } = await supabase
-          .from("ai_messages")
-          .select("id", { count: "exact", head: true })
-          .in("conversation_id", ids)
-          .eq("role", "user")
-          .gte("created_at", startOfMonth.toISOString());
+    // Conversation existante : vérif d'appartenance + 19 derniers messages
+    // (le message courant est ajouté localement, pas besoin de le relire).
+    const existingPromise = isNew
+      ? Promise.resolve({ ok: true, history: [] as any[] })
+      : Promise.all([
+          supabase
+            .from("ai_conversations")
+            .select("id")
+            .eq("id", conversation_id)
+            .eq("user_id", user.id)
+            .maybeSingle(),
+          supabase
+            .from("ai_messages")
+            .select("role, content")
+            .eq("conversation_id", conversation_id)
+            .order("created_at", { ascending: false })
+            .limit(19),
+        ]).then(([{ data: conv }, { data: hist }]) => ({
+          ok: !!conv,
+          history: hist ? [...hist].reverse() : [],
+        }));
 
-        if ((count ?? 0) >= MAX_FREE_MONTHLY_MESSAGES) {
-          return jsonResponse(
-            {
-              error: "limit_reached",
-              message:
-                "Tu as atteint la limite de 3 messages ce mois-ci. Abonne-toi pour une utilisation illimitée !",
-            },
-            403
-          );
-        }
-      }
+    const contextPromise = Promise.all([
+      buildUserContext(supabase, user.id),
+      buildPastRecommendations(supabase, user.id),
+      fetchOwnedBooks(supabase, user.id),
+      fetchPastRecs(supabase, user.id),
+      fetchCatalogRows(supabase),
+    ]);
+    // Évite un rejet non géré si on sort plus tôt (quota atteint, 404).
+    contextPromise.catch(() => {});
+    existingPromise.catch(() => {});
+
+    const gate = await gatePromise;
+    const isPremium = gate.isPremium;
+    if (gate.limitReached) {
+      return jsonResponse(
+        {
+          error: "limit_reached",
+          message:
+            "Tu as atteint la limite de 3 messages ce mois-ci. Abonne-toi pour une utilisation illimitée !",
+        },
+        403
+      );
     }
 
     let convId = conversation_id;
-    if (is_new_conversation) {
+    let history: any[] = [];
+    if (isNew) {
       const { data: conv, error: convError } = await supabase
         .from("ai_conversations")
         .insert({
@@ -1351,45 +1409,29 @@ serve(async (req) => {
       if (convError) throw convError;
       convId = conv.id;
     } else {
-      const { data: conv } = await supabase
-        .from("ai_conversations")
-        .select("id")
-        .eq("id", convId)
-        .eq("user_id", user.id)
-        .single();
-
-      if (!conv) {
+      const existing = await existingPromise;
+      if (!existing.ok) {
         return jsonResponse({ error: "Conversation non trouvée" }, 404);
       }
+      history = existing.history;
     }
 
-    await supabase.from("ai_messages").insert({
+    // Enregistré en parallèle de l'appel OpenAI ; attendu avant la réponse.
+    const userInsert = supabase.from("ai_messages").insert({
       conversation_id: convId,
       role: "user",
       content: message.trim(),
     });
 
-    const [baseContext, legacyPastRecs, owned, pastRecs] = await Promise.all([
-      buildUserContext(supabase, user.id),
-      buildPastRecommendations(supabase, user.id),
-      fetchOwnedBooks(supabase, user.id),
-      fetchPastRecs(supabase, user.id),
-    ]);
+    const [baseContext, legacyPastRecs, owned, pastRecs, catalogRows] = await contextPromise;
     // Livres à ne jamais reproposer : bibliothèque + déjà proposés par Muse.
     const known: OwnedBook[] = [...owned, ...pastRecs.excluded];
-    const catalog = await buildCatalogContext(supabase, known);
+    const catalog = buildCatalogContext(catalogRows, known);
     const context = [baseContext, pastRecs.summary || legacyPastRecs, catalog]
       .filter(Boolean)
       .join("\n\n");
-
-    // Les 20 DERNIERS messages (ordre décroissant + limit), remis en ordre chronologique.
-    const { data: historyDesc } = await supabase
-      .from("ai_messages")
-      .select("role, content")
-      .eq("conversation_id", convId)
-      .order("created_at", { ascending: false })
-      .limit(20);
-    const history = historyDesc ? [...historyDesc].reverse() : historyDesc;
+    history = [...history, { role: "user", content: message.trim() }];
+    const tContext = Date.now() - startedAt;
 
     const messages = [
       { role: "system", content: systemPrompt },
@@ -1428,6 +1470,7 @@ serve(async (req) => {
     }
 
     const openaiData = await openaiResponse.json();
+    const tLlm = Date.now() - startedAt;
     const firstChoice = openaiData.choices?.[0]?.message;
     let assistantMessage = firstChoice?.content ?? "";
 
@@ -1590,13 +1633,28 @@ serve(async (req) => {
         recBooks = fin.books;
         // Métriques exploitables dans les logs Supabase (filtrer sur "muse_metrics").
         console.log(
-          JSON.stringify({ evt: "muse_metrics", ms: Date.now() - startedAt, ...fin.stats })
+          JSON.stringify({
+            evt: "muse_metrics",
+            ms: Date.now() - startedAt,
+            ctx_ms: tContext,
+            llm_ms: tLlm,
+            ...fin.stats,
+          })
         );
       } else {
         // Réponse en texte libre (message déterministe, JSON illisible…) : filet historique.
         assistantMessage = await enforceRealBooks(assistantMessage, messages, locale, known, message);
       }
     }
+
+    // Le message utilisateur doit être enregistré avant celui de Muse (ordre).
+    const { error: userInsertError } = await userInsert;
+    if (userInsertError) console.error("ai-chat user message insert:", userInsertError);
+
+    const convTouch = supabase
+      .from("ai_conversations")
+      .update({ updated_at: new Date().toISOString() })
+      .eq("id", convId);
 
     const { data: insertedMsg } = await supabase
       .from("ai_messages")
@@ -1633,10 +1691,7 @@ serve(async (req) => {
       }
     }
 
-    await supabase
-      .from("ai_conversations")
-      .update({ updated_at: new Date().toISOString() })
-      .eq("id", convId);
+    await convTouch;
 
     return jsonResponse({
       conversation_id: convId,
