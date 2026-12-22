@@ -67,7 +67,7 @@ RÈGLES :
 FORMAT DE RÉPONSE (JSON uniquement) :
 [
   {
-    "title": "Titre exact du livre",
+    "title": "Titre exact du livre, tel qu'imprimé sur la couverture (sans numéro de tome ni nom de série ajouté)",
     "author": "Auteur exact",
     "reason": "Courte explication (1 phrase) du lien PRÉCIS avec les lectures de l'utilisateur"
   }
@@ -116,12 +116,32 @@ const normTitle = (s: string) =>
   norm(s).replace(/^(le|la|les|l|un|une|the|a|an|el|los|las) /, "");
 
 function titlesMatch(claimed: string, candidate: string): boolean {
-  const a = normTitle(claimed);
   const b = normTitle(candidate);
-  if (!a || !b) return false;
-  if (a === b) return true;
-  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
-  return short.length >= 8 && long.includes(short);
+  if (!b) return false;
+  return titleVariants(claimed).some((v) => {
+    const a = normTitle(v);
+    if (!a) return false;
+    if (a === b) return true;
+    const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+    return short.length >= 8 && long.includes(short);
+  });
+}
+
+// Les modèles récents écrivent souvent « Série, tome 1 : Sous-titre » alors que
+// les catalogues indexent « Série - Tome 1 - Sous-titre » ou le sous-titre
+// seul : on essaie le titre complet, le nom de série sans tome, et le
+// sous-titre.
+function titleVariants(title: string): string[] {
+  const t = String(title ?? "").trim();
+  const out = [t];
+  const tome = /[\s,.\-–—(]*\b(tome|t\.|vol\.?|volume|livre|book|band|tomo)\s*\d+\)?\s*$/i;
+  const colon = t.split(/\s*[:–—]\s+/);
+  if (colon.length > 1) {
+    out.push(colon[0].replace(tome, "").trim());
+    out.push(colon.slice(1).join(" ").trim());
+  }
+  out.push(t.replace(/[\s,.\-–—(]*\b(tome|t\.|vol\.?|volume|livre|book|band|tomo)\s*\d+\)?/i, "").trim());
+  return [...new Set(out)].filter((v) => v.length >= 3);
 }
 
 function authorTokens(author: string): string[] {
@@ -154,25 +174,33 @@ async function fetchJson(url: string, timeoutMs = 4000): Promise<any | null> {
 
 async function checkGoogleBooks(s: Suggestion): Promise<BookCheck> {
   const lastName = authorTokens(s.author).pop() ?? s.author;
-  const q = `intitle:"${s.title}" inauthor:"${lastName}"`;
-  let url =
-    `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}` +
-    `&maxResults=10&printType=books`;
-  if (GOOGLE_BOOKS_API_KEY) url += `&key=${GOOGLE_BOOKS_API_KEY}`;
-  const data = await fetchJson(url);
-  if (!data) return "unknown";
-  for (const it of data.items ?? []) {
-    const v = it.volumeInfo;
-    if (v && titlesMatch(s.title, v.title ?? "") && authorMatches(s.author, v.authors ?? [])) {
-      return "valid";
+  // Titre complet d'abord, puis au plus 2 variantes (série sans tome, sous-titre).
+  const queries = titleVariants(s.title).slice(0, 3);
+  let reached = false;
+  for (const title of queries) {
+    const q = `intitle:"${title}" inauthor:"${lastName}"`;
+    let url =
+      `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}` +
+      `&maxResults=10&printType=books`;
+    if (GOOGLE_BOOKS_API_KEY) url += `&key=${GOOGLE_BOOKS_API_KEY}`;
+    const data = await fetchJson(url);
+    if (!data) continue;
+    reached = true;
+    for (const it of data.items ?? []) {
+      const v = it.volumeInfo;
+      if (v && titlesMatch(s.title, v.title ?? "") && authorMatches(s.author, v.authors ?? [])) {
+        return "valid";
+      }
     }
   }
-  return "invalid";
+  return reached ? "invalid" : "unknown";
 }
 
 async function checkOpenLibrary(s: Suggestion): Promise<BookCheck> {
+  const variants = titleVariants(s.title);
+  const query = variants.length > 1 ? variants[1] : s.title;
   const url =
-    `https://openlibrary.org/search.json?title=${encodeURIComponent(s.title)}` +
+    `https://openlibrary.org/search.json?title=${encodeURIComponent(query)}` +
     `&limit=15&fields=title,author_name`;
   const data = await fetchJson(url, 5000);
   if (!data) return "unknown";
