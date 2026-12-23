@@ -20,6 +20,7 @@ import '../../services/native_paywall_service.dart';
 import '../curated_lists/create_custom_list_dialog.dart';
 import '../../widgets/constrained_content.dart';
 import '../../utils/amazon_affiliate.dart';
+import '../../widgets/amazon_disclosure.dart';
 
 class AiChatPage extends StatefulWidget {
   final int? conversationId;
@@ -1244,6 +1245,7 @@ class _AiChatPageState extends State<AiChatPage> {
                   ],
                 ),
               ),
+              const AmazonDisclosure(),
               const SizedBox(height: 12),
             ],
           ),

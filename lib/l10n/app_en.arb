@@ -1804,6 +1804,7 @@
   "bookSummary": "Book summary",
   "noDescriptionAvailable": "No summary available for this book.",
   "buyOnAmazon": "Buy on Amazon",
+  "amazonAffiliateDisclosure": "As an Amazon Associate I earn from qualifying purchases.",
   "requestToJoin": "Request to join",
   "joinRequestSent": "Request sent!",
   "joinRequestPending": "Request pending…",

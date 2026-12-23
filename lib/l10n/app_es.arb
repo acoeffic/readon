@@ -1766,6 +1766,7 @@
   "bookSummary": "Resumen del libro",
   "noDescriptionAvailable": "No hay resumen disponible para este libro.",
   "buyOnAmazon": "Comprar en Amazon",
+  "amazonAffiliateDisclosure": "En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables.",
   "requestToJoin": "Solicitar unirse",
   "joinRequestSent": "Solicitud enviada!",
   "joinRequestPending": "Solicitud pendiente…",

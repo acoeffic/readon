@@ -50,6 +50,7 @@ import 'scan_book_cover_page.dart';
 import 'scan_bookshelf_page.dart';
 import '../../services/google_books_service.dart';
 import 'reading_sheet_share_service.dart';
+import '../../widgets/amazon_disclosure.dart';
 
 class UserBooksPage extends StatefulWidget {
   const UserBooksPage({super.key});
@@ -2212,6 +2213,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
                     ),
                   ),
                 ),
+                const AmazonDisclosure(textAlign: TextAlign.start),
                 const SizedBox(height: 8),
                 GestureDetector(
                   onTap: _openBookstoreLink,

@@ -3343,6 +3343,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get buyOnAmazon => 'Buy on Amazon';
 
   @override
+  String get amazonAffiliateDisclosure =>
+      'As an Amazon Associate I earn from qualifying purchases.';
+
+  @override
   String get requestToJoin => 'Request to join';
 
   @override
@@ -4906,6 +4910,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingReminderNone => 'No reminder';
+
+  @override
+  String get onboardingBookInHandQuestion => 'Got your book with you?';
+
+  @override
+  String get onboardingBookInHandHint =>
+      '5 minutes is enough to get started. If not, we’ll remind you at the right time.';
+
+  @override
+  String get onboardingBookInHandYes => 'Yes, read 5 minutes';
+
+  @override
+  String onboardingBookInHandNo(String slot) {
+    return 'No, remind me ($slot)';
+  }
+
+  @override
+  String onboardingRemindMeAt(String slot) {
+    return 'Remind me: $slot';
+  }
+
+  @override
+  String get firstSessionRetryTitle => 'Don’t have your book with you?';
+
+  @override
+  String get firstSessionRetryBody =>
+      'No problem. Pick when you’ll read and we’ll remind you.';
+
+  @override
+  String get firstSessionRetryNotifBody =>
+      '5 minutes of reading? Your book is waiting.';
 
   @override
   String get onboardingReminderNotifTitle => 'Time to read 📖';

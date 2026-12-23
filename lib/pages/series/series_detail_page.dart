@@ -9,6 +9,7 @@ import '../../utils/amazon_affiliate.dart';
 import '../../widgets/cached_book_cover.dart';
 import '../../widgets/constrained_content.dart';
 import '../books/user_books_page.dart';
+import '../../widgets/amazon_disclosure.dart';
 
 /// Une série : progression, prochain tome, liste ordonnée des tomes (avec les
 /// tomes manquants en filigrane).
@@ -387,6 +388,7 @@ class _SeriesDetailPageState extends State<SeriesDetailPage> {
               ],
             ),
           ),
+      if (missing.isNotEmpty) const AmazonDisclosure(),
     ];
   }
 

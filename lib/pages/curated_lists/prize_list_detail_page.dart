@@ -16,6 +16,7 @@ import '../../utils/amazon_affiliate.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../bookstores/nearby_bookstores_page.dart';
 import 'create_custom_list_dialog.dart';
+import '../../widgets/amazon_disclosure.dart';
 
 class PrizeListDetailPage extends StatefulWidget {
   final PrizeList prizeList;
@@ -287,6 +288,7 @@ class _PrizeListDetailPageState extends State<PrizeListDetailPage> {
                   ],
                 ),
               ),
+              const AmazonDisclosure(),
               const SizedBox(height: 12),
             ],
           ),

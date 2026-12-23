@@ -6082,6 +6082,12 @@ abstract class AppLocalizations {
   /// **'Acheter sur Amazon'**
   String get buyOnAmazon;
 
+  /// No description provided for @amazonAffiliateDisclosure.
+  ///
+  /// In fr, this message translates to:
+  /// **'En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.'**
+  String get amazonAffiliateDisclosure;
+
   /// No description provided for @requestToJoin.
   ///
   /// In fr, this message translates to:
@@ -8787,6 +8793,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Sans rappel'**
   String get onboardingReminderNone;
+
+  /// No description provided for @onboardingBookInHandQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu as ton livre sous la main ?'**
+  String get onboardingBookInHandQuestion;
+
+  /// No description provided for @onboardingBookInHandHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'5 minutes suffisent pour démarrer. Sinon, on te le rappelle au bon moment.'**
+  String get onboardingBookInHandHint;
+
+  /// No description provided for @onboardingBookInHandYes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, je lis 5 minutes'**
+  String get onboardingBookInHandYes;
+
+  /// No description provided for @onboardingBookInHandNo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non, rappelle-moi ({slot})'**
+  String onboardingBookInHandNo(String slot);
+
+  /// No description provided for @onboardingRemindMeAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappelle-moi : {slot}'**
+  String onboardingRemindMeAt(String slot);
+
+  /// No description provided for @firstSessionRetryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas ton livre sous la main ?'**
+  String get firstSessionRetryTitle;
+
+  /// No description provided for @firstSessionRetryBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de souci. Choisis quand tu liras, on te le rappellera.'**
+  String get firstSessionRetryBody;
+
+  /// No description provided for @firstSessionRetryNotifBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'5 minutes de lecture ? Ton livre t’attend.'**
+  String get firstSessionRetryNotifBody;
 
   /// No description provided for @onboardingReminderNotifTitle.
   ///

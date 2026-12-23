@@ -74,6 +74,10 @@ class AmazonAffiliate {
         (host: 'www.amazon.fr', tag: affiliateTag);
   }
 
+  /// Vrai si les liens de l'appareil portent un tag affilié (et donc si la
+  /// mention Partenaire Amazon doit être affichée, cf. `AmazonDisclosure`).
+  static bool get isAffiliateStore => _store.tag != null;
+
   /// Construit l'URL Amazon affiliée pour un livre.
   ///
   /// On cherche TOUJOURS par titre + auteur : `/s?k=<title author>&i=stripbooks`.

@@ -3367,6 +3367,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get buyOnAmazon => 'Acquista su Amazon';
 
   @override
+  String get amazonAffiliateDisclosure =>
+      'In qualità di Affiliato Amazon io ricevo un guadagno dagli acquisti idonei.';
+
+  @override
   String get requestToJoin => 'Chiedi di unirti';
 
   @override
@@ -4941,6 +4945,38 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get onboardingReminderNone => 'Senza promemoria';
+
+  @override
+  String get onboardingBookInHandQuestion =>
+      'Hai il tuo libro a portata di mano?';
+
+  @override
+  String get onboardingBookInHandHint =>
+      'Bastano 5 minuti per iniziare. Altrimenti te lo ricordiamo al momento giusto.';
+
+  @override
+  String get onboardingBookInHandYes => 'Sì, leggo 5 minuti';
+
+  @override
+  String onboardingBookInHandNo(String slot) {
+    return 'No, ricordamelo ($slot)';
+  }
+
+  @override
+  String onboardingRemindMeAt(String slot) {
+    return 'Ricordamelo: $slot';
+  }
+
+  @override
+  String get firstSessionRetryTitle => 'Non hai il libro a portata di mano?';
+
+  @override
+  String get firstSessionRetryBody =>
+      'Nessun problema. Scegli quando leggerai e te lo ricorderemo.';
+
+  @override
+  String get firstSessionRetryNotifBody =>
+      '5 minuti di lettura? Il tuo libro ti aspetta.';
 
   @override
   String get onboardingReminderNotifTitle => 'È ora di leggere 📖';

@@ -10,6 +10,7 @@ import '../services/suggestions_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/amazon_affiliate.dart';
 import 'cached_book_cover.dart';
+import 'amazon_disclosure.dart';
 
 class SuggestionCard extends StatelessWidget {
   final BookSuggestion suggestion;
@@ -280,6 +281,7 @@ class SuggestionCard extends StatelessWidget {
                   minimumSize: const Size(double.infinity, 48),
                 ),
               ),
+              const AmazonDisclosure(),
             ],
           ),
         ),
