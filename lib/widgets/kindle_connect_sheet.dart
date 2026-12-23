@@ -20,6 +20,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../l10n/app_localizations.dart';
 import '../pages/profile/kindle_login_page.dart';
 import '../services/kindle_auto_sync_service.dart';
+import '../services/kindle_webview_service.dart';
+import '../services/premium_offer_service.dart';
 import '../theme/app_theme.dart';
 
 const _kDismissedKey = 'kindle_connect_suggested';
@@ -75,11 +77,14 @@ Future<bool> maybeShowKindleConnectSheet(BuildContext context) async {
   );
 
   if (connect == true && context.mounted) {
-    await Navigator.of(context).push(
+    final result = await Navigator.of(context).push<KindleReadingData>(
       MaterialPageRoute(
         builder: (_) => const KindleLoginPage(source: 'post_session_sheet'),
       ),
     );
+    if (result != null && context.mounted) {
+      await PremiumOfferService.maybeOfferAfterKindleConnect(context);
+    }
   }
 
   return true;

@@ -297,6 +297,7 @@ class _AllBadgesPageState extends State<AllBadgesPage> {
                     _PremiumBanner(
                       onTap: () => NativePaywallService.present(
                         context,
+                        trigger: 'badges_banner',
                         highlightedFeature: Feature.premiumBadges,
                       ),
                     ),
@@ -1159,6 +1160,7 @@ class _BadgeCard extends StatelessWidget {
                 Navigator.pop(context);
                 NativePaywallService.present(
                   context,
+                  trigger: 'badge_detail',
                   highlightedFeature: Feature.premiumBadges,
                 );
               },

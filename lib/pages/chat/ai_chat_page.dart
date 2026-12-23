@@ -525,6 +525,7 @@ class _AiChatPageState extends State<AiChatPage> {
               child: ElevatedButton(
                 onPressed: () => NativePaywallService.present(
                   context,
+                  trigger: 'muse_limit',
                   highlightedFeature: Feature.aiChat,
                 ),
                 style: ElevatedButton.styleFrom(
@@ -606,6 +607,7 @@ class _AiChatPageState extends State<AiChatPage> {
             child: ElevatedButton(
               onPressed: () => NativePaywallService.present(
                 context,
+                trigger: 'muse_limit',
                 highlightedFeature: Feature.aiChat,
               ),
               style: ElevatedButton.styleFrom(

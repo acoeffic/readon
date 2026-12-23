@@ -2679,6 +2679,12 @@
   "ffPremFreezeHistory": "Freeze + history",
   "ffPremAdvancedReactions": "Custom emojis",
   "ffPremReadingSheet": "Unlimited",
+  "ffTitleShelfScan": "Bookshelf scan",
+  "ffDescShelfScan": "Photograph your shelves to fill your library",
+  "ffFreeShelfScan": "2/month",
+  "ffPremShelfScan": "60/month",
+  "kindlePremiumOffer": "Your Kindle is connected. With Premium, it syncs by itself every time you open the app.",
+  "shelfScanLastFree": "That was your last free scan this month. With Premium, you can scan up to 60 shelves a month.",
   "priceSlashYear": "{price}/year",
   "@priceSlashYear": {
     "placeholders": { "price": { "type": "String" } }

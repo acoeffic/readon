@@ -2665,6 +2665,12 @@
   "ffPremFreezeHistory": "Freeze + historial",
   "ffPremAdvancedReactions": "Emojis personalizados",
   "ffPremReadingSheet": "Ilimitada",
+  "ffTitleShelfScan": "Escaneo de estantería",
+  "ffDescShelfScan": "Fotografía tus estanterías para llenar tu biblioteca",
+  "ffFreeShelfScan": "2/mes",
+  "ffPremShelfScan": "60/mes",
+  "kindlePremiumOffer": "Tu Kindle está conectado. Con Premium, se sincroniza solo cada vez que abres la app.",
+  "shelfScanLastFree": "Era tu último escaneo gratuito del mes. Con Premium, puedes escanear hasta 60 estanterías al mes.",
   "priceSlashYear": "{price}/año",
   "@priceSlashYear": {
     "placeholders": { "price": { "type": "String" } }

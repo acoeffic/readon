@@ -113,6 +113,7 @@ class _AddToListSheetState extends State<AddToListSheet> {
     if (!isPremium && _lists.length >= FeatureFlags.maxFreeCustomLists) {
       showPremiumUpsellSheet(
         context,
+        trigger: 'list_limit',
         feature: Feature.customLists,
         customMessage: AppLocalizations.of(context)
             .listLimitMessage(FeatureFlags.maxFreeCustomLists),

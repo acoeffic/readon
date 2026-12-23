@@ -113,6 +113,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
     final l = AppLocalizations.of(context);
     showPremiumUpsellSheet(
       context,
+      trigger: 'group_limit',
       feature: Feature.customLists,
       customMessage: l.groupLimitMessage(FeatureFlags.maxFreeGroups),
     );

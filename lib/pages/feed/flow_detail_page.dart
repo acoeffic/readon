@@ -517,6 +517,7 @@ class _FlowDetailPageState extends State<FlowDetailPage> {
             GestureDetector(
               onTap: () => NativePaywallService.present(
                 context,
+                trigger: 'flow_freeze',
                 highlightedFeature: Feature.flowManualFreeze,
               ),
               child: Container(
@@ -742,6 +743,7 @@ class _FlowDetailPageState extends State<FlowDetailPage> {
           child: GestureDetector(
             onTap: () => NativePaywallService.present(
               context,
+              trigger: 'flow_history',
               highlightedFeature: Feature.flowHistory,
             ),
             child: Container(

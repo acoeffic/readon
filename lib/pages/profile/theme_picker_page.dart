@@ -58,6 +58,7 @@ class ThemePickerPage extends StatelessWidget {
                       if (locked) {
                         await NativePaywallService.present(
                           context,
+                          trigger: 'theme_picker',
                           highlightedFeature: Feature.customThemes,
                         );
                         return;

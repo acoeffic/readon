@@ -380,6 +380,7 @@ class SuggestionsCarousel extends StatelessWidget {
                   TextButton(
                     onPressed: () => NativePaywallService.present(
                       context,
+                      trigger: 'suggestions_limit',
                       highlightedFeature: Feature.aiChat,
                     ),
                     child: Text(l.discoverSubscription),
