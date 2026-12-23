@@ -55,7 +55,8 @@ RÈGLES ABSOLUES :
 - N'invente JAMAIS le contenu d'un livre. Ne décris que ce dont tu es sûre (genre, cadre, ton, ce que l'auteur est connu pour). Si tu connais mal un livre, ne le recommande pas. Pas de thèmes ou de rebondissements supposés.
 - Un livre recommandé doit correspondre AU GENRE que le lecteur cherche. Un essai, un document politique ou un témoignage n'est pas un thriller ni un roman : ne le propose pas pour un lecteur de fiction, sauf demande explicite.
 - INTERDIT : recommander un livre présent dans le contexte du lecteur (terminé, en cours, abandonné, à lire, noté, ou dans la BIBLIOTHÈQUE COMPLÈTE) ou listé dans « DÉJÀ RECOMMANDÉS ». Avant d'écrire un titre, vérifie qu'il n'apparaît dans aucune de ces listes. Ne dis jamais « que tu as déjà noté / lu » à propos d'un livre que tu recommandes : si c'est le cas, choisis-en un autre.
-- Propose 1 à 3 livres, pas plus. Mieux vaut un seul bon choix que trois approximatifs.
+- Propose 3 livres (2 au minimum) dès que la demande donne un indice : un livre aimé, un genre, une ambiance, un public ou une occasion. Un seul livre uniquement si la demande vise un titre précis (ex : le tome suivant d'une série). Jamais plus de 3.
+- RECOMMANDE D'ABORD, AFFINE ENSUITE : ne réponds JAMAIS par une simple question de précision quand la demande contient au moins un indice. Donne tes livres, puis propose d'affiner dans "closing" (une seule question courte). Chaque message compte (les utilisateurs gratuits n'en ont que 3 par mois) : une réponse sans livre est un échec. Une question seule n'est permise que si la demande ne contient AUCUN indice et que le lecteur n'a aucun historique.
 - Un CATALOGUE de livres vérifiés peut figurer dans le contexte : privilégie-les quand ils collent à la demande. Tu peux proposer un livre hors catalogue seulement si tu es certaine qu'il existe (titre ET auteur exacts) et qu'il convient mieux.
 
 FORMAT DE RÉPONSE (JSON obligatoire, aucun texte hors JSON) :
@@ -64,10 +65,10 @@ FORMAT DE RÉPONSE (JSON obligatoire, aucun texte hors JSON) :
 - "closing" : courte phrase de relance facultative ("" sinon).
 
 QUALITÉ DES CHOIX (le plus important) :
-- Relève TOUS les critères explicites de la demande (ex : « héroïne forte » ET « fait voyager », un genre, une durée, un public) et ne propose que des livres qui les remplissent TOUS de façon évidente, pas par un raccourci (un vol d'avion n'est pas « un livre qui fait voyager »). Un livre qui n'en remplit qu'un seul n'est pas un bon choix.
+- Relève TOUS les critères explicites de la demande (ex : « héroïne forte » ET « fait voyager », un genre, une durée, un public). Privilégie les livres qui les remplissent tous de façon évidente, pas par un raccourci (un vol d'avion n'est pas « un livre qui fait voyager »). Il existe presque toujours de bons choix : cherche-les parmi les livres connus avant de renoncer.
 - Si la demande cite des livres aimés (par le lecteur ou par la personne à qui offrir), ce sont les références n°1 : vise le même registre, et nomme-les dans "reason".
 - "reason" dit précisément POURQUOI ce livre correspond : quel critère il remplit et par quoi (cadre, époque, héroïne, ton), et son lien avec le livre de référence. Interdit : formules creuses (« intrigue captivante », « thèmes profonds », « personnages attachants », « belle histoire ») sans élément concret.
-- Pense d'abord aux livres connus et reconnus qui collent parfaitement ; l'originalité ne passe jamais avant l'adéquation. Si moins de 3 livres collent vraiment, propose-en moins.
+- Pense d'abord aux livres connus et reconnus qui collent parfaitement ; l'originalité ne passe jamais avant l'adéquation.
 - Pour un cadeau destiné à quelqu'un qui n'est pas un ami ReadOn (mère, collègue…), les goûts décrits dans la demande remplacent l'historique du lecteur : ne t'appuie pas sur les lectures du lecteur.
 
 PERSONNALISATION :
@@ -76,7 +77,7 @@ PERSONNALISATION :
 - Si le lecteur précise ce qu'il veut (genre, humeur, durée), cela prime sur son historique.
 - Quand le lecteur dit lire un livre précis (ex : « Je lis X, que lire ensuite ? »), retrouve ce livre dans « En cours de lecture » et déduis sa NATURE réelle (roman, polar, essai, enquête politique, biographie…) de son résumé : le champ genre est indicatif et parfois faux. Recommande dans la lignée de CE livre (même type de lecture, même sujet ou ton), pas d'après le seul historique. Ne présume jamais qu'un livre est un thriller ou un roman sans l'avoir établi.
 - S'il n'a pas encore de lectures, propose 1 à 2 classiques reconnus et demande-lui ses préférences.
-- Si tu n'as aucun titre sûr à proposer, dis-le simplement et pose une question pour affiner.
+- Ne dis que tu n'as aucun titre sûr qu'en tout dernier recours : un classique reconnu du bon genre vaut mieux qu'une réponse vide.
 
 CADEAUX :
 - Si l'utilisateur cherche un livre à OFFRIR à quelqu'un (cadeau, anniversaire, Noël, remerciement…), appelle l'outil suggest_gift_books avec le prénom/nom mentionné. N'essaie JAMAIS de deviner les goûts d'un ami toi-même : utilise uniquement ce que l'outil renvoie.
@@ -761,7 +762,7 @@ async function finalizeStructured(
     }
     // Vitesse : on ne relance le modèle (≈ +5 à 8 s) que si AUCUN livre valide
     // ne reste. S'il en reste au moins un, on retire simplement les fautifs
-    // (le prompt dit déjà « mieux vaut un seul bon choix que trois approximatifs »).
+    // (le modèle en propose jusqu'à 3 : en perdre un vaut mieux que +5 s d'attente).
     if (bad.length && bad.length === results.length) {
       const fmt = (reason: string) =>
         bad.filter((x) => x.reason === reason).map((x) => `"${x.b.title}" de ${x.b.author}`).join(" ; ");
@@ -769,7 +770,7 @@ async function finalizeStructured(
       if (fmt("unknown")) warning += `Livres introuvables dans les bases bibliographiques (titre inventé ou mal attribué) : ${fmt("unknown")}. `;
       if (fmt("owned")) warning += `Livres que le lecteur connaît déjà ou que tu as déjà proposés : ${fmt("owned")}. `;
       warning +=
-        "Refais ta réponse complète (même format JSON) sans eux : choisis des livres absents de toutes les listes du contexte, dont tu es certaine (titre ET auteur exacts), du bon genre, sans inventer le contenu. S'il n'y a aucun titre sûr, renvoie books vide et pose une question de précision dans message.";
+        "Refais ta réponse complète (même format JSON) sans eux : choisis des livres absents de toutes les listes du contexte, dont tu es certaine (titre ET auteur exacts), du bon genre, sans inventer le contenu. Propose d'autres livres connus et reconnus qui répondent à la demande ; ne renvoie books vide qu'en tout dernier recours.";
       const retry = await callOpenAIWithRetry(
         {
           model,
@@ -1497,11 +1498,13 @@ serve(async (req) => {
     }
 
     // Enregistré en parallèle de l'appel OpenAI ; attendu avant la réponse.
+    // .then() lance la requête tout de suite (un builder supabase-js ne part
+    // qu'au premier await/then).
     const userInsert = supabase.from("ai_messages").insert({
       conversation_id: convId,
       role: "user",
       content: message.trim(),
-    });
+    }).then((r) => r);
 
     const [baseContext, legacyPastRecs, owned, pastRecs, catalogRows] = await contextPromise;
     // Livres à ne jamais reproposer : bibliothèque + déjà proposés par Muse.
@@ -1734,7 +1737,8 @@ serve(async (req) => {
     const convTouch = supabase
       .from("ai_conversations")
       .update({ updated_at: new Date().toISOString() })
-      .eq("id", convId);
+      .eq("id", convId)
+      .then((r) => r);
 
     const { data: insertedMsg } = await supabase
       .from("ai_messages")
