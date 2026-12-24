@@ -9247,7 +9247,7 @@ abstract class AppLocalizations {
   /// No description provided for @ffDescReadingSheet.
   ///
   /// In fr, this message translates to:
-  /// **'Génère une fiche de lecture structurée à partir de toutes tes annotations'**
+  /// **'Une fiche pour chaque livre terminé, à partir de 3 questions ou de tes passages'**
   String get ffDescReadingSheet;
 
   /// No description provided for @ffFreeBasic.
@@ -11984,6 +11984,168 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Fiche copiée dans le presse-papier'**
   String get rsCopied;
+
+  /// No description provided for @recapCardTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garde une trace de ce livre'**
+  String get recapCardTitle;
+
+  /// No description provided for @recapCardBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponds à 3 questions, à l\'écrit ou à la voix. Muse en fait ta fiche et te rappelle l\'essentiel plus tard.'**
+  String get recapCardBody;
+
+  /// No description provided for @recapFirstFree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Première fiche offerte'**
+  String get recapFirstFree;
+
+  /// No description provided for @recapStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer ma fiche'**
+  String get recapStart;
+
+  /// No description provided for @recapView.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir ma fiche'**
+  String get recapView;
+
+  /// No description provided for @recapQuestion1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si tu racontais ce livre à un ami, tu dirais quoi ?'**
+  String get recapQuestion1;
+
+  /// No description provided for @recapQuestion2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quel moment ou quelle idée t\'a le plus marqué ?'**
+  String get recapQuestion2;
+
+  /// No description provided for @recapQuestion3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qu\'est-ce que tu aimerais ne pas oublier ?'**
+  String get recapQuestion3;
+
+  /// No description provided for @recapAnswerHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quelques phrases suffisent'**
+  String get recapAnswerHint;
+
+  /// No description provided for @recapDictate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répondre à la voix'**
+  String get recapDictate;
+
+  /// No description provided for @recapStopDictation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêter'**
+  String get recapStopDictation;
+
+  /// No description provided for @recapNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivant'**
+  String get recapNext;
+
+  /// No description provided for @recapSkip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer'**
+  String get recapSkip;
+
+  /// No description provided for @recapBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour'**
+  String get recapBack;
+
+  /// No description provided for @recapGenerating.
+  ///
+  /// In fr, this message translates to:
+  /// **'Muse rédige ta fiche…'**
+  String get recapGenerating;
+
+  /// No description provided for @recapTooShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dis-en un peu plus : une phrase ou deux suffisent.'**
+  String get recapTooShort;
+
+  /// No description provided for @recapError.
+  ///
+  /// In fr, this message translates to:
+  /// **'La fiche n\'a pas pu être créée. Tes réponses sont conservées, réessaie.'**
+  String get recapError;
+
+  /// No description provided for @recapVoiceError.
+  ///
+  /// In fr, this message translates to:
+  /// **'La dictée n\'a pas fonctionné. Réessaie ou écris ta réponse.'**
+  String get recapVoiceError;
+
+  /// No description provided for @recapEditAnswers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier mes réponses'**
+  String get recapEditAnswers;
+
+  /// No description provided for @recapReminderToggle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Me rappeler l\'essentiel'**
+  String get recapReminderToggle;
+
+  /// No description provided for @recapReminderDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans une semaine, puis dans un mois'**
+  String get recapReminderDetail;
+
+  /// No description provided for @recapReminderDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorise les notifications de LexDay dans les réglages du téléphone.'**
+  String get recapReminderDenied;
+
+  /// No description provided for @recapReminderTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu te souviens de « {title} » ?'**
+  String recapReminderTitle(String title);
+
+  /// No description provided for @reminderChannelBookRecap.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappels de tes fiches'**
+  String get reminderChannelBookRecap;
+
+  /// No description provided for @reminderChannelBookRecapDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'essentiel d\'un livre terminé, une semaine et un mois après'**
+  String get reminderChannelBookRecapDesc;
+
+  /// No description provided for @sheetQuotes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Citations marquantes'**
+  String get sheetQuotes;
+
+  /// No description provided for @ffFreeReadingSheet.
+  ///
+  /// In fr, this message translates to:
+  /// **'1 offerte'**
+  String get ffFreeReadingSheet;
 }
 
 class _AppLocalizationsDelegate

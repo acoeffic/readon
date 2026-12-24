@@ -172,7 +172,7 @@ class FeatureFlags {
       case Feature.advancedReactions:
         return l.ffFreeLikes;
       case Feature.readingSheet:
-        return l.ffFreeUnavailable;
+        return l.ffFreeReadingSheet;
       case Feature.shelfScan:
         return l.ffFreeShelfScan;
     }

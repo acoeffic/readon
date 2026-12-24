@@ -2645,7 +2645,7 @@
   "ffDescCustomLists": "Crea tus propias listas de lectura personalizadas",
   "ffDescAiChat": "Chatea con Muse para obtener recomendaciones de libros personalizadas",
   "ffDescAiSummary": "Resume tus pasajes anotados con un toque gracias a la IA",
-  "ffDescReadingSheet": "Genera una ficha de lectura estructurada a partir de todas tus anotaciones",
+  "ffDescReadingSheet": "Una ficha para cada libro terminado, a partir de 3 preguntas o de tus pasajes",
   "ffFreeBasic": "Básicas",
   "ffFreeLocked": "Bloqueadas",
   "ffFreeAiChat": "3 msj/mes",
@@ -4037,5 +4037,39 @@
       }
     }
   },
-  "rsCopied": "Ficha copiada al portapapeles"
+  "rsCopied": "Ficha copiada al portapapeles",
+  "recapCardTitle": "Guarda un recuerdo de este libro",
+  "recapCardBody": "Responde a 3 preguntas, por escrito o con la voz. Muse crea tu ficha y te recuerda lo esencial más adelante.",
+  "recapFirstFree": "Primera ficha gratis",
+  "recapStart": "Crear mi ficha",
+  "recapView": "Ver mi ficha",
+  "recapQuestion1": "Si le contaras este libro a un amigo, ¿qué le dirías?",
+  "recapQuestion2": "¿Qué momento o idea te marcó más?",
+  "recapQuestion3": "¿Qué te gustaría no olvidar?",
+  "recapAnswerHint": "Bastan unas frases",
+  "recapDictate": "Responder con la voz",
+  "recapStopDictation": "Detener",
+  "recapNext": "Siguiente",
+  "recapSkip": "Omitir",
+  "recapBack": "Atrás",
+  "recapGenerating": "Muse está escribiendo tu ficha…",
+  "recapTooShort": "Cuenta un poco más: bastan una o dos frases.",
+  "recapError": "No se pudo crear la ficha. Tus respuestas están guardadas, inténtalo de nuevo.",
+  "recapVoiceError": "El dictado no funcionó. Inténtalo de nuevo o escribe tu respuesta.",
+  "recapEditAnswers": "Editar mis respuestas",
+  "recapReminderToggle": "Recordarme lo esencial",
+  "recapReminderDetail": "En una semana y luego en un mes",
+  "recapReminderDenied": "Permite las notificaciones de LexDay en los ajustes del teléfono.",
+  "recapReminderTitle": "¿Te acuerdas de «{title}»?",
+  "@recapReminderTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderChannelBookRecap": "Recordatorios de tus fichas",
+  "reminderChannelBookRecapDesc": "Lo esencial de un libro terminado, una semana y un mes después",
+  "sheetQuotes": "Citas destacadas",
+  "ffFreeReadingSheet": "1 gratis"
 }

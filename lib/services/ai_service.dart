@@ -232,6 +232,62 @@ class AiService {
     }
   }
 
+  /// Fiche de fin de livre à partir des réponses du lecteur (Edge Function
+  /// `book-recap`). Premium, première fiche offerte : le serveur tranche et
+  /// lève [AiPremiumRequiredException] au-delà.
+  Future<ReadingSheet> generateBookRecap(
+    int bookId,
+    List<ReaderAnswer> answers,
+  ) async {
+    final data = await _invokeBookRecap({
+      'book_id': bookId,
+      'answers': [for (final a in answers) a.toJson()],
+    });
+    return ReadingSheet.fromJson(
+      data['reading_sheet'] as Map<String, dynamic>,
+      generatedAt: DateTime.now(),
+    );
+  }
+
+  /// Transcrit une réponse dictée. L'audio n'est pas conservé.
+  Future<String> transcribeRecapAnswer(List<int> audio) async {
+    final data = await _invokeBookRecap({
+      'action': 'transcribe',
+      'audio_base64': base64Encode(audio),
+    });
+    return data['text'] as String? ?? '';
+  }
+
+  /// `true` si le compte a déjà utilisé sa fiche de fin de livre offerte.
+  Future<bool> hasUsedFreeBookRecap() async {
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId == null) return false;
+    final rows = await _supabase
+        .from('ai_usage')
+        .select('id')
+        .eq('user_id', userId)
+        .eq('feature', 'book_recap')
+        .limit(1);
+    return rows.isNotEmpty;
+  }
+
+  Future<Map<String, dynamic>> _invokeBookRecap(
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final response = await _supabase.functions
+          .invoke('book-recap', body: body)
+          .timeout(const Duration(seconds: 60));
+      final data = _parseResponse(response.data);
+      if (data.containsKey('error')) _throwFromErrorData(data);
+      return data;
+    } on FunctionException catch (e) {
+      final details = e.details;
+      if (details is Map<String, dynamic>) _throwFromErrorData(details);
+      throw Exception('book-recap: ${e.status}');
+    }
+  }
+
   /// Récupère la fiche de lecture en cache (stockée dans user_books).
   /// Retourne null si aucune fiche n'a été générée.
   Future<ReadingSheet?> getCachedReadingSheet(int bookId) async {

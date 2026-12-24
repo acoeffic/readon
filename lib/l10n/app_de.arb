@@ -1523,7 +1523,7 @@
   "ffDescCustomLists": "Erstelle deine eigenen Leselisten",
   "ffDescAiChat": "Chatte mit Muse für persönliche Buchempfehlungen",
   "ffDescAiSummary": "Fasse deine markierten Passagen mit einem Tipp per KI zusammen",
-  "ffDescReadingSheet": "Erstelle eine strukturierte Lesenotiz aus allen deinen Notizen",
+  "ffDescReadingSheet": "Eine Lesenotiz für jedes beendete Buch, aus 3 Fragen oder deinen Passagen",
   "ffFreeBasic": "Basis",
   "ffFreeLocked": "Gesperrt",
   "ffFreeAiChat": "3 Nachr./Monat",
@@ -2759,5 +2759,39 @@
       }
     }
   },
-  "rsCopied": "Protokoll in die Zwischenablage kopiert"
+  "rsCopied": "Protokoll in die Zwischenablage kopiert",
+  "recapCardTitle": "Halte fest, was bleibt",
+  "recapCardBody": "Beantworte 3 Fragen, schriftlich oder per Sprache. Muse macht daraus deine Lesenotiz und erinnert dich später an das Wichtigste.",
+  "recapFirstFree": "Erste Lesenotiz gratis",
+  "recapStart": "Lesenotiz erstellen",
+  "recapView": "Lesenotiz ansehen",
+  "recapQuestion1": "Was würdest du einem Freund über dieses Buch erzählen?",
+  "recapQuestion2": "Welcher Moment oder Gedanke ist dir am stärksten geblieben?",
+  "recapQuestion3": "Was möchtest du nicht vergessen?",
+  "recapAnswerHint": "Ein paar Sätze genügen",
+  "recapDictate": "Per Sprache antworten",
+  "recapStopDictation": "Stoppen",
+  "recapNext": "Weiter",
+  "recapSkip": "Überspringen",
+  "recapBack": "Zurück",
+  "recapGenerating": "Muse schreibt deine Lesenotiz…",
+  "recapTooShort": "Erzähl etwas mehr: Ein, zwei Sätze genügen.",
+  "recapError": "Die Lesenotiz konnte nicht erstellt werden. Deine Antworten sind gespeichert, versuch es erneut.",
+  "recapVoiceError": "Das Diktat hat nicht funktioniert. Versuch es erneut oder schreib deine Antwort.",
+  "recapEditAnswers": "Antworten bearbeiten",
+  "recapReminderToggle": "An das Wichtigste erinnern",
+  "recapReminderDetail": "In einer Woche und in einem Monat",
+  "recapReminderDenied": "Erlaube LexDay-Mitteilungen in den Einstellungen deines Telefons.",
+  "recapReminderTitle": "Erinnerst du dich an „{title}“?",
+  "@recapReminderTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderChannelBookRecap": "Erinnerungen an Lesenotizen",
+  "reminderChannelBookRecapDesc": "Das Wichtigste eines beendeten Buchs, nach einer Woche und einem Monat",
+  "sheetQuotes": "Prägnante Zitate",
+  "ffFreeReadingSheet": "1 gratis"
 }

@@ -32,6 +32,21 @@ class ReadingSheetQuote {
   }
 }
 
+/// Réponse du lecteur à une question de fin de livre.
+class ReaderAnswer {
+  final String question;
+  final String answer;
+
+  const ReaderAnswer({required this.question, required this.answer});
+
+  factory ReaderAnswer.fromJson(Map<String, dynamic> json) => ReaderAnswer(
+        question: json['question'] as String? ?? '',
+        answer: json['answer'] as String? ?? '',
+      );
+
+  Map<String, dynamic> toJson() => {'question': question, 'answer': answer};
+}
+
 class ReadingSheet {
   final String summary;
   final List<String> takeaways;
@@ -43,6 +58,10 @@ class ReadingSheet {
   final int annotationCount;
   final DateTime? generatedAt;
 
+  /// Réponses de fin de livre dont la fiche est tirée. Vide pour une fiche
+  /// générée à partir des seules annotations.
+  final List<ReaderAnswer> readerAnswers;
+
   const ReadingSheet({
     this.summary = '',
     this.takeaways = const [],
@@ -53,6 +72,7 @@ class ReadingSheet {
     required this.synthesis,
     required this.annotationCount,
     this.generatedAt,
+    this.readerAnswers = const [],
   });
 
   factory ReadingSheet.fromJson(Map<String, dynamic> json, {DateTime? generatedAt}) {
@@ -77,6 +97,10 @@ class ReadingSheet {
       synthesis: json['synthesis'] as String? ?? '',
       annotationCount: json['annotation_count'] as int? ?? 0,
       generatedAt: generatedAt,
+      readerAnswers: (json['reader_answers'] as List<dynamic>?)
+              ?.map((e) => ReaderAnswer.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
     );
   }
 }

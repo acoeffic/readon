@@ -2683,7 +2683,7 @@
   "ffDescCustomLists": "Crée tes propres listes de lecture personnalisées",
   "ffDescAiChat": "Discute avec Muse pour obtenir des recommandations de livres personnalisées",
   "ffDescAiSummary": "Résume tes passages annotés en un tap grâce à l'IA",
-  "ffDescReadingSheet": "Génère une fiche de lecture structurée à partir de toutes tes annotations",
+  "ffDescReadingSheet": "Une fiche pour chaque livre terminé, à partir de 3 questions ou de tes passages",
   "ffFreeBasic": "Basiques",
   "ffFreeLocked": "Verrouillés",
   "ffFreeAiChat": "3 msg/mois",
@@ -4124,5 +4124,39 @@
       }
     }
   },
-  "rsCopied": "Fiche copiée dans le presse-papier"
+  "rsCopied": "Fiche copiée dans le presse-papier",
+  "recapCardTitle": "Garde une trace de ce livre",
+  "recapCardBody": "Réponds à 3 questions, à l'écrit ou à la voix. Muse en fait ta fiche et te rappelle l'essentiel plus tard.",
+  "recapFirstFree": "Première fiche offerte",
+  "recapStart": "Créer ma fiche",
+  "recapView": "Voir ma fiche",
+  "recapQuestion1": "Si tu racontais ce livre à un ami, tu dirais quoi ?",
+  "recapQuestion2": "Quel moment ou quelle idée t'a le plus marqué ?",
+  "recapQuestion3": "Qu'est-ce que tu aimerais ne pas oublier ?",
+  "recapAnswerHint": "Quelques phrases suffisent",
+  "recapDictate": "Répondre à la voix",
+  "recapStopDictation": "Arrêter",
+  "recapNext": "Suivant",
+  "recapSkip": "Passer",
+  "recapBack": "Retour",
+  "recapGenerating": "Muse rédige ta fiche…",
+  "recapTooShort": "Dis-en un peu plus : une phrase ou deux suffisent.",
+  "recapError": "La fiche n'a pas pu être créée. Tes réponses sont conservées, réessaie.",
+  "recapVoiceError": "La dictée n'a pas fonctionné. Réessaie ou écris ta réponse.",
+  "recapEditAnswers": "Modifier mes réponses",
+  "recapReminderToggle": "Me rappeler l'essentiel",
+  "recapReminderDetail": "Dans une semaine, puis dans un mois",
+  "recapReminderDenied": "Autorise les notifications de LexDay dans les réglages du téléphone.",
+  "recapReminderTitle": "Tu te souviens de « {title} » ?",
+  "@recapReminderTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderChannelBookRecap": "Rappels de tes fiches",
+  "reminderChannelBookRecapDesc": "L'essentiel d'un livre terminé, une semaine et un mois après",
+  "sheetQuotes": "Citations marquantes",
+  "ffFreeReadingSheet": "1 offerte"
 }

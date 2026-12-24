@@ -184,7 +184,9 @@ class ReadingSheetShareCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    '${readingSheet.annotationCount} annotations analysées',
+                    readingSheet.annotationCount > 0
+                        ? '${readingSheet.annotationCount} annotations analysées'
+                        : '',
                     style: GoogleFonts.jetBrainsMono(
                       fontSize: 10,
                       color: Colors.white.withValues(alpha: 0.35),
