@@ -6998,7 +6998,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storyRecallLoadingDetail =>
-      'The first time for a book takes about 30 seconds.';
+      'The first time for a book can take up to a minute.';
 
   @override
   String get storyRecallLatest => 'Most recently';

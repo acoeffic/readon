@@ -2809,7 +2809,7 @@
   "storyRecallTotalLabel": "Número de páginas do livro",
   "storyRecallPageInvalid": "Verifique o número da página.",
   "storyRecallLoading": "Muse está revendo a história até a sua página…",
-  "storyRecallLoadingDetail": "Na primeira vez, um livro leva cerca de 30 segundos.",
+  "storyRecallLoadingDetail": "Na primeira vez, um livro pode levar até um minuto.",
   "storyRecallLatest": "Recentemente",
   "storyRecallEarlier": "Antes disso",
   "storyRecallCharacters": "Quem era mesmo?",

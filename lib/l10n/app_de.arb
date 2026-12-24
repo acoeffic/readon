@@ -2809,7 +2809,7 @@
   "storyRecallTotalLabel": "Seitenzahl des Buches",
   "storyRecallPageInvalid": "Prüfe die Seitenzahl.",
   "storyRecallLoading": "Muse geht die Handlung bis zu deiner Seite durch…",
-  "storyRecallLoadingDetail": "Beim ersten Mal dauert es pro Buch etwa 30 Sekunden.",
+  "storyRecallLoadingDetail": "Beim ersten Mal kann es pro Buch bis zu einer Minute dauern.",
   "storyRecallLatest": "Zuletzt",
   "storyRecallEarlier": "Davor",
   "storyRecallCharacters": "Wer war das noch mal?",

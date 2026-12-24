@@ -7055,7 +7055,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get storyRecallLoadingDetail =>
-      'Beim ersten Mal dauert es pro Buch etwa 30 Sekunden.';
+      'Beim ersten Mal kann es pro Buch bis zu einer Minute dauern.';
 
   @override
   String get storyRecallLatest => 'Zuletzt';

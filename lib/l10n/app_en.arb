@@ -4101,7 +4101,7 @@
   "storyRecallTotalLabel": "Number of pages in the book",
   "storyRecallPageInvalid": "Check the page number.",
   "storyRecallLoading": "Muse is going over the story up to your page…",
-  "storyRecallLoadingDetail": "The first time for a book takes about 30 seconds.",
+  "storyRecallLoadingDetail": "The first time for a book can take up to a minute.",
   "storyRecallLatest": "Most recently",
   "storyRecallEarlier": "Before that",
   "storyRecallCharacters": "Who was that again?",

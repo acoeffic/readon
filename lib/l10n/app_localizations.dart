@@ -12198,7 +12198,7 @@ abstract class AppLocalizations {
   /// No description provided for @storyRecallLoadingDetail.
   ///
   /// In fr, this message translates to:
-  /// **'La première fois pour un livre, compte environ 30 secondes.'**
+  /// **'La première fois pour un livre, compte jusqu\'à une minute.'**
   String get storyRecallLoadingDetail;
 
   /// No description provided for @storyRecallLatest.

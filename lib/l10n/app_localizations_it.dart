@@ -7040,7 +7040,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get storyRecallLoadingDetail =>
-      'La prima volta per un libro servono circa 30 secondi.';
+      'La prima volta per un libro può servire fino a un minuto.';
 
   @override
   String get storyRecallLatest => 'Ultimamente';

@@ -279,7 +279,7 @@ class AiService {
   /// suite de l'histoire et tient les comptes : il lève
   /// [AiPremiumRequiredException] une fois les rappels offerts utilisés.
   /// [totalPages] ne sert que si le livre n'a pas de nombre de pages en base.
-  /// Le premier rappel d'un livre demande une recherche web (~30 s).
+  /// Le premier rappel d'un livre demande une recherche web (jusqu'à une minute).
   Future<StoryRecall> recallStory(
     int bookId, {
     required int page,

@@ -7059,7 +7059,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storyRecallLoadingDetail =>
-      'La première fois pour un livre, compte environ 30 secondes.';
+      'La première fois pour un livre, compte jusqu\'à une minute.';
 
   @override
   String get storyRecallLatest => 'Dernièrement';
