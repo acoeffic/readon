@@ -12146,6 +12146,168 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'1 offerte'**
   String get ffFreeReadingSheet;
+
+  /// No description provided for @storyRecallCardTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où j\'en étais ?'**
+  String get storyRecallCardTitle;
+
+  /// No description provided for @storyRecallCardBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Muse te rappelle l\'histoire et les personnages jusqu\'à ta page, sans spoiler.'**
+  String get storyRecallCardBody;
+
+  /// No description provided for @storyRecallFreeLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 rappel offert} other{{count} rappels offerts}}'**
+  String storyRecallFreeLeft(int count);
+
+  /// No description provided for @storyRecallStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Me rafraîchir la mémoire'**
+  String get storyRecallStart;
+
+  /// No description provided for @storyRecallPageLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu en es à quelle page ?'**
+  String get storyRecallPageLabel;
+
+  /// No description provided for @storyRecallTotalLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre de pages du livre'**
+  String get storyRecallTotalLabel;
+
+  /// No description provided for @storyRecallPageInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifie le numéro de page.'**
+  String get storyRecallPageInvalid;
+
+  /// No description provided for @storyRecallLoading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Muse relit l\'histoire jusqu\'à ta page…'**
+  String get storyRecallLoading;
+
+  /// No description provided for @storyRecallLoadingDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'La première fois pour un livre, compte environ 30 secondes.'**
+  String get storyRecallLoadingDetail;
+
+  /// No description provided for @storyRecallLatest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernièrement'**
+  String get storyRecallLatest;
+
+  /// No description provided for @storyRecallEarlier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avant ça'**
+  String get storyRecallEarlier;
+
+  /// No description provided for @storyRecallCharacters.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est qui, déjà ?'**
+  String get storyRecallCharacters;
+
+  /// No description provided for @storyRecallSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cherche un personnage'**
+  String get storyRecallSearch;
+
+  /// No description provided for @storyRecallNoCharacter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je n\'ai pas ce nom dans ce que tu as lu jusqu\'ici.'**
+  String get storyRecallNoCharacter;
+
+  /// No description provided for @storyRecallUnknownTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je ne connais pas assez ce livre'**
+  String get storyRecallUnknownTitle;
+
+  /// No description provided for @storyRecallUnknownBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plutôt que d\'inventer ou de te gâcher la suite, je préfère ne rien te dire. Ce rappel n\'est pas décompté.'**
+  String get storyRecallUnknownBody;
+
+  /// No description provided for @storyRecallEarlyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu es encore au tout début'**
+  String get storyRecallEarlyTitle;
+
+  /// No description provided for @storyRecallEarlyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reviens après quelques chapitres, j\'aurai de quoi te rafraîchir la mémoire. Ce rappel n\'est pas décompté.'**
+  String get storyRecallEarlyBody;
+
+  /// No description provided for @storyRecallError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le rappel n\'a pas pu être préparé. Réessaie dans un instant.'**
+  String get storyRecallError;
+
+  /// No description provided for @storyRecallLimit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu as demandé beaucoup de nouveaux livres aujourd\'hui. Réessaie demain.'**
+  String get storyRecallLimit;
+
+  /// No description provided for @storyRecallDisclaimer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Muse s\'appuie sur des résumés trouvés en ligne et peut se tromper. Elle s\'arrête un peu avant ta page.'**
+  String get storyRecallDisclaimer;
+
+  /// No description provided for @storyRecallChangePage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer de page'**
+  String get storyRecallChangePage;
+
+  /// No description provided for @storyRecallUpToPage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu\'à la page {page}'**
+  String storyRecallUpToPage(int page);
+
+  /// No description provided for @ffTitleStoryRecall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où j\'en étais ?'**
+  String get ffTitleStoryRecall;
+
+  /// No description provided for @ffDescStoryRecall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprends un livre avec un rappel de l\'histoire jusqu\'à ta page, sans spoiler'**
+  String get ffDescStoryRecall;
+
+  /// No description provided for @ffFreeStoryRecall.
+  ///
+  /// In fr, this message translates to:
+  /// **'2 offerts'**
+  String get ffFreeStoryRecall;
+
+  /// No description provided for @ffPremStoryRecall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Illimité'**
+  String get ffPremStoryRecall;
 }
 
 class _AppLocalizationsDelegate

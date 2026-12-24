@@ -4085,5 +4085,46 @@
   "reminderChannelBookRecap": "Reading sheet reminders",
   "reminderChannelBookRecapDesc": "The essentials of a finished book, a week and a month later",
   "sheetQuotes": "Standout quotes",
-  "ffFreeReadingSheet": "1 free"
+  "ffFreeReadingSheet": "1 free",
+  "storyRecallCardTitle": "Where was I?",
+  "storyRecallCardBody": "Muse reminds you of the story and characters up to your page, spoiler-free.",
+  "storyRecallFreeLeft": "{count, plural, =1{1 free recap} other{{count} free recaps}}",
+  "@storyRecallFreeLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storyRecallStart": "Refresh my memory",
+  "storyRecallPageLabel": "What page are you on?",
+  "storyRecallTotalLabel": "Number of pages in the book",
+  "storyRecallPageInvalid": "Check the page number.",
+  "storyRecallLoading": "Muse is going over the story up to your page…",
+  "storyRecallLoadingDetail": "The first time for a book takes about 30 seconds.",
+  "storyRecallLatest": "Most recently",
+  "storyRecallEarlier": "Before that",
+  "storyRecallCharacters": "Who was that again?",
+  "storyRecallSearch": "Search for a character",
+  "storyRecallNoCharacter": "I don't have that name in what you've read so far.",
+  "storyRecallUnknownTitle": "I don't know this book well enough",
+  "storyRecallUnknownBody": "Rather than make things up or spoil what's next, I'd rather say nothing. This recap doesn't count.",
+  "storyRecallEarlyTitle": "You're still at the very beginning",
+  "storyRecallEarlyBody": "Come back after a few chapters and I'll have something to refresh your memory. This recap doesn't count.",
+  "storyRecallError": "The recap couldn't be prepared. Try again in a moment.",
+  "storyRecallLimit": "You've asked about many new books today. Try again tomorrow.",
+  "storyRecallDisclaimer": "Muse relies on summaries found online and can make mistakes. She stops a little before your page.",
+  "storyRecallChangePage": "Change page",
+  "storyRecallUpToPage": "Up to page {page}",
+  "@storyRecallUpToPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "ffTitleStoryRecall": "Where was I?",
+  "ffDescStoryRecall": "Pick a book back up with a spoiler-free recap up to your page",
+  "ffFreeStoryRecall": "2 free",
+  "ffPremStoryRecall": "Unlimited"
 }

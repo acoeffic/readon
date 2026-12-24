@@ -161,6 +161,7 @@ private struct FeatureBullets: View {
     private static let all: [(id: String, icon: String, key: String)] = [
         ("kindleAutoSync", "arrow.triangle.2.circlepath", "pw.kindle"),
         ("shelfScan", "camera.viewfinder", "pw.shelf"),
+        ("storyRecall", "clock.arrow.circlepath", "pw.recall"),
         ("aiChat", "sparkles", "pw.muse"),
         ("aiSummary", "text.quote", "pw.summaries"),
         ("customLists", "infinity", "pw.lists"),
@@ -222,6 +223,7 @@ enum LXL10n {
         "pw.close": ["fr": "Fermer", "en": "Close", "es": "Cerrar", "de": "Schließen", "it": "Chiudi", "pt": "Fechar"],
         "pw.muse": ["fr": "Muse — conseillère de lecture", "en": "Muse — your reading advisor", "es": "Muse — tu asesora de lectura", "de": "Muse — deine Leseberaterin", "it": "Muse — la tua consulente di lettura", "pt": "Muse — sua conselheira de leitura"],
         "pw.shelf": ["fr": "Jusqu'à 60 scans d'étagère par mois", "en": "Up to 60 bookshelf scans a month", "es": "Hasta 60 escaneos de estantería al mes", "de": "Bis zu 60 Regal-Scans pro Monat", "it": "Fino a 60 scansioni di scaffali al mese", "pt": "Até 60 escaneamentos de estante por mês"],
+        "pw.recall": ["fr": "« Où j'en étais ? » : l'histoire sans spoiler", "en": "“Where was I?”: the story, spoiler-free", "es": "«¿Por dónde iba?»: la historia sin spoilers", "de": "„Wo war ich?“: die Geschichte ohne Spoiler", "it": "«Dov'ero rimasto?»: la storia senza spoiler", "pt": "“Onde eu parei?”: a história sem spoilers"],
         "pw.summaries": ["fr": "Résumés de passages et fiches de lecture", "en": "Passage summaries and reading sheets", "es": "Resúmenes de pasajes y fichas de lectura", "de": "Zusammenfassungen und Lesenotizen", "it": "Riassunti dei passaggi e schede di lettura", "pt": "Resumos de trechos e fichas de leitura"],
         "pw.badges": ["fr": "Badges Premium", "en": "Premium badges", "es": "Insignias Premium", "de": "Premium-Badges", "it": "Badge Premium", "pt": "Badges Premium"],
         "pw.flow": ["fr": "Freeze manuel et historique du flow", "en": "Manual freeze and flow history", "es": "Freeze manual e historial del flow", "de": "Manuelles Freeze und Flow-Verlauf", "it": "Freeze manuale e cronologia del flow", "pt": "Freeze manual e histórico do flow"],

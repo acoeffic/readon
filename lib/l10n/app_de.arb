@@ -2793,5 +2793,46 @@
   "reminderChannelBookRecap": "Erinnerungen an Lesenotizen",
   "reminderChannelBookRecapDesc": "Das Wichtigste eines beendeten Buchs, nach einer Woche und einem Monat",
   "sheetQuotes": "Prägnante Zitate",
-  "ffFreeReadingSheet": "1 gratis"
+  "ffFreeReadingSheet": "1 gratis",
+  "storyRecallCardTitle": "Wo war ich?",
+  "storyRecallCardBody": "Muse erinnert dich an Handlung und Figuren bis zu deiner Seite, ohne Spoiler.",
+  "storyRecallFreeLeft": "{count, plural, =1{1 Rückblick gratis} other{{count} Rückblicke gratis}}",
+  "@storyRecallFreeLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storyRecallStart": "Gedächtnis auffrischen",
+  "storyRecallPageLabel": "Auf welcher Seite bist du?",
+  "storyRecallTotalLabel": "Seitenzahl des Buches",
+  "storyRecallPageInvalid": "Prüfe die Seitenzahl.",
+  "storyRecallLoading": "Muse geht die Handlung bis zu deiner Seite durch…",
+  "storyRecallLoadingDetail": "Beim ersten Mal dauert es pro Buch etwa 30 Sekunden.",
+  "storyRecallLatest": "Zuletzt",
+  "storyRecallEarlier": "Davor",
+  "storyRecallCharacters": "Wer war das noch mal?",
+  "storyRecallSearch": "Figur suchen",
+  "storyRecallNoCharacter": "Diesen Namen habe ich in dem, was du bisher gelesen hast, nicht gefunden.",
+  "storyRecallUnknownTitle": "Ich kenne dieses Buch nicht gut genug",
+  "storyRecallUnknownBody": "Bevor ich etwas erfinde oder dir verrate, wie es weitergeht, sage ich lieber nichts. Dieser Rückblick zählt nicht.",
+  "storyRecallEarlyTitle": "Du bist noch ganz am Anfang",
+  "storyRecallEarlyBody": "Komm nach ein paar Kapiteln wieder, dann kann ich dein Gedächtnis auffrischen. Dieser Rückblick zählt nicht.",
+  "storyRecallError": "Der Rückblick konnte nicht erstellt werden. Versuche es gleich noch einmal.",
+  "storyRecallLimit": "Du hast heute nach vielen neuen Büchern gefragt. Versuche es morgen wieder.",
+  "storyRecallDisclaimer": "Muse stützt sich auf Zusammenfassungen aus dem Internet und kann sich irren. Sie hört kurz vor deiner Seite auf.",
+  "storyRecallChangePage": "Seite ändern",
+  "storyRecallUpToPage": "Bis Seite {page}",
+  "@storyRecallUpToPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "ffTitleStoryRecall": "Wo war ich?",
+  "ffDescStoryRecall": "Steig mit einem spoilerfreien Rückblick bis zu deiner Seite wieder ein",
+  "ffFreeStoryRecall": "2 gratis",
+  "ffPremStoryRecall": "Unbegrenzt"
 }

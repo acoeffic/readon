@@ -16,6 +16,7 @@ enum Feature {
   aiSummary,
   readingSheet,
   shelfScan,
+  storyRecall,
 }
 
 class FeatureFlags {
@@ -34,6 +35,9 @@ class FeatureFlags {
   /// Limite de transcriptions vocales par mois pour les utilisateurs gratuits
   static const maxFreeVoiceTranscriptions = 3;
 
+  /// « Où j'en étais ? » offerts en tout (même valeur que `story-recall`)
+  static const maxFreeStoryRecalls = 2;
+
   static const _premiumFeatures = <Feature>{
     Feature.advancedReactions,
     Feature.flowManualFreeze,
@@ -48,6 +52,7 @@ class FeatureFlags {
     Feature.aiSummary,
     Feature.readingSheet,
     Feature.shelfScan,
+    Feature.storyRecall,
   };
 
   /// Vérifie si une feature est disponible
@@ -88,6 +93,8 @@ class FeatureFlags {
         return l.ffTitleReadingSheet;
       case Feature.shelfScan:
         return l.ffTitleShelfScan;
+      case Feature.storyRecall:
+        return l.ffTitleStoryRecall;
     }
   }
 
@@ -117,6 +124,8 @@ class FeatureFlags {
         return l.ffDescReadingSheet;
       case Feature.shelfScan:
         return l.ffDescShelfScan;
+      case Feature.storyRecall:
+        return l.ffDescStoryRecall;
     }
   }
 
@@ -146,6 +155,8 @@ class FeatureFlags {
         return Icons.menu_book;
       case Feature.shelfScan:
         return Icons.photo_camera;
+      case Feature.storyRecall:
+        return Icons.history_edu;
     }
   }
 
@@ -175,6 +186,8 @@ class FeatureFlags {
         return l.ffFreeReadingSheet;
       case Feature.shelfScan:
         return l.ffFreeShelfScan;
+      case Feature.storyRecall:
+        return l.ffFreeStoryRecall;
     }
   }
 
@@ -204,6 +217,8 @@ class FeatureFlags {
         return l.ffPremReadingSheet;
       case Feature.shelfScan:
         return l.ffPremShelfScan;
+      case Feature.storyRecall:
+        return l.ffPremStoryRecall;
     }
   }
 }

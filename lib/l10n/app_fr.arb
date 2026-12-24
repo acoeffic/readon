@@ -4158,5 +4158,46 @@
   "reminderChannelBookRecap": "Rappels de tes fiches",
   "reminderChannelBookRecapDesc": "L'essentiel d'un livre terminé, une semaine et un mois après",
   "sheetQuotes": "Citations marquantes",
-  "ffFreeReadingSheet": "1 offerte"
+  "ffFreeReadingSheet": "1 offerte",
+  "storyRecallCardTitle": "Où j'en étais ?",
+  "storyRecallCardBody": "Muse te rappelle l'histoire et les personnages jusqu'à ta page, sans spoiler.",
+  "storyRecallFreeLeft": "{count, plural, =1{1 rappel offert} other{{count} rappels offerts}}",
+  "@storyRecallFreeLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storyRecallStart": "Me rafraîchir la mémoire",
+  "storyRecallPageLabel": "Tu en es à quelle page ?",
+  "storyRecallTotalLabel": "Nombre de pages du livre",
+  "storyRecallPageInvalid": "Vérifie le numéro de page.",
+  "storyRecallLoading": "Muse relit l'histoire jusqu'à ta page…",
+  "storyRecallLoadingDetail": "La première fois pour un livre, compte environ 30 secondes.",
+  "storyRecallLatest": "Dernièrement",
+  "storyRecallEarlier": "Avant ça",
+  "storyRecallCharacters": "C'est qui, déjà ?",
+  "storyRecallSearch": "Cherche un personnage",
+  "storyRecallNoCharacter": "Je n'ai pas ce nom dans ce que tu as lu jusqu'ici.",
+  "storyRecallUnknownTitle": "Je ne connais pas assez ce livre",
+  "storyRecallUnknownBody": "Plutôt que d'inventer ou de te gâcher la suite, je préfère ne rien te dire. Ce rappel n'est pas décompté.",
+  "storyRecallEarlyTitle": "Tu es encore au tout début",
+  "storyRecallEarlyBody": "Reviens après quelques chapitres, j'aurai de quoi te rafraîchir la mémoire. Ce rappel n'est pas décompté.",
+  "storyRecallError": "Le rappel n'a pas pu être préparé. Réessaie dans un instant.",
+  "storyRecallLimit": "Tu as demandé beaucoup de nouveaux livres aujourd'hui. Réessaie demain.",
+  "storyRecallDisclaimer": "Muse s'appuie sur des résumés trouvés en ligne et peut se tromper. Elle s'arrête un peu avant ta page.",
+  "storyRecallChangePage": "Changer de page",
+  "storyRecallUpToPage": "Jusqu'à la page {page}",
+  "@storyRecallUpToPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "ffTitleStoryRecall": "Où j'en étais ?",
+  "ffDescStoryRecall": "Reprends un livre avec un rappel de l'histoire jusqu'à ta page, sans spoiler",
+  "ffFreeStoryRecall": "2 offerts",
+  "ffPremStoryRecall": "Illimité"
 }

@@ -7009,4 +7009,104 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ffFreeReadingSheet => '1 gratis';
+
+  @override
+  String get storyRecallCardTitle => '¿Por dónde iba?';
+
+  @override
+  String get storyRecallCardBody =>
+      'Muse te recuerda la historia y los personajes hasta tu página, sin spoilers.';
+
+  @override
+  String storyRecallFreeLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count repasos gratis',
+      one: '1 repaso gratis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyRecallStart => 'Refrescar mi memoria';
+
+  @override
+  String get storyRecallPageLabel => '¿Por qué página vas?';
+
+  @override
+  String get storyRecallTotalLabel => 'Número de páginas del libro';
+
+  @override
+  String get storyRecallPageInvalid => 'Revisa el número de página.';
+
+  @override
+  String get storyRecallLoading => 'Muse repasa la historia hasta tu página…';
+
+  @override
+  String get storyRecallLoadingDetail =>
+      'La primera vez con un libro tarda unos 30 segundos.';
+
+  @override
+  String get storyRecallLatest => 'Últimamente';
+
+  @override
+  String get storyRecallEarlier => 'Antes de eso';
+
+  @override
+  String get storyRecallCharacters => '¿Quién era?';
+
+  @override
+  String get storyRecallSearch => 'Busca un personaje';
+
+  @override
+  String get storyRecallNoCharacter =>
+      'No tengo ese nombre en lo que has leído hasta ahora.';
+
+  @override
+  String get storyRecallUnknownTitle => 'No conozco lo suficiente este libro';
+
+  @override
+  String get storyRecallUnknownBody =>
+      'Antes que inventar o estropearte lo que sigue, prefiero no decirte nada. Este repaso no cuenta.';
+
+  @override
+  String get storyRecallEarlyTitle => 'Todavía estás muy al principio';
+
+  @override
+  String get storyRecallEarlyBody =>
+      'Vuelve después de unos capítulos y podré refrescarte la memoria. Este repaso no cuenta.';
+
+  @override
+  String get storyRecallError =>
+      'No se pudo preparar el repaso. Inténtalo de nuevo en un momento.';
+
+  @override
+  String get storyRecallLimit =>
+      'Hoy has preguntado por muchos libros nuevos. Inténtalo mañana.';
+
+  @override
+  String get storyRecallDisclaimer =>
+      'Muse se basa en resúmenes encontrados en internet y puede equivocarse. Se detiene un poco antes de tu página.';
+
+  @override
+  String get storyRecallChangePage => 'Cambiar de página';
+
+  @override
+  String storyRecallUpToPage(int page) {
+    return 'Hasta la página $page';
+  }
+
+  @override
+  String get ffTitleStoryRecall => '¿Por dónde iba?';
+
+  @override
+  String get ffDescStoryRecall =>
+      'Retoma un libro con un repaso de la historia hasta tu página, sin spoilers';
+
+  @override
+  String get ffFreeStoryRecall => '2 gratis';
+
+  @override
+  String get ffPremStoryRecall => 'Ilimitado';
 }

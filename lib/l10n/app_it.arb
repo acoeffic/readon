@@ -2793,5 +2793,46 @@
   "reminderChannelBookRecap": "Promemoria delle schede",
   "reminderChannelBookRecapDesc": "L'essenziale di un libro finito, dopo una settimana e un mese",
   "sheetQuotes": "Citazioni significative",
-  "ffFreeReadingSheet": "1 gratuita"
+  "ffFreeReadingSheet": "1 gratuita",
+  "storyRecallCardTitle": "Dov'ero rimasto?",
+  "storyRecallCardBody": "Muse ti ricorda la storia e i personaggi fino alla tua pagina, senza spoiler.",
+  "storyRecallFreeLeft": "{count, plural, =1{1 riepilogo gratis} other{{count} riepiloghi gratis}}",
+  "@storyRecallFreeLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storyRecallStart": "Rinfrescami la memoria",
+  "storyRecallPageLabel": "A che pagina sei?",
+  "storyRecallTotalLabel": "Numero di pagine del libro",
+  "storyRecallPageInvalid": "Controlla il numero di pagina.",
+  "storyRecallLoading": "Muse ripercorre la storia fino alla tua pagina…",
+  "storyRecallLoadingDetail": "La prima volta per un libro servono circa 30 secondi.",
+  "storyRecallLatest": "Ultimamente",
+  "storyRecallEarlier": "Prima di questo",
+  "storyRecallCharacters": "Chi era, già?",
+  "storyRecallSearch": "Cerca un personaggio",
+  "storyRecallNoCharacter": "Non trovo questo nome in quello che hai letto finora.",
+  "storyRecallUnknownTitle": "Non conosco abbastanza questo libro",
+  "storyRecallUnknownBody": "Piuttosto che inventare o rovinarti il seguito, preferisco non dirti nulla. Questo riepilogo non conta.",
+  "storyRecallEarlyTitle": "Sei ancora all'inizio",
+  "storyRecallEarlyBody": "Torna dopo qualche capitolo e potrò rinfrescarti la memoria. Questo riepilogo non conta.",
+  "storyRecallError": "Non è stato possibile preparare il riepilogo. Riprova tra poco.",
+  "storyRecallLimit": "Oggi hai chiesto di molti libri nuovi. Riprova domani.",
+  "storyRecallDisclaimer": "Muse si basa su riassunti trovati online e può sbagliare. Si ferma un po' prima della tua pagina.",
+  "storyRecallChangePage": "Cambia pagina",
+  "storyRecallUpToPage": "Fino a pagina {page}",
+  "@storyRecallUpToPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "ffTitleStoryRecall": "Dov'ero rimasto?",
+  "ffDescStoryRecall": "Riprendi un libro con un riepilogo della storia fino alla tua pagina, senza spoiler",
+  "ffFreeStoryRecall": "2 gratis",
+  "ffPremStoryRecall": "Illimitato"
 }
