@@ -16,7 +16,7 @@ const raw = (over: Record<string, unknown> = {}) =>
   });
 
 Deno.test("rien de ce qui suit la page ne sort, marge comprise", () => {
-  const map = parseMap(raw(), 1)!;
+  const map = parseMap(raw())!;
   for (let page = 1; page < 300; page++) {
     const limit = page / 3 - MARGIN;
     const texts = JSON.stringify(recallUpTo(map, page, 300) ?? {}).match(/événement (\d+)/g) ?? [];
@@ -28,36 +28,32 @@ Deno.test("rien de ce qui suit la page ne sort, marge comprise", () => {
 });
 
 Deno.test("trop tôt : pas de rappel ; livre fini : tout est visible", () => {
-  const map = parseMap(raw(), 1)!;
+  const map = parseMap(raw())!;
   assertEquals(recallUpTo(map, 15, 300), null);
   assertEquals(recallUpTo(map, 300, 300)!.events.length, 9);
 });
 
 Deno.test("un livre mal connu est refusé", () => {
-  assertEquals(parseMap(raw(), 0), null); // aucune source
-  assertEquals(parseMap(raw({ knowledge: "none" }), 3), null);
-  assertEquals(parseMap(raw({ events: Array(12).fill(event(100)) }), 3), null); // aucune position
-  assertEquals(parseMap(raw({ events: Array(12).fill(event(50)) }), 3), null); // positions factices
-  assertEquals(parseMap(raw({ characters: [] }), 3), null);
-  assertEquals(parseMap("désolé", 3), null);
+  assertEquals(parseMap(raw({ knowledge: "none" })), null);
+  assertEquals(parseMap(raw({ events: Array(12).fill(event(100)) })), null); // aucune position
+  assertEquals(parseMap(raw({ events: Array(12).fill(event(50)) })), null); // positions factices
+  assertEquals(parseMap(raw({ characters: [] })), null);
+  assertEquals(parseMap("désolé"), null);
 });
 
 Deno.test("un fait sans position valable est écarté, jamais placé au début", () => {
   const events = [...[5, 10, 20, 30, 40, 50, 60, 70].map(event), event(null), event("3"), event(-1), event(140)];
-  assertEquals(parseMap(raw({ events }), 1)!.events.length, 8);
+  assertEquals(parseMap(raw({ events }))!.events.length, 8);
 });
 
-Deno.test("les sources sont comptées et retirées des textes", () => {
+Deno.test("les liens sont retirés, et l'absence de recherche web se voit", () => {
   assertEquals(
     cleanText("Paul fuit. ([cliffsnotes.com](https://www.cliffsnotes.com/dune/summary?utm_source=openai))"),
     "Paul fuit.",
   );
   assertEquals(cleanText("Marie (sa sœur) part."), "Marie (sa sœur) part.");
-  const data = {
-    output: [{ type: "web_search_call" }, {
-      type: "message",
-      content: [{ text: "{}", annotations: [{ type: "url_citation", url: "https://a.fr" }] }],
-    }],
-  };
-  assertEquals(readResponse(data), { text: "{}", sourceCount: 1 });
+  const message = { type: "message", content: [{ text: "{}" }] };
+  const search = { type: "web_search_call", status: "completed" };
+  assertEquals(readResponse({ output: [search, message] }), { text: "{}", searched: true });
+  assertEquals(readResponse({ output: [message] }), { text: "{}", searched: false });
 });

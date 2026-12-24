@@ -140,6 +140,7 @@ serve(async (req) => {
           model: AI_QUALITY_MODEL,
           input: buildPrompt({ ...book, pages }, lang),
           tools: [{ type: "web_search" }],
+          tool_choice: "required",
           max_output_tokens: 6000,
           store: false,
         }),
@@ -154,9 +155,14 @@ serve(async (req) => {
         console.error("story-recall: réponse incomplète", data.incomplete_details);
         return jsonResponse({ error: "Réponse IA incomplète" }, 502);
       }
-      const { text, sourceCount } = readResponse(data);
-      map = parseMap(text, sourceCount);
-      console.log(JSON.stringify({ evt: "story_map", book_id: bookId, lang, ready: !!map, sources: sourceCount }));
+      const { text, searched } = readResponse(data);
+      if (!searched) {
+        // De mémoire seule, le modèle se trompe : ni réponse ni mise en cache.
+        console.error("story-recall: aucune recherche web");
+        return jsonResponse({ error: "Recherche indisponible" }, 502);
+      }
+      map = parseMap(text);
+      console.log(JSON.stringify({ evt: "story_map", book_id: bookId, lang, ready: !!map }));
 
       const { error: saveError } = await supabase.from("book_story_maps").upsert({
         book_id: bookId,
