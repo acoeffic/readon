@@ -3,7 +3,7 @@
 //
 // POST { book_id, page, total_pages?, lang? }
 //   → { status: "ready", events, characters }
-//   → { status: "unknown" }    livre pas assez connu (non décompté)
+//   → { status: "unknown" }    livre, ou passage, pas assez connu (non décompté)
 //   → { status: "too_early" }  rien d'utile avant cette page (non décompté)
 //
 // Premium, avec FREE_RECALLS rappels offerts (table story_recalls). Le déroulé
@@ -141,7 +141,7 @@ serve(async (req) => {
           input: buildPrompt({ ...book, pages }, lang),
           tools: [{ type: "web_search" }],
           tool_choice: "required",
-          max_output_tokens: 6000,
+          max_output_tokens: 8000,
           store: false,
         }),
       });
@@ -177,7 +177,8 @@ serve(async (req) => {
 
     if (!map) return jsonResponse({ status: "unknown" });
     const recall = recallUpTo(map, page, pages);
-    if (!recall) return jsonResponse({ status: "too_early" });
+    if (recall === "gap") return jsonResponse({ status: "unknown" });
+    if (recall === "too_early") return jsonResponse({ status: "too_early" });
 
     if (!alreadyHad) {
       const { error } = await supabase

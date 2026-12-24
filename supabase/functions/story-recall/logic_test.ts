@@ -1,4 +1,4 @@
-import { cleanText, MARGIN, parseMap, readResponse, recallUpTo } from "./logic.ts";
+import { cleanText, MARGIN, MARGIN_ESTIMATED, parseMap, readResponse, recallUpTo } from "./logic.ts";
 
 function assertEquals(actual: unknown, expected: unknown) {
   const [a, e] = [JSON.stringify(actual), JSON.stringify(expected)];
@@ -10,27 +10,37 @@ const who = (name: string, pct: unknown, facts: unknown[] = []) => ({ name, pct,
 const raw = (over: Record<string, unknown> = {}) =>
   JSON.stringify({
     knowledge: "partial",
+    positions: "chapitres",
     events: [5, 10, 20, 30, 40, 50, 60, 70, 100].map(event),
     characters: [who("A", 0, [event(20), event(90)]), who("B", 10), who("C", 60)],
     ...over,
   });
 
 Deno.test("rien de ce qui suit la page ne sort, marge comprise", () => {
-  const map = parseMap(raw())!;
-  for (let page = 1; page < 300; page++) {
-    const limit = page / 3 - MARGIN;
-    const texts = JSON.stringify(recallUpTo(map, page, 300) ?? {}).match(/événement (\d+)/g) ?? [];
-    for (const t of texts) if (Number(t.split(" ")[1]) > limit) throw new Error(`page ${page} : ${t}`);
+  for (const [positions, margin] of [["chapitres", MARGIN], ["estimation", MARGIN_ESTIMATED]] as const) {
+    const map = parseMap(raw({ positions }))!;
+    for (let page = 1; page < 300; page++) {
+      const limit = page / 3 - margin;
+      const texts = JSON.stringify(recallUpTo(map, page, 300)).match(/événement (\d+)/g) ?? [];
+      for (const t of texts) if (Number(t.split(" ")[1]) > limit) throw new Error(`page ${page} : ${t}`);
+    }
   }
-  const half = recallUpTo(map, 150, 300)!;
+  const half = recallUpTo(parseMap(raw())!, 150, 300);
+  if (typeof half === "string") throw new Error(half);
   assertEquals(half.events, [5, 10, 20, 30, 40].map((p) => `événement ${p}`));
   assertEquals(half.characters.map((c) => [c.name, c.facts]), [["A", ["événement 20"]], ["B", []]]);
 });
 
 Deno.test("trop tôt : pas de rappel ; livre fini : tout est visible", () => {
   const map = parseMap(raw())!;
-  assertEquals(recallUpTo(map, 15, 300), null);
-  assertEquals(recallUpTo(map, 300, 300)!.events.length, 9);
+  assertEquals(recallUpTo(map, 15, 300), "too_early");
+  const all = recallUpTo(map, 300, 300);
+  assertEquals(typeof all === "string" ? all : all.events.length, 9);
+});
+
+Deno.test("un déroulé muet sur ce qui vient d'être lu ne donne pas de rappel", () => {
+  const events = [1, 2, 3, 4, 5, 6, 7, 20, 90].map(event);
+  assertEquals(recallUpTo(parseMap(raw({ events }))!, 180, 300), "gap");
 });
 
 Deno.test("un livre mal connu est refusé", () => {

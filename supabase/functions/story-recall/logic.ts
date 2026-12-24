@@ -5,7 +5,12 @@
 
 export type Fact = { pct: number; text: string };
 export type Character = { name: string; pct: number; who: string; facts: Fact[] };
-export type StoryMap = { events: Fact[]; characters: Character[] };
+export type StoryMap = {
+  /** Positions tirées d'un résumé par chapitre, et non estimées. */
+  exact: boolean;
+  events: Fact[];
+  characters: Character[];
+};
 export type Recall = {
   events: string[];
   characters: { name: string; who: string; facts: string[] }[];
@@ -22,6 +27,10 @@ export const LANGS: Record<string, string> = {
 
 /** Marge de prudence, en % du livre : éditions et résumés ne tombent pas pile. */
 export const MARGIN = 7;
+/** Sans résumé par chapitre, les positions sont des estimations. */
+export const MARGIN_ESTIMATED = 15;
+/** Au-delà de ce trou avant la page, le rappel raterait ce qui vient d'être lu. */
+const MAX_GAP = 25;
 /** Au-delà, un fait est « quelque part avant la fin » : il ne date rien. */
 const DATED_BELOW = 95;
 const MIN_DATED_EVENTS = 8;
@@ -34,7 +43,7 @@ export function buildPrompt(
   book: { title: string; author: string | null; pages: number; description: string | null },
   lang: string,
 ): string {
-  // Formulation validée sur de vrais livres le 24/12/2026. Attention : demander
+  // Formulation comparée sur de vrais livres le 24/12/2026. Attention : demander
   // « 100 si tu ne connais pas la position » fait refuser des livres connus.
   return `Tu prépares la carte d'un livre pour aider un lecteur à se rappeler où il en était, sans jamais lui révéler la suite.
 
@@ -45,10 +54,11 @@ ${
       : ""
   }
 Réponds avec un objet JSON :
+- "positions" : "chapitres" si tu as trouvé un résumé chapitre par chapitre qui couvre tout le livre ; "estimation" sinon.
 - "knowledge" : "solid" si tu connais vraiment le déroulé de CE livre du début à la fin (scènes, ordre, noms) ; "partial" si tu n'en connais que les grandes lignes ou la quatrième de couverture ; "none" si tu ne le connais pas. En cas de doute, choisis le niveau inférieur. Se tromper en disant "solid" est la pire erreur.
-- "events" : 12 à 20 événements dans l'ordre DU LIVRE (pas de l'histoire), chacun avec "pct" (position dans le livre, 0 à 100, à laquelle le lecteur a FINI de l'apprendre) et "text" (1 phrase au présent, avec les noms).
+- "events" : 12 à 20 événements dans l'ordre DU LIVRE (pas de l'histoire), chacun avec "pct" (position dans le livre, 0 à 100, à laquelle le lecteur a FINI de l'apprendre) et "text" (1 ou 2 phrases au présent, avec les noms : ce qui se passe, et pourquoi ça compte à ce moment-là). Répartis-les sur tout le livre.
 - "characters" : 5 à 12 personnages avec "name", "pct" (première apparition), "who" (qui il est tel qu'on le découvre à ce moment-là, sans rien de ce qu'on apprend ensuite) et "facts" (0 à 4 faits appris plus tard, chacun avec "pct" et "text").
-Chaque texte ne doit contenir AUCUNE allusion à la suite (« on ne le sait pas encore, mais… » est interdit). En cas d'hésitation sur une position, mets un pct plus élevé. Écris en ${LANGS[lang] ?? LANGS.fr}. Cherche d'abord sur le web un résumé détaillé chapitre par chapitre. Remplis events et characters avec ce que tu sais, même si knowledge est partial, sans rien inventer. JSON uniquement.`;
+Chaque texte ne doit contenir AUCUNE allusion à la suite (« on ne le sait pas encore, mais… » est interdit). Pour estimer une position, sers-toi du numéro de chapitre rapporté au nombre de chapitres, ou de la place de l'événement dans les résumés qui suivent l'ordre du livre. En cas d'hésitation, mets un pct un peu plus élevé, sans tout repousser à 100. Écris en ${LANGS[lang] ?? LANGS.fr}. Cherche d'abord sur le web un résumé détaillé chapitre par chapitre. Remplis events et characters avec ce que tu sais, même si knowledge est partial, sans rien inventer. JSON uniquement.`;
 }
 
 /** Retire les citations que la recherche web glisse dans les textes. */
@@ -104,17 +114,22 @@ export function parseMap(text: string): StoryMap | null {
     new Set(dated.map((e) => e.pct)).size < MIN_DISTINCT_POSITIONS ||
     characters.length < MIN_CHARACTERS
   ) return null;
-  return { events, characters };
+  return { exact: raw.positions === "chapitres", events, characters };
 }
 
-/** Ce que le lecteur a déjà lu, ou null s'il est trop tôt pour un rappel. */
-export function recallUpTo(map: StoryMap, page: number, pages: number): Recall | null {
-  const limit = page >= pages ? 100 : (page / pages) * 100 - MARGIN;
+/**
+ * Ce que le lecteur a déjà lu. "too_early" : rien d'utile avant cette page.
+ * "gap" : le déroulé ne dit rien de ce qu'il vient de lire.
+ */
+export function recallUpTo(map: StoryMap, page: number, pages: number): Recall | "too_early" | "gap" {
+  const margin = map.exact ? MARGIN : MARGIN_ESTIMATED;
+  const limit = page >= pages ? 100 : (page / pages) * 100 - margin;
   const seen = (f: { pct: number }) => f.pct <= limit;
-  const events = map.events.filter(seen).map((e) => e.text);
-  if (events.length < MIN_VISIBLE_EVENTS) return null;
+  const events = map.events.filter(seen);
+  if (events.length < MIN_VISIBLE_EVENTS) return "too_early";
+  if (limit - events[events.length - 1].pct > MAX_GAP) return "gap";
   return {
-    events,
+    events: events.map((e) => e.text),
     characters: map.characters.filter(seen).map((c) => ({
       name: c.name,
       who: c.who,
