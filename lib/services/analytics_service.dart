@@ -134,6 +134,14 @@ abstract final class AnalyticsEvent {
   static const storyRecallRequested = 'story_recall_requested';
   static const storyRecallResult = 'story_recall_result';
 
+  // ── Ambiances de lecture ──
+  //
+  // Les deux portent `ambience` (rain, fireplace, cafe, stream, summer_night).
+  // previewed = extrait d'une ambiance Premium ; le paywall ouvert d'ici porte
+  // `trigger` = ambience.
+  static const ambienceStarted = 'ambience_started';
+  static const ambiencePreviewed = 'ambience_previewed';
+
   // ── Connexion Kindle (entonnoir) ──
   //
   // La connexion se fait dans une WebView Amazon : formulaire, parfois

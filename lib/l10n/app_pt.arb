@@ -2834,5 +2834,29 @@
   "ffTitleStoryRecall": "Onde eu parei?",
   "ffDescStoryRecall": "Retome um livro com um resumo da história até a sua página, sem spoilers",
   "ffFreeStoryRecall": "2 grátis",
-  "ffPremStoryRecall": "Ilimitado"
+  "ffPremStoryRecall": "Ilimitado",
+  "ambienceTitle": "Ambiente de leitura",
+  "ambienceNone": "Sem som",
+  "ambienceRain": "Chuva",
+  "ambienceFireplace": "Lareira",
+  "ambienceCafe": "Cafeteria",
+  "ambienceStream": "Riacho",
+  "ambienceSummerNight": "Noite de verão",
+  "ambiencePreviewHint": "Prévia de 20 segundos",
+  "ambienceUnlock": "Desbloquear",
+  "ambienceSleepTitle": "Para suavemente",
+  "ambienceSleepSession": "Fim da sessão",
+  "ambienceSleepMinutes": "{minutes} min",
+  "@ambienceSleepMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "ambienceCredit": "Chuva: “rain ambience” de alex36917 (freesound.org), CC BY 4.0, som editado.",
+  "ffTitleAmbience": "Ambientes de leitura",
+  "ffDescAmbience": "Leia com lareira, cafeteria, riacho ou noite de verão ao fundo",
+  "ffFreeAmbience": "Chuva",
+  "ffPremAmbience": "5 ambientes"
 }

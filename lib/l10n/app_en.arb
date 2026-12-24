@@ -4126,5 +4126,29 @@
   "ffTitleStoryRecall": "Where was I?",
   "ffDescStoryRecall": "Pick a book back up with a spoiler-free recap up to your page",
   "ffFreeStoryRecall": "2 free",
-  "ffPremStoryRecall": "Unlimited"
+  "ffPremStoryRecall": "Unlimited",
+  "ambienceTitle": "Reading soundscape",
+  "ambienceNone": "No sound",
+  "ambienceRain": "Rain",
+  "ambienceFireplace": "Fireplace",
+  "ambienceCafe": "Café",
+  "ambienceStream": "Stream",
+  "ambienceSummerNight": "Summer night",
+  "ambiencePreviewHint": "20-second preview",
+  "ambienceUnlock": "Unlock",
+  "ambienceSleepTitle": "Fades out",
+  "ambienceSleepSession": "End of session",
+  "ambienceSleepMinutes": "{minutes} min",
+  "@ambienceSleepMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "ambienceCredit": "Rain: “rain ambience” by alex36917 (freesound.org), CC BY 4.0, edited.",
+  "ffTitleAmbience": "Reading soundscapes",
+  "ffDescAmbience": "Read with a fireplace, a café, a stream or a summer night in the background",
+  "ffFreeAmbience": "Rain",
+  "ffPremAmbience": "5 soundscapes"
 }

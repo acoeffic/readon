@@ -119,6 +119,7 @@ flutter:
     - assets/badges/
     - assets/lottie/badges/
     - assets/audio/
+    - assets/audio/ambience/
 
   fonts:
     - family: Poppins

@@ -2834,5 +2834,29 @@
   "ffTitleStoryRecall": "Wo war ich?",
   "ffDescStoryRecall": "Steig mit einem spoilerfreien Rückblick bis zu deiner Seite wieder ein",
   "ffFreeStoryRecall": "2 gratis",
-  "ffPremStoryRecall": "Unbegrenzt"
+  "ffPremStoryRecall": "Unbegrenzt",
+  "ambienceTitle": "Leseklang",
+  "ambienceNone": "Kein Ton",
+  "ambienceRain": "Regen",
+  "ambienceFireplace": "Kaminfeuer",
+  "ambienceCafe": "Café",
+  "ambienceStream": "Bach",
+  "ambienceSummerNight": "Sommernacht",
+  "ambiencePreviewHint": "20 Sekunden Hörprobe",
+  "ambienceUnlock": "Freischalten",
+  "ambienceSleepTitle": "Klingt sanft aus",
+  "ambienceSleepSession": "Ende der Sitzung",
+  "ambienceSleepMinutes": "{minutes} Min.",
+  "@ambienceSleepMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "ambienceCredit": "Regen: „rain ambience“ von alex36917 (freesound.org), CC BY 4.0, bearbeitet.",
+  "ffTitleAmbience": "Leseklänge",
+  "ffDescAmbience": "Lies mit Kaminfeuer, Café, Bach oder Sommernacht im Hintergrund",
+  "ffFreeAmbience": "Regen",
+  "ffPremAmbience": "5 Klänge"
 }

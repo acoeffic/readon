@@ -7062,4 +7062,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ffPremStoryRecall => 'Unlimited';
+
+  @override
+  String get ambienceTitle => 'Reading soundscape';
+
+  @override
+  String get ambienceNone => 'No sound';
+
+  @override
+  String get ambienceRain => 'Rain';
+
+  @override
+  String get ambienceFireplace => 'Fireplace';
+
+  @override
+  String get ambienceCafe => 'Café';
+
+  @override
+  String get ambienceStream => 'Stream';
+
+  @override
+  String get ambienceSummerNight => 'Summer night';
+
+  @override
+  String get ambiencePreviewHint => '20-second preview';
+
+  @override
+  String get ambienceUnlock => 'Unlock';
+
+  @override
+  String get ambienceSleepTitle => 'Fades out';
+
+  @override
+  String get ambienceSleepSession => 'End of session';
+
+  @override
+  String ambienceSleepMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get ambienceCredit =>
+      'Rain: “rain ambience” by alex36917 (freesound.org), CC BY 4.0, edited.';
+
+  @override
+  String get ffTitleAmbience => 'Reading soundscapes';
+
+  @override
+  String get ffDescAmbience =>
+      'Read with a fireplace, a café, a stream or a summer night in the background';
+
+  @override
+  String get ffFreeAmbience => 'Rain';
+
+  @override
+  String get ffPremAmbience => '5 soundscapes';
 }

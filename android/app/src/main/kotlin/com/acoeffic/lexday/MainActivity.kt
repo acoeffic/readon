@@ -11,9 +11,35 @@ class MainActivity : FlutterActivity() {
 
     private val storyChannelName = "fr.lexday.app/story_share"
     private val kindleCookiesChannelName = "fr.lexday.app/kindle_cookies"
+    private val ambienceChannelName = "fr.lexday.app/ambience"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        // Ambiances de lecture : garde le son écran verrouillé.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ambienceChannelName)
+            .setMethodCallHandler { call, result ->
+                val service = Intent(this, AmbienceService::class.java)
+                when (call.method) {
+                    "start" -> {
+                        service.putExtra(AmbienceService.EXTRA_TITLE, call.argument<String>("title"))
+                        service.putExtra(AmbienceService.EXTRA_TEXT, call.argument<String>("text"))
+                        try {
+                            // Pas startForegroundService : l'ambiance se lance app
+                            // ouverte, et un arrêt immédiat ne fait pas planter.
+                            startService(service)
+                            result.success(null)
+                        } catch (e: IllegalStateException) {
+                            result.error("NOT_ALLOWED", e.message, null)
+                        }
+                    }
+                    "stop" -> {
+                        stopService(service)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
 
         // Cookies Amazon de la WebView, pour le sync Kindle en arrière-plan
         // (workmanager, pas de WebView). CookieManager.getCookie renvoie

@@ -12308,6 +12308,108 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Illimité'**
   String get ffPremStoryRecall;
+
+  /// No description provided for @ambienceTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ambiance de lecture'**
+  String get ambienceTitle;
+
+  /// No description provided for @ambienceNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun son'**
+  String get ambienceNone;
+
+  /// No description provided for @ambienceRain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pluie'**
+  String get ambienceRain;
+
+  /// No description provided for @ambienceFireplace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Feu de cheminée'**
+  String get ambienceFireplace;
+
+  /// No description provided for @ambienceCafe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Café'**
+  String get ambienceCafe;
+
+  /// No description provided for @ambienceStream.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ruisseau'**
+  String get ambienceStream;
+
+  /// No description provided for @ambienceSummerNight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nuit d\'été'**
+  String get ambienceSummerNight;
+
+  /// No description provided for @ambiencePreviewHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Extrait de 20 secondes'**
+  String get ambiencePreviewHint;
+
+  /// No description provided for @ambienceUnlock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Débloquer'**
+  String get ambienceUnlock;
+
+  /// No description provided for @ambienceSleepTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'S\'arrête en douceur'**
+  String get ambienceSleepTitle;
+
+  /// No description provided for @ambienceSleepSession.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin de session'**
+  String get ambienceSleepSession;
+
+  /// No description provided for @ambienceSleepMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{minutes} min'**
+  String ambienceSleepMinutes(int minutes);
+
+  /// No description provided for @ambienceCredit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pluie : « rain ambience » par alex36917 (freesound.org), CC BY 4.0, son modifié.'**
+  String get ambienceCredit;
+
+  /// No description provided for @ffTitleAmbience.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ambiances de lecture'**
+  String get ffTitleAmbience;
+
+  /// No description provided for @ffDescAmbience.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lis avec un feu de cheminée, un café, un ruisseau ou une nuit d\'été en fond sonore'**
+  String get ffDescAmbience;
+
+  /// No description provided for @ffFreeAmbience.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pluie'**
+  String get ffFreeAmbience;
+
+  /// No description provided for @ffPremAmbience.
+  ///
+  /// In fr, this message translates to:
+  /// **'5 ambiances'**
+  String get ffPremAmbience;
 }
 
 class _AppLocalizationsDelegate

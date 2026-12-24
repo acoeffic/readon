@@ -26,6 +26,7 @@ const _displayFeatures = [
   Feature.kindleAutoSync,
   Feature.shelfScan,
   Feature.storyRecall,
+  Feature.ambience,
   Feature.aiChat,
   Feature.aiSummary,
   Feature.readingSheet,
