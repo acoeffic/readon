@@ -332,6 +332,9 @@ class _AiChatPageState extends State<AiChatPage> {
                           ? _buildEmptyState(context)
                           : ListView.builder(
                               controller: _scrollController,
+                              // Faire défiler la conversation baisse le clavier.
+                              keyboardDismissBehavior:
+                                  ScrollViewKeyboardDismissBehavior.onDrag,
                               padding: const EdgeInsets.all(AppSpace.m),
                               itemCount: _messages.length + (_isSending ? 1 : 0),
                               itemBuilder: (context, index) {
@@ -401,6 +404,7 @@ class _AiChatPageState extends State<AiChatPage> {
     final l = AppLocalizations.of(context);
     return Center(
       child: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.all(AppSpace.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
