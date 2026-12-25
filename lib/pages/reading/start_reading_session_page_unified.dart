@@ -17,6 +17,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/cached_book_cover.dart';
 import '../../widgets/constrained_content.dart';
 import '../../widgets/reading_for_picker.dart';
+import '../../widgets/story_recall_card.dart';
 import '../../providers/connectivity_provider.dart';
 import 'active_reading_session_page.dart';
 import 'add_past_session_page.dart';
@@ -64,6 +65,10 @@ class _StartReadingSessionPageUnifiedState extends State<StartReadingSessionPage
   ReadingSession? _activeSession;
   Book? _activeSessionBook; // the book tied to the active session (may differ from widget.book)
   int? _lastPage;
+
+  /// Reprise après une vraie pause : on propose « Où j'en étais ? ». Le reste du
+  /// temps, l'écran garde un livre et un bouton, rien de plus.
+  bool _backAfterBreak = false;
   String? _readingFor;
 
   @override
@@ -76,9 +81,11 @@ class _StartReadingSessionPageUnifiedState extends State<StartReadingSessionPage
   Future<void> _loadBookStats() async {
     final bookId = widget.book.id.toString();
     int? serverPage;
+    DateTime? lastReadAt;
     try {
       final stats = await _sessionService.getBookStats(bookId);
       serverPage = stats.currentPage;
+      lastReadAt = stats.lastReadAt;
     } catch (_) {
       serverPage = null;
     }
@@ -97,6 +104,7 @@ class _StartReadingSessionPageUnifiedState extends State<StartReadingSessionPage
       // page présumée en placeholder et on annonce sous le bouton ce qui va
       // se passer — la saisie ne sert plus qu'à corriger.
       _lastPage = serverPage ?? cachedPage;
+      _backAfterBreak = isBackAfterBreak(lastReadAt, DateTime.now());
     });
   }
 
@@ -682,6 +690,16 @@ class _StartReadingSessionPageUnifiedState extends State<StartReadingSessionPage
                     ),
                   ),
                 ),
+
+                if (_backAfterBreak && (_lastPage ?? 0) > 1)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: StoryRecallCard(
+                      book: widget.book,
+                      currentPage: _lastPage!,
+                      source: 'start_session',
+                    ),
+                  ),
 
                 const SizedBox(height: 20),
 

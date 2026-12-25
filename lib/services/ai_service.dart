@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'subscription_service.dart';
 import '../models/feature_flags.dart';
 import '../models/reading_sheet.dart';
+import '../models/story_recall.dart';
 
 /// Exception levée quand l'utilisateur gratuit a atteint sa limite mensuelle de résumés.
 class AiSummaryLimitReachedException implements Exception {
@@ -271,20 +272,61 @@ class AiService {
     return rows.isNotEmpty;
   }
 
-  Future<Map<String, dynamic>> _invokeBookRecap(
+  Future<Map<String, dynamic>> _invokeBookRecap(Map<String, dynamic> body) =>
+      _invoke('book-recap', body, const Duration(seconds: 60));
+
+  /// « Où j'en étais ? » (Edge Function `story-recall`). Le serveur filtre la
+  /// suite de l'histoire et tient les comptes : il lève
+  /// [AiPremiumRequiredException] une fois les rappels offerts utilisés.
+  /// [totalPages] ne sert que si le livre n'a pas de nombre de pages en base.
+  /// Le premier rappel d'un livre demande une recherche web (jusqu'à une minute).
+  Future<StoryRecall> recallStory(
+    int bookId, {
+    required int page,
+    required String lang,
+    int? totalPages,
+  }) async {
+    final data = await _invoke(
+      'story-recall',
+      {
+        'book_id': bookId,
+        'page': page,
+        'lang': lang,
+        if (totalPages != null) 'total_pages': totalPages,
+      },
+      const Duration(seconds: 130),
+    );
+    return StoryRecall.fromJson(data);
+  }
+
+  /// Nombre de rappels déjà obtenus par le compte, tous livres confondus.
+  Future<int> countStoryRecalls() async {
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId == null) return 0;
+    final rows = await _supabase
+        .from('story_recalls')
+        .select('page')
+        .eq('user_id', userId)
+        .limit(FeatureFlags.maxFreeStoryRecalls);
+    return rows.length;
+  }
+
+  Future<Map<String, dynamic>> _invoke(
+    String function,
     Map<String, dynamic> body,
+    Duration timeout,
   ) async {
     try {
       final response = await _supabase.functions
-          .invoke('book-recap', body: body)
-          .timeout(const Duration(seconds: 60));
+          .invoke(function, body: body)
+          .timeout(timeout);
       final data = _parseResponse(response.data);
       if (data.containsKey('error')) _throwFromErrorData(data);
       return data;
     } on FunctionException catch (e) {
       final details = e.details;
       if (details is Map<String, dynamic>) _throwFromErrorData(details);
-      throw Exception('book-recap: ${e.status}');
+      throw Exception('$function: ${e.status}');
     }
   }
 

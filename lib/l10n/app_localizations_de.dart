@@ -7018,4 +7018,105 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ffFreeReadingSheet => '1 gratis';
+
+  @override
+  String get storyRecallCardTitle => 'Wo war ich?';
+
+  @override
+  String get storyRecallCardBody =>
+      'Muse erinnert dich an Handlung und Figuren bis zu deiner Seite, ohne Spoiler.';
+
+  @override
+  String storyRecallFreeLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Rückblicke gratis',
+      one: '1 Rückblick gratis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyRecallStart => 'Gedächtnis auffrischen';
+
+  @override
+  String get storyRecallPageLabel => 'Auf welcher Seite bist du?';
+
+  @override
+  String get storyRecallTotalLabel => 'Seitenzahl des Buches';
+
+  @override
+  String get storyRecallPageInvalid => 'Prüfe die Seitenzahl.';
+
+  @override
+  String get storyRecallLoading =>
+      'Muse geht die Handlung bis zu deiner Seite durch…';
+
+  @override
+  String get storyRecallLoadingDetail =>
+      'Beim ersten Mal kann es pro Buch bis zu einer Minute dauern.';
+
+  @override
+  String get storyRecallLatest => 'Zuletzt';
+
+  @override
+  String get storyRecallEarlier => 'Davor';
+
+  @override
+  String get storyRecallCharacters => 'Wer war das noch mal?';
+
+  @override
+  String get storyRecallSearch => 'Figur suchen';
+
+  @override
+  String get storyRecallNoCharacter =>
+      'Diesen Namen habe ich in dem, was du bisher gelesen hast, nicht gefunden.';
+
+  @override
+  String get storyRecallUnknownTitle => 'Ich kenne dieses Buch nicht gut genug';
+
+  @override
+  String get storyRecallUnknownBody =>
+      'Bevor ich etwas erfinde oder dir verrate, wie es weitergeht, sage ich lieber nichts. Dieser Rückblick zählt nicht.';
+
+  @override
+  String get storyRecallEarlyTitle => 'Du bist noch ganz am Anfang';
+
+  @override
+  String get storyRecallEarlyBody =>
+      'Komm nach ein paar Kapiteln wieder, dann kann ich dein Gedächtnis auffrischen. Dieser Rückblick zählt nicht.';
+
+  @override
+  String get storyRecallError =>
+      'Der Rückblick konnte nicht erstellt werden. Versuche es gleich noch einmal.';
+
+  @override
+  String get storyRecallLimit =>
+      'Du hast heute nach vielen neuen Büchern gefragt. Versuche es morgen wieder.';
+
+  @override
+  String get storyRecallDisclaimer =>
+      'Muse stützt sich auf Zusammenfassungen aus dem Internet und kann sich irren. Sie hört kurz vor deiner Seite auf.';
+
+  @override
+  String get storyRecallChangePage => 'Seite ändern';
+
+  @override
+  String storyRecallUpToPage(int page) {
+    return 'Bis Seite $page';
+  }
+
+  @override
+  String get ffTitleStoryRecall => 'Wo war ich?';
+
+  @override
+  String get ffDescStoryRecall =>
+      'Steig mit einem spoilerfreien Rückblick bis zu deiner Seite wieder ein';
+
+  @override
+  String get ffFreeStoryRecall => '2 gratis';
+
+  @override
+  String get ffPremStoryRecall => 'Unbegrenzt';
 }

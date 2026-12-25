@@ -668,6 +668,11 @@ class ReadingSessionService {
         sessionsCount: completedSessions.length,
         avgPagesPerSession: avgPagesPerSession,
         avgMinutesPerPage: avgMinutesPerPage,
+        lastReadAt: completedSessions
+            .map((s) => s.endTime)
+            .nonNulls
+            .fold<DateTime?>(
+                null, (a, b) => a == null || b.isAfter(a) ? b : a),
       );
     } catch (e) {
       debugPrint('Erreur getBookStats: $e');

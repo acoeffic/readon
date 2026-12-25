@@ -125,6 +125,15 @@ abstract final class AnalyticsEvent {
   static const bookRecapCreated = 'book_recap_created';
   static const bookRecapReminderOpened = 'book_recap_reminder_opened';
 
+  // ── « Où j'en étais ? » ──
+  //
+  // offer_shown (`source` : book_detail, start_session ; `locked`) → requested
+  // → result (`status` : ready, unknown, too_early, error ; `elapsed_s`).
+  // Le paywall ouvert d'ici porte `trigger` = story_recall.
+  static const storyRecallOfferShown = 'story_recall_offer_shown';
+  static const storyRecallRequested = 'story_recall_requested';
+  static const storyRecallResult = 'story_recall_result';
+
   // ── Connexion Kindle (entonnoir) ──
   //
   // La connexion se fait dans une WebView Amazon : formulaire, parfois

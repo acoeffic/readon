@@ -42,6 +42,7 @@ import '../../models/reading_sheet.dart';
 import '../../services/book_ratings_service.dart';
 import '../../widgets/rate_book_sheet.dart';
 import '../../widgets/reading_sheet_body.dart';
+import '../../widgets/story_recall_card.dart';
 import '../../widgets/star_rating.dart';
 import '../../services/annotation_service.dart';
 import '../../services/ai_service.dart';
@@ -2001,6 +2002,16 @@ class _BookDetailPageState extends State<BookDetailPage> {
             // (ouvert depuis une liste ou le feed) : « Commencer une lecture »
             // l'ajoutera automatiquement en "reading".
             if (!_isLoading) _buildReadingSessionSection(),
+            if (!_isLoading &&
+                widget.sharedByUserId == null &&
+                _bookStatus == 'reading' &&
+                (_stats?.currentPage ?? 0) > 1)
+              StoryRecallCard(
+                key: ValueKey('recall_${_stats!.currentPage}'),
+                book: widget.book,
+                currentPage: _stats!.currentPage!,
+                source: 'book_detail',
+              ),
             if (!_isLoading &&
                 widget.sharedByUserId == null &&
                 _bookStatus != null)

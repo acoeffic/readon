@@ -25,6 +25,7 @@ const _displayFeatures = [
   // Ordre du 23/12/2026 : d'abord ce qui déclenche réellement des essais.
   Feature.kindleAutoSync,
   Feature.shelfScan,
+  Feature.storyRecall,
   Feature.aiChat,
   Feature.aiSummary,
   Feature.readingSheet,
