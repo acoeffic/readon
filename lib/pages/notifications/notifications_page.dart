@@ -7,11 +7,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/book.dart';
 import '../../models/reading_session.dart';
+import '../../services/activity_reactions_controller.dart';
 import '../../services/groups_service.dart';
 import '../../services/notifications_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/constrained_content.dart';
 import '../feed/feed_page.dart';
+import '../feed/widgets/badge_vignette.dart';
 import '../feed/widgets/comments_sheet.dart';
 import '../sessions/session_detail_page.dart';
 
@@ -194,6 +196,18 @@ class _NotificationsPageState extends State<NotificationsPage> {
         notification.activityId > 0) {
       final payload = notification.activityPayload;
       if (payload == null) return;
+
+      // Réaction à un badge : la vignette, pas une page de session vide.
+      if (payload['badge_name'] != null) {
+        showBadgeVignette(
+          context,
+          unlock: payload,
+          isOwn: true,
+          reactions: ActivityReactionsController(notification.activityId)
+            ..load(),
+        );
+        return;
+      }
 
       final sessionId =
           (payload['session_id'] ?? notification.activityId).toString();
@@ -615,6 +629,11 @@ class _NotificationCard extends StatelessWidget {
         notification.activityPayload?['book_title']?.toString() ?? '';
     switch (notification.type) {
       case NotificationType.like:
+        final badgeName =
+            notification.activityPayload?['badge_name']?.toString();
+        if (badgeName != null) {
+          return l10n.badgeReactedNotif(notification.fromUserName, badgeName);
+        }
         return l10n.likedYourReading(notification.fromUserName, bookTitle);
       case NotificationType.comment:
         return l10n.commentedYourReading(

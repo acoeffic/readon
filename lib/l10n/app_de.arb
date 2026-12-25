@@ -2859,6 +2859,27 @@
   "ffDescAmbience": "Lies mit Kaminfeuer, Café, Bach oder Sommernacht im Hintergrund",
   "ffFreeAmbience": "Regen",
   "ffPremAmbience": "5 Klänge",
+  "badgeUnlockedBy": "Freigeschaltet von {name}",
+  "@badgeUnlockedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeReactPrompt": "Reagiere auf dieses Badge",
+  "badgeReactedNotif": "{name} hat auf dein Badge „{badge}“ reagiert",
+  "@badgeReactedNotif": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "badge": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeDescriptionError": "Die Beschreibung konnte nicht geladen werden.",
   "onboardingSearchByTitleOrAuthor": "Oder nach Titel oder Autor suchen",
   "onboardingNoResultHint": "Prüfe die Schreibweise oder versuche es mit dem Buchtitel.",
   "bookNotFoundAddManually": "Nicht gefunden? Manuell hinzufügen",

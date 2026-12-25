@@ -7166,6 +7166,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ffPremAmbience => '5 ambientes';
 
   @override
+  String badgeUnlockedBy(String name) {
+    return 'Desbloqueada por $name';
+  }
+
+  @override
+  String get badgeReactPrompt => 'Reacciona a esta insignia';
+
+  @override
+  String badgeReactedNotif(String name, String badge) {
+    return '$name reaccionó a tu insignia «$badge»';
+  }
+
+  @override
+  String get badgeDescriptionError => 'No se pudo cargar la descripción.';
+
+  @override
   String get onboardingSearchByTitleOrAuthor => 'O busca por título o autor';
 
   @override

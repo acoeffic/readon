@@ -2859,6 +2859,27 @@
   "ffDescAmbience": "Leia com lareira, cafeteria, riacho ou noite de verão ao fundo",
   "ffFreeAmbience": "Chuva",
   "ffPremAmbience": "5 ambientes",
+  "badgeUnlockedBy": "Desbloqueado por {name}",
+  "@badgeUnlockedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeReactPrompt": "Reaja a este badge",
+  "badgeReactedNotif": "{name} reagiu ao seu badge “{badge}”",
+  "@badgeReactedNotif": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "badge": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeDescriptionError": "Não foi possível carregar a descrição.",
   "onboardingSearchByTitleOrAuthor": "Ou pesquise por título ou autor",
   "onboardingNoResultHint": "Verifique a ortografia ou tente com o título do livro.",
   "bookNotFoundAddManually": "Não encontrou? Adicione manualmente",

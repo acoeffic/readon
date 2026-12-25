@@ -2859,6 +2859,27 @@
   "ffDescAmbience": "Leggi con un camino, una caffetteria, un ruscello o una notte d'estate in sottofondo",
   "ffFreeAmbience": "Pioggia",
   "ffPremAmbience": "5 atmosfere",
+  "badgeUnlockedBy": "Sbloccato da {name}",
+  "@badgeUnlockedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeReactPrompt": "Reagisci a questo badge",
+  "badgeReactedNotif": "{name} ha reagito al tuo badge «{badge}»",
+  "@badgeReactedNotif": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "badge": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeDescriptionError": "Impossibile caricare la descrizione.",
   "onboardingSearchByTitleOrAuthor": "Oppure cerca per titolo o autore",
   "onboardingNoResultHint": "Controlla l'ortografia, o prova con il titolo del libro.",
   "bookNotFoundAddManually": "Non lo trovi? Aggiungilo a mano",

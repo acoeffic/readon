@@ -12411,6 +12411,30 @@ abstract class AppLocalizations {
   /// **'5 ambiances'**
   String get ffPremAmbience;
 
+  /// No description provided for @badgeUnlockedBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Débloqué par {name}'**
+  String badgeUnlockedBy(String name);
+
+  /// No description provided for @badgeReactPrompt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réagis à ce badge'**
+  String get badgeReactPrompt;
+
+  /// No description provided for @badgeReactedNotif.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} a réagi à ton badge « {badge} »'**
+  String badgeReactedNotif(String name, String badge);
+
+  /// No description provided for @badgeDescriptionError.
+  ///
+  /// In fr, this message translates to:
+  /// **'La description n\'a pas pu être chargée.'**
+  String get badgeDescriptionError;
+
   /// No description provided for @onboardingSearchByTitleOrAuthor.
   ///
   /// In fr, this message translates to:

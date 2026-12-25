@@ -2,15 +2,26 @@
 // Card pour afficher un badge recemment debloque par un membre de la communaute
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../providers/subscription_provider.dart';
+import '../../../services/activity_reactions_controller.dart';
+import '../../../services/reaction_service.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/cached_profile_avatar.dart';
-import 'package:lexday/utils/device_l10n.dart';
+import '../../../widgets/reaction_picker.dart';
+import '../../../widgets/reactions_bar.dart';
+import '../../../widgets/require_account_sheet.dart';
+import 'badge_vignette.dart';
+import 'package:lexday/features/badges/utils/badge_category_label.dart';
 import 'package:lexday/features/badges/widgets/remote_badge_image.dart';
 
-class CommunityBadgeUnlockCard extends StatelessWidget {
+class CommunityBadgeUnlockCard extends StatefulWidget {
   final Map<String, dynamic> unlock;
-  final VoidCallback? onTap;
+
+  /// Tap sur l'auteur. Le reste de la carte ouvre la vignette du badge.
+  final VoidCallback? onOpenProfile;
 
   /// `true` (défaut) : source `get_feed_bundle.badge_unlocks`, un inconnu au
   /// hasard — affiche le badge « Communauté ». `false` : le déblocage vient
@@ -21,7 +32,7 @@ class CommunityBadgeUnlockCard extends StatelessWidget {
   const CommunityBadgeUnlockCard({
     super.key,
     required this.unlock,
-    this.onTap,
+    this.onOpenProfile,
     this.isCommunity = true,
   });
 
@@ -36,21 +47,99 @@ class CommunityBadgeUnlockCard extends StatelessWidget {
   factory CommunityBadgeUnlockCard.fromActivity({
     Key? key,
     required Map<String, dynamic> activity,
-    VoidCallback? onTap,
+    VoidCallback? onOpenProfile,
   }) {
     final payload = activity['payload'] as Map<String, dynamic>? ?? {};
     return CommunityBadgeUnlockCard(
       key: key,
       isCommunity: false,
-      onTap: onTap,
+      onOpenProfile: onOpenProfile,
       unlock: {
         ...payload,
         'display_name': activity['author_name'],
         'avatar_url': activity['author_avatar'],
         'unlocked_at': activity['created_at']?.toString(),
         'user_id': activity['author_id'],
+        'activity_id': activity['activity_id'] ?? activity['id'],
       },
     );
+  }
+
+  @override
+  State<CommunityBadgeUnlockCard> createState() =>
+      _CommunityBadgeUnlockCardState();
+}
+
+class _CommunityBadgeUnlockCardState extends State<CommunityBadgeUnlockCard> {
+  Map<String, dynamic> get unlock => widget.unlock;
+  bool get isCommunity => widget.isCommunity;
+
+  /// Null tant que le serveur ne renvoie pas `activity_id` : la carte
+  /// s'affiche alors sans réactions.
+  ///
+  /// Volontairement jamais « disposé » : la vignette peut survivre à la carte
+  /// (rafraîchissement du feed) et s'en sert encore.
+  ActivityReactionsController? _reactions;
+
+  int? get _activityId => (unlock['activity_id'] as num?)?.toInt();
+
+  @override
+  void initState() {
+    super.initState();
+    _initReactions();
+  }
+
+  @override
+  void didUpdateWidget(CommunityBadgeUnlockCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Les cartes du feed n'ont pas de clé : quand une activité s'insère en
+    // tête, cet état est réutilisé pour un autre badge.
+    if (_activityId != _reactions?.activityId) _initReactions();
+  }
+
+  void _initReactions() {
+    final id = _activityId;
+    _reactions = id == null ? null : (ActivityReactionsController(id)..load());
+  }
+
+  void _openVignette() {
+    showBadgeVignette(
+      context,
+      unlock: unlock,
+      reactions: _reactions,
+      timeAgo: _getTimeAgo(
+        AppLocalizations.of(context),
+        unlock['unlocked_at'] as String?,
+      ),
+      onOpenProfile: widget.onOpenProfile,
+    );
+  }
+
+  Future<void> _openReactionPicker(
+    ActivityReactionsController reactions,
+  ) async {
+    if (Supabase.instance.client.auth.currentUser == null) {
+      await showRequireAccountSheet(context, source: 'badge_reaction_picker');
+      return;
+    }
+    final emoji = await ReactionPicker.show(
+      context: context,
+      currentEmoji: reactions.userEmoji,
+      isPremium: context.read<SubscriptionProvider>().isPremium,
+    );
+    if (emoji != null && mounted) {
+      await toggleBadgeReaction(context, reactions, emoji);
+    }
+  }
+
+  void _toggleFromBar(ActivityReactionsController reactions, String emoji) {
+    // Même règle que les autres cartes : un emoji Premium posé par quelqu'un
+    // d'autre ne s'ajoute pas d'un tap sans abonnement.
+    if (ReactionService.isPremiumEmoji(emoji) &&
+        !context.read<SubscriptionProvider>().isPremium) {
+      return;
+    }
+    toggleBadgeReaction(context, reactions, emoji);
   }
 
   String _getTimeAgo(AppLocalizations l, String? unlockedAt) {
@@ -93,87 +182,96 @@ class CommunityBadgeUnlockCard extends StatelessWidget {
     final badgeColor = _parseBadgeColor(unlock['badge_color'] as String?);
     final unlockedAt = unlock['unlocked_at'] as String?;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final reactions = _reactions;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       elevation: isDark ? 0 : 1,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
+        onTap: _openVignette,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Header: Avatar + Nom + Temps + Badge communaute
-              Row(
-                children: [
-                  CachedProfileAvatar(
-                    imageUrl: avatarUrl,
-                    userName: displayName,
-                    radius: 18,
-                    backgroundColor: AppColors.primary.withValues(alpha: 0.2),
-                    textColor: AppColors.primary.withValues(alpha: 0.9),
-                    fontSize: 14,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          displayName,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
-                        ),
-                        Text(
-                          _getTimeAgo(AppLocalizations.of(context), unlockedAt),
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurface
-                                .withValues(alpha: 0.6),
-                          ),
-                        ),
-                      ],
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onOpenProfile,
+                child: Row(
+                  children: [
+                    CachedProfileAvatar(
+                      imageUrl: avatarUrl,
+                      userName: displayName,
+                      radius: 18,
+                      backgroundColor: AppColors.primary.withValues(alpha: 0.2),
+                      textColor: AppColors.primary.withValues(alpha: 0.9),
+                      fontSize: 14,
                     ),
-                  ),
-                  // Badge communaute — absent pour une activité d'amis :
-                  // l'auteur est déjà un ami, "Communauté" serait trompeur.
-                  if (isCommunity)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? AppColors.primary.withValues(alpha: 0.2)
-                            : AppColors.primary.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(
-                            Icons.public,
-                            size: 12,
-                            color: AppColors.primary.withValues(alpha: 0.8),
-                          ),
-                          const SizedBox(width: 4),
                           Text(
-                            'Communauté',
+                            displayName,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
+                          ),
+                          Text(
+                            _getTimeAgo(
+                              AppLocalizations.of(context),
+                              unlockedAt,
+                            ),
                             style: TextStyle(
-                              fontSize: 10,
-                              color: AppColors.primary.withValues(alpha: 0.8),
-                              fontWeight: FontWeight.w500,
+                              fontSize: 11,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurface.withValues(alpha: 0.6),
                             ),
                           ),
                         ],
                       ),
                     ),
-                ],
+                    // Badge communaute — absent pour une activité d'amis :
+                    // l'auteur est déjà un ami, "Communauté" serait trompeur.
+                    if (isCommunity)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? AppColors.primary.withValues(alpha: 0.2)
+                              : AppColors.primary.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.public,
+                              size: 12,
+                              color: AppColors.primary.withValues(alpha: 0.8),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Communauté',
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: AppColors.primary.withValues(alpha: 0.8),
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
               ),
 
               const SizedBox(height: 10),
@@ -183,10 +281,9 @@ class CommunityBadgeUnlockCard extends StatelessWidget {
                 AppLocalizations.of(context).badgeUnlockedByFriend,
                 style: TextStyle(
                   fontSize: 13,
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.7),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
               ),
 
@@ -197,9 +294,7 @@ class CommunityBadgeUnlockCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: badgeColor.withValues(alpha: isDark ? 0.15 : 0.08),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: badgeColor.withValues(alpha: 0.3),
-                  ),
+                  border: Border.all(color: badgeColor.withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [
@@ -221,23 +316,34 @@ class CommunityBadgeUnlockCard extends StatelessWidget {
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
-                              color: isDark ? badgeColor.withValues(alpha: 0.9) : badgeColor,
+                              color: isDark
+                                  ? badgeColor.withValues(alpha: 0.9)
+                                  : badgeColor,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
-                              color: badgeColor.withValues(alpha: isDark ? 0.2 : 0.12),
+                              color: badgeColor.withValues(
+                                alpha: isDark ? 0.2 : 0.12,
+                              ),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
-                              _categoryLabel(
-                                  unlock['badge_category'] as String?),
+                              badgeCategoryLabel(
+                                    AppLocalizations.of(context),
+                                    unlock['badge_category'] as String?,
+                                  ) ??
+                                  'Badge',
                               style: TextStyle(
                                 fontSize: 10,
-                                color: badgeColor.withValues(alpha: isDark ? 0.8 : 0.9),
+                                color: badgeColor.withValues(
+                                  alpha: isDark ? 0.8 : 0.9,
+                                ),
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -248,37 +354,24 @@ class CommunityBadgeUnlockCard extends StatelessWidget {
                   ],
                 ),
               ),
+
+              if (reactions != null) ...[
+                const SizedBox(height: 8),
+                ListenableBuilder(
+                  listenable: reactions,
+                  builder: (context, _) => ReactionsBar(
+                    reactionCounts: reactions.counts,
+                    userEmoji: reactions.userEmoji,
+                    onOpenPicker: () => _openReactionPicker(reactions),
+                    onToggleReaction: (emoji) =>
+                        _toggleFromBar(reactions, emoji),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
       ),
     );
-  }
-
-  String _categoryLabel(String? category) {
-    switch (category) {
-      case 'books_completed':
-        return deviceL10n().statsRecordBooksFinished;
-      case 'reading_time':
-        return deviceL10n().badgeCatReadingTime;
-      case 'habit':
-        return deviceL10n().badgeCatHabit;
-      case 'flow':
-        return deviceL10n().communityCatFlow;
-      case 'goals':
-        return deviceL10n().badgeCatGoals;
-      case 'social':
-        return 'Social';
-      case 'genres':
-        return 'Genres';
-      case 'annual':
-        return 'Annuel';
-      case 'occasions':
-        return 'Occasions';
-      case 'comeback':
-        return 'Retour';
-      default:
-        return 'Badge';
-    }
   }
 }

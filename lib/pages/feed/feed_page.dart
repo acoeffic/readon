@@ -1022,7 +1022,7 @@ class _FeedPageState extends State<FeedPage> {
       ...badgeUnlocks.map(
         (unlock) => CommunityBadgeUnlockCard(
           unlock: unlock,
-          onTap: () => _openReaderProfile(unlock),
+          onOpenProfile: () => _openReaderProfile(unlock),
         ),
       ),
       const SizedBox(height: AppSpace.l),
@@ -1047,7 +1047,7 @@ class _FeedPageState extends State<FeedPage> {
       ...badgeUnlocks.take(3).map(
         (unlock) => CommunityBadgeUnlockCard(
           unlock: unlock,
-          onTap: () => _openReaderProfile(unlock),
+          onOpenProfile: () => _openReaderProfile(unlock),
         ),
       ),
       const SizedBox(height: AppSpace.l),
@@ -1359,7 +1359,7 @@ class _FeedPageState extends State<FeedPage> {
     if (type == 'badge_unlocked') {
       return CommunityBadgeUnlockCard.fromActivity(
         activity: activity,
-        onTap: () => _openReaderProfile(
+        onOpenProfile: () => _openReaderProfile(
             {'user_id': activity['author_id'] as String?}),
       );
     }

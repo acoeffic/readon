@@ -4151,6 +4151,27 @@
   "ffDescAmbience": "Read with a fireplace, a café, a stream or a summer night in the background",
   "ffFreeAmbience": "Rain",
   "ffPremAmbience": "5 soundscapes",
+  "badgeUnlockedBy": "Unlocked by {name}",
+  "@badgeUnlockedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeReactPrompt": "React to this badge",
+  "badgeReactedNotif": "{name} reacted to your “{badge}” badge",
+  "@badgeReactedNotif": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "badge": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeDescriptionError": "The description could not be loaded.",
   "onboardingSearchByTitleOrAuthor": "Or search by title or author",
   "onboardingNoResultHint": "Check the spelling, or try the book title.",
   "bookNotFoundAddManually": "Can't find it? Add it manually",
