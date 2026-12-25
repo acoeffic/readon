@@ -114,7 +114,7 @@ class _GroupMembersPageState extends State<GroupMembersPage> {
 
       final friends = (friendsData as List).map((f) => {
         'id': f['id'] as String,
-        'name': f['display_name'] as String? ?? f['email'] as String,
+        'name': f['display_name'] as String? ?? l.friendDefaultName,
       }).toList();
 
       // Filter out friends who are already members

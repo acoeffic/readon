@@ -23,17 +23,16 @@ Future<void> maybeShowChooseDisplayNameSheet(BuildContext context) async {
   if (user == null) return;
 
   String? displayName;
-  String? email;
+  final email = user.email;
   var wasRejected = false;
   try {
     final profile = await supabase
         .from('profiles')
-        .select('display_name, email, display_name_moderation_status')
+        .select('display_name, display_name_moderation_status')
         .eq('id', user.id)
         .maybeSingle();
     if (profile == null) return;
     displayName = (profile['display_name'] as String?)?.trim();
-    email = profile['email'] as String? ?? user.email;
     wasRejected = profile['display_name_moderation_status'] == 'rejected';
   } catch (e) {
     debugPrint('Erreur maybeShowChooseDisplayNameSheet: $e');

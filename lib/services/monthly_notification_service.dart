@@ -424,13 +424,9 @@ class MonthlyNotificationService {
       final userId = Supabase.instance.client.auth.currentUser?.id;
       if (userId == null) return false;
 
-      final row = await Supabase.instance.client
-          .from('profiles')
-          .select('fcm_token')
-          .eq('id', userId)
-          .maybeSingle();
-
-      return (row?['fcm_token'] as String?)?.isNotEmpty == true;
+      // Le jeton n'est pas lisible par l'app : la base répond oui ou non.
+      final result = await Supabase.instance.client.rpc('has_push_token');
+      return result == true;
     } catch (e) {
       debugPrint('Erreur _hasServerPush: $e');
       return false; // en cas de doute, garder le fallback local
