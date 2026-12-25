@@ -230,6 +230,10 @@ class MonthlyNotificationService {
     final today = DateTime(todayDate.year, todayDate.month, todayDate.day);
     if (!startDate.isAfter(today)) return;
 
+    // Sans permission, iOS refuse la planification (erreur 2003 « Source is
+    // not authorized ») : on ne pose rien, en silence.
+    if (!await hasNotificationPermission()) return;
+
     final scheduledTime = tz.TZDateTime(
       tz.local,
       startsAt.year,
@@ -254,18 +258,23 @@ class MonthlyNotificationService {
       ),
     );
 
-    await _plugin.zonedSchedule(
-      _challengeNotifId(challengeId),
-      notifTitle,
-      notifBody,
-      scheduledTime,
-      notificationDetails,
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
-    );
-
-    debugPrint('Challenge start notification scheduled: "$notifTitle" at $scheduledTime');
+    try {
+      await _plugin.zonedSchedule(
+        _challengeNotifId(challengeId),
+        notifTitle,
+        notifBody,
+        scheduledTime,
+        notificationDetails,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+      );
+      debugPrint('Challenge start notification scheduled: "$notifTitle" at $scheduledTime');
+    } catch (e) {
+      // Le défi est déjà créé : un rappel raté ne doit pas le faire passer
+      // pour un échec.
+      debugPrint('scheduleChallengeStart error: $e');
+    }
   }
 
   /// Cancel a previously scheduled challenge start notification.
@@ -286,6 +295,11 @@ class MonthlyNotificationService {
   }) async {
     await _plugin.cancel(_staleSessionNotifId);
 
+    // Appelée à chaque mise en arrière-plan avec une session en cours, hors de
+    // tout try : sans permission, iOS levait l'erreur 2003 « Source is not
+    // authorized » (80 fois chez 8 personnes la semaine du 18/12/2026).
+    if (!await hasNotificationPermission()) return;
+
     final scheduledTime = tz.TZDateTime.now(tz.local).add(const Duration(hours: 4));
 
     final notificationDetails = NotificationDetails(
@@ -304,19 +318,22 @@ class MonthlyNotificationService {
       ),
     );
 
-    await _plugin.zonedSchedule(
-      _staleSessionNotifId,
-      notifTitle,
-      notifBody,
-      scheduledTime,
-      notificationDetails,
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
-      payload: _staleSessionPayload,
-    );
-
-    debugPrint('StaleSessionNotification scheduled for $scheduledTime');
+    try {
+      await _plugin.zonedSchedule(
+        _staleSessionNotifId,
+        notifTitle,
+        notifBody,
+        scheduledTime,
+        notificationDetails,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+        payload: _staleSessionPayload,
+      );
+      debugPrint('StaleSessionNotification scheduled for $scheduledTime');
+    } catch (e) {
+      debugPrint('scheduleStaleSessionNotification error: $e');
+    }
   }
 
   /// Cancel the stale session reminder (call when app comes to the foreground).
