@@ -5,7 +5,7 @@
 //   1. interroge Google Books (volume par google_id, sinon recherche titre+auteur),
 //   2. mappe les catégories vers les genres de l'app (port de mapGoogleBooksCategory),
 //   3. à défaut, déduit du titre (port de inferGenreFromTitle),
-//   4. à défaut, classe via gpt-4o-mini dans la liste fermée des genres,
+//   4. à défaut, classe via l'IA (AI_MODEL) dans la liste fermée des genres,
 //   5. remplit aussi `description` / `page_count` quand ils sont vides.
 // Ne remplace JAMAIS une valeur existante. Réservée au service_role.
 //
@@ -18,6 +18,7 @@
 
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.44.4";
+import { AI_MODEL, openaiChat } from "../_shared/openai.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -173,11 +174,8 @@ async function classifyWithLLM(
 ): Promise<Record<number, string>> {
   if (!OPENAI_API_KEY || !items.length) return {};
   try {
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${OPENAI_API_KEY}` },
-      body: JSON.stringify({
-        model: "gpt-4o-mini",
+    const res = await openaiChat(OPENAI_API_KEY!, {
+        model: AI_MODEL,
         temperature: 0,
         messages: [
           {
@@ -210,8 +208,7 @@ async function classifyWithLLM(
             },
           },
         },
-      }),
-    });
+      }, { fn: "enrich-book-genres" });
     if (!res.ok) return {};
     const data = await res.json();
     const parsed = JSON.parse(data.choices?.[0]?.message?.content ?? "{}");

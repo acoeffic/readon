@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.44.4";
+import { AI_MODEL, openaiChat } from "../_shared/openai.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
@@ -241,16 +242,8 @@ serve(async (req) => {
       notes: notes.length,
     });
 
-    const openaiResponse = await fetch(
-      "https://api.openai.com/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${OPENAI_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model: "gpt-4o-mini",
+    const openaiResponse = await openaiChat(OPENAI_API_KEY!, {
+          model: AI_MODEL,
           max_tokens: 3000,
           temperature: 0.3,
           response_format: { type: "json_object" },
@@ -258,9 +251,7 @@ serve(async (req) => {
             { role: "system", content: systemPrompt },
             { role: "user", content: userMessage },
           ],
-        }),
-      }
-    );
+        }, { fn: "generate-reading-sheet" });
 
     if (!openaiResponse.ok) {
       const error = await openaiResponse.text();
