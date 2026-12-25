@@ -53,7 +53,8 @@ class _ActiveReadingSessionPageState extends State<ActiveReadingSessionPage>
   bool _isPaused = false;
   DateTime? _pauseStartTime;
   Duration _totalPauseDuration = Duration.zero;
-  int _streakDays = 0;
+  /// null tant que la série n'est pas chargée (ou si elle n'a pas pu l'être).
+  int? _streakDays;
   List<Annotation> _sessionAnnotations = [];
 
   final _pauseService = SessionPauseService();
@@ -155,15 +156,11 @@ class _ActiveReadingSessionPageState extends State<ActiveReadingSessionPage>
     }
   }
 
-  void _loadStreak() async {
-    final userId = Supabase.instance.client.auth.currentUser?.id;
-    if (userId == null) return;
-    try {
-      final flow = await FlowService().getFlowForUser(userId);
-      if (mounted) {
-        setState(() => _streakDays = flow);
-      }
-    } catch (_) {}
+  Future<void> _loadStreak() async {
+    final days = await FlowService().getCurrentFlowDays();
+    if (mounted) {
+      setState(() => _streakDays = days);
+    }
   }
 
   void _startTimer() {
@@ -714,7 +711,9 @@ class _ActiveReadingSessionPageState extends State<ActiveReadingSessionPage>
                             Expanded(
                               child: _InfoCard(
                                 label: l.streakLabel,
-                                value: l.streakDays(_streakDays),
+                                value: _streakDays == null
+                                    ? '–'
+                                    : l.streakDays(_streakDays!),
                                 icon: Icons.local_fire_department_rounded,
                               ),
                             ),

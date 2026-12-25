@@ -207,6 +207,15 @@ class FlowService {
 
   /// Récupérer le flow actuel de l'utilisateur
   Future<ReadingFlow> getUserFlow() async {
+    return await _fetchUserFlow() ?? ReadingFlow.empty();
+  }
+
+  /// Nombre de jours du flow actuel, ou null s'il n'a pas pu être chargé
+  /// (hors ligne…) : l'appelant n'affiche alors pas un faux « 0 jour ».
+  Future<int?> getCurrentFlowDays() async =>
+      (await _fetchUserFlow())?.currentFlow;
+
+  Future<ReadingFlow?> _fetchUserFlow() async {
     try {
       final userId = _supabase.auth.currentUser?.id;
       if (userId == null) return ReadingFlow.empty();
@@ -270,7 +279,7 @@ class FlowService {
       }
 
       // Calculer le flow actuel (avec les dates frozen)
-      final flowData = _calculateFlowWithFreezes(readDates, frozenDates);
+      final flowData = calculateFlowWithFreezes(readDates, frozenDates);
 
       final currentFlow = flowData['current'] ?? 0;
       final longestFlow = flowData['longest'] ?? 0;
@@ -285,60 +294,7 @@ class FlowService {
       );
     } catch (e) {
       debugPrint('Erreur getUserFlow: $e');
-      return ReadingFlow.empty();
-    }
-  }
-
-  /// Récupérer le flow d'un utilisateur par son ID.
-  /// Vérifie que le demandeur est autorisé (soi-même, ami, ou profil public).
-  Future<int> getFlowForUser(String userId) async {
-    try {
-      if (!await canAccessUserData(userId)) return 0;
-
-      final response = await _supabase
-          .from('reading_sessions')
-          .select('start_time, end_time, start_page, end_page, is_manual, created_at, source')
-          .eq('user_id', userId)
-          .eq('is_hidden', false)
-          .not('end_time', 'is', null)
-          .order('end_time', ascending: false);
-
-      if ((response as List).isEmpty) {
-        return 0;
-      }
-
-      final Set<String> uniqueDates = {};
-      final List<DateTime> readDates = [];
-
-      for (final session in response) {
-        final endTime = session['end_time'] as String?;
-        if (!_sessionCountsForFlow(
-          startPage: session['start_page'] as int?,
-          endPage: session['end_page'] as int?,
-          startTimeIso: session['start_time'] as String?,
-          endTimeIso: endTime,
-          isManual: session['is_manual'] as bool? ?? false,
-          createdAtIso: session['created_at'] as String?,
-          source: session['source'] as String?,
-        )) {
-          continue;
-        }
-        final date = DateTime.parse(endTime!).toLocal();
-        final dateKey = _dateToKey(date);
-        if (!uniqueDates.contains(dateKey)) {
-          uniqueDates.add(dateKey);
-          readDates.add(DateTime(date.year, date.month, date.day));
-        }
-      }
-
-      readDates.sort((a, b) => b.compareTo(a));
-      if (readDates.isEmpty) return 0;
-
-      final flowData = _calculateFlow(readDates);
-      return flowData['current'] ?? 0;
-    } catch (e) {
-      debugPrint('Erreur getFlowForUser: $e');
-      return 0;
+      return null;
     }
   }
 
@@ -346,71 +302,18 @@ class FlowService {
   /// 24 h absolues tombent à 01:00/23:00 lors des changements d'heure.
   static DateTime _previousDay(DateTime d) => DateTime(d.year, d.month, d.day - 1);
 
-  /// Calculer le flow actuel et le record
-  Map<String, int> _calculateFlow(List<DateTime> sortedDates) {
-    if (sortedDates.isEmpty) {
-      return {'current': 0, 'longest': 0};
-    }
-
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final yesterday = _previousDay(today);
-
-    int currentFlow = 0;
-    int longestFlow = 0;
-    int tempFlow = 0;
-    DateTime? expectedDate = today;
-
-    // Vérifier si la dernière lecture était aujourd'hui ou hier
-    final lastRead = sortedDates.first;
-    if (lastRead != today && lastRead != yesterday) {
-      // Le flow est cassé
-      expectedDate = null;
-    }
-
-    // Parcourir les dates pour calculer les flows
-    for (int i = 0; i < sortedDates.length; i++) {
-      final date = sortedDates[i];
-
-      if (expectedDate != null && date == expectedDate) {
-        // Continuer le flow
-        tempFlow++;
-        if (i == 0 || expectedDate == today || expectedDate == yesterday) {
-          currentFlow = tempFlow;
-        }
-        expectedDate = _previousDay(date);
-      } else {
-        // Flow cassé, enregistrer le record
-        if (tempFlow > longestFlow) {
-          longestFlow = tempFlow;
-        }
-        // Recommencer un nouveau flow
-        tempFlow = 1;
-        expectedDate = _previousDay(date);
-      }
-    }
-
-    // Vérifier le dernier flow
-    if (tempFlow > longestFlow) {
-      longestFlow = tempFlow;
-    }
-
-    return {
-      'current': currentFlow,
-      'longest': longestFlow,
-    };
-  }
-
   /// Calculer le flow en tenant compte des jours frozen
-  Map<String, int> _calculateFlowWithFreezes(
+  @visibleForTesting
+  static Map<String, int> calculateFlowWithFreezes(
     List<DateTime> sortedReadDates,
-    List<DateTime> frozenDates,
-  ) {
+    List<DateTime> frozenDates, {
+    DateTime? clock,
+  }) {
     if (sortedReadDates.isEmpty && frozenDates.isEmpty) {
       return {'current': 0, 'longest': 0};
     }
 
-    final now = DateTime.now();
+    final now = clock ?? DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
 
     // Créer un set des dates frozen pour recherche rapide
