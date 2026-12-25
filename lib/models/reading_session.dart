@@ -185,6 +185,9 @@ class BookReadingStats {
   final double avgPagesPerSession;
   final double avgMinutesPerPage;
 
+  /// Fin de la dernière session terminée. `null` : aucune session connue.
+  final DateTime? lastReadAt;
+
   BookReadingStats({
     required this.totalPagesRead,
     required this.totalMinutesRead,
@@ -192,6 +195,7 @@ class BookReadingStats {
     required this.sessionsCount,
     required this.avgPagesPerSession,
     required this.avgMinutesPerPage,
+    this.lastReadAt,
   });
 
   double get avgPagesPerMinute {

@@ -47,7 +47,7 @@ class ReadingSheetShareService {
     final themeNames = readingSheet.themes.take(3).map((t) => t.title).join(', ');
 
     return '${deviceL10n().rsShareHeader(titlePart)}\n'
-        '${deviceL10n().rsAnnotationsAnalyzed(readingSheet.annotationCount)}\n'
+        '${readingSheet.annotationCount > 0 ? '${deviceL10n().rsAnnotationsAnalyzed(readingSheet.annotationCount)}\n' : ''}'
         '${themeNames.isNotEmpty ? '${deviceL10n().rsThemesLine(themeNames)}\n' : ''}'
         '\n${ReferralService.shareUrl}';
   }

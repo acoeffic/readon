@@ -30,6 +30,7 @@ import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/cached_book_cover.dart';
 import '../../widgets/constrained_content.dart';
+import '../../widgets/book_recap_card.dart';
 import '../../widgets/book_series_card.dart';
 import 'book_finished_share_service.dart';
 
@@ -366,6 +367,7 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
                                   _buildMyRatingCard(isDark),
                                   const SizedBox(height: 16),
                                 ],
+                                BookRecapCard(book: widget.book, isDark: isDark),
                                 _buildFreeStatsCard(isDark),
                                 const SizedBox(height: 12),
                                 _buildReadingPeriodCard(isDark),
@@ -1087,6 +1089,7 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
             GestureDetector(
               onTap: () => NativePaywallService.present(
                 context,
+                trigger: 'book_completed_stats',
                 highlightedFeature: Feature.advancedStats,
               ),
               child: Container(

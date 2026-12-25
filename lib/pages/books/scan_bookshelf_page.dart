@@ -12,14 +12,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/book.dart';
+import '../../models/feature_flags.dart';
+import '../../providers/subscription_provider.dart';
 import '../../services/analytics_service.dart';
 import '../../services/bookshelf_scan_service.dart';
 import '../../services/books_service.dart';
 import '../../services/google_books_service.dart';
 import '../../services/native_paywall_service.dart';
+import '../../services/paywall_controller.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/cached_book_cover.dart';
 import '../../widgets/constrained_content.dart';
@@ -49,6 +53,9 @@ class _ScanBookshelfPageState extends State<ScanBookshelfPage> {
   int _progressTotal = 0;
 
   bool _limitReached = false;
+
+  /// Le scan en cours a consommé le dernier crédit du mois.
+  bool _lastFreeScanUsed = false;
   String? _error;
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
@@ -103,7 +110,10 @@ class _ScanBookshelfPageState extends State<ScanBookshelfPage> {
         return;
       }
 
-      setState(() => _progressTotal = detection.books.length);
+      setState(() {
+        _progressTotal = detection.books.length;
+        _lastFreeScanUsed = detection.remaining == 0;
+      });
       final candidates = await _service.resolveAll(
         detection.books,
         isCancelled: () => !mounted,
@@ -135,6 +145,7 @@ class _ScanBookshelfPageState extends State<ScanBookshelfPage> {
         _phase = _Phase.capture;
         _limitReached = true;
       });
+      _trackOffer('shelf_scan_limit');
     } catch (e) {
       debugPrint('ScanBookshelfPage._analyze: $e');
       if (!mounted) return;
@@ -143,6 +154,17 @@ class _ScanBookshelfPageState extends State<ScanBookshelfPage> {
         _error = AppLocalizations.of(context).shelfScanError;
       });
     }
+  }
+
+  /// Proposition Premium affichée dans la page : on la compte et on repousse
+  /// le paywall automatique.
+  void _trackOffer(String trigger) {
+    if (context.read<SubscriptionProvider>().isPremium) return;
+    unawaited(AnalyticsService().track(
+      AnalyticsEvent.premiumOfferShown,
+      properties: {'trigger': trigger, 'feature': Feature.shelfScan.name},
+    ));
+    unawaited(PaywallController.noteContextualOffer());
   }
 
   // ── Validation ───────────────────────────────────────────────────────────
@@ -226,6 +248,7 @@ class _ScanBookshelfPageState extends State<ScanBookshelfPage> {
 
     if (!mounted) return;
     setState(() => _phase = _Phase.done);
+    if (_lastFreeScanUsed) _trackOffer('shelf_scan_last_free');
   }
 
   void _finish() => Navigator.of(context).pop<List<Book>>(List.of(_addedBooks));
@@ -414,27 +437,10 @@ class _ScanBookshelfPageState extends State<ScanBookshelfPage> {
           ],
           if (_limitReached) ...[
             const SizedBox(height: AppSpace.l),
-            Container(
-              padding: const EdgeInsets.all(AppSpace.m),
-              decoration: BoxDecoration(
-                color: AppColors.gold.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(AppRadius.m),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.shelfScanLimitReached,
-                    style: TextStyle(
-                        fontFamily: 'Inter', fontSize: 14, color: _textColor),
-                  ),
-                  const SizedBox(height: AppSpace.s),
-                  TextButton(
-                    onPressed: () => NativePaywallService.present(context),
-                    child: Text(l10n.shelfScanSeePremium),
-                  ),
-                ],
-              ),
+            _buildPremiumCard(
+              text: l10n.shelfScanLimitReached,
+              cta: l10n.shelfScanSeePremium,
+              trigger: 'shelf_scan_limit',
             ),
           ],
           const SizedBox(height: AppSpace.xl),
@@ -458,6 +464,39 @@ class _ScanBookshelfPageState extends State<ScanBookshelfPage> {
               side: const BorderSide(color: AppColors.sageGreen),
               minimumSize: const Size.fromHeight(48),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPremiumCard({
+    required String text,
+    required String cta,
+    required String trigger,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpace.m),
+      decoration: BoxDecoration(
+        color: AppColors.gold.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppRadius.m),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            text,
+            style:
+                TextStyle(fontFamily: 'Inter', fontSize: 14, color: _textColor),
+          ),
+          const SizedBox(height: AppSpace.s),
+          TextButton(
+            onPressed: () => NativePaywallService.present(
+              context,
+              trigger: trigger,
+              highlightedFeature: Feature.shelfScan,
+            ),
+            child: Text(cta),
           ),
         ],
       ),
@@ -741,6 +780,15 @@ class _ScanBookshelfPageState extends State<ScanBookshelfPage> {
                 );
               },
             ),
+          ),
+        ],
+        if (_lastFreeScanUsed &&
+            !context.watch<SubscriptionProvider>().isPremium) ...[
+          const SizedBox(height: AppSpace.l),
+          _buildPremiumCard(
+            text: l10n.shelfScanLastFree,
+            cta: l10n.shelfScanSeePremium,
+            trigger: 'shelf_scan_last_free',
           ),
         ],
         const SizedBox(height: AppSpace.xl),

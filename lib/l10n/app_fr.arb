@@ -2684,7 +2684,7 @@
   "ffDescCustomLists": "Crée tes propres listes de lecture personnalisées",
   "ffDescAiChat": "Discute avec Muse pour obtenir des recommandations de livres personnalisées",
   "ffDescAiSummary": "Résume tes passages annotés en un tap grâce à l'IA",
-  "ffDescReadingSheet": "Génère une fiche de lecture structurée à partir de toutes tes annotations",
+  "ffDescReadingSheet": "Une fiche pour chaque livre terminé, à partir de 3 questions ou de tes passages",
   "ffFreeBasic": "Basiques",
   "ffFreeLocked": "Verrouillés",
   "ffFreeAiChat": "3 msg/mois",
@@ -2704,6 +2704,12 @@
   "ffPremFreezeHistory": "Freeze + historique",
   "ffPremAdvancedReactions": "Emojis personnalisés",
   "ffPremReadingSheet": "Illimitée",
+  "ffTitleShelfScan": "Scan d'étagère",
+  "ffDescShelfScan": "Photographie tes étagères pour remplir ta bibliothèque",
+  "ffFreeShelfScan": "2/mois",
+  "ffPremShelfScan": "60/mois",
+  "kindlePremiumOffer": "Ton Kindle est connecté. Avec Premium, il se synchronise tout seul à chaque ouverture de l'app.",
+  "shelfScanLastFree": "C'était ton dernier scan gratuit du mois. Avec Premium, tu peux scanner jusqu'à 60 étagères par mois.",
   "priceSlashYear": "{price}/an",
   "@priceSlashYear": {
     "placeholders": { "price": { "type": "String" } }
@@ -4119,5 +4125,104 @@
       }
     }
   },
-  "rsCopied": "Fiche copiée dans le presse-papier"
+  "rsCopied": "Fiche copiée dans le presse-papier",
+  "recapCardTitle": "Garde une trace de ce livre",
+  "recapCardBody": "Réponds à 3 questions, à l'écrit ou à la voix. Muse en fait ta fiche et te rappelle l'essentiel plus tard.",
+  "recapFirstFree": "Première fiche offerte",
+  "recapStart": "Créer ma fiche",
+  "recapView": "Voir ma fiche",
+  "recapQuestion1": "Si tu racontais ce livre à un ami, tu dirais quoi ?",
+  "recapQuestion2": "Quel moment ou quelle idée t'a le plus marqué ?",
+  "recapQuestion3": "Qu'est-ce que tu aimerais ne pas oublier ?",
+  "recapAnswerHint": "Quelques phrases suffisent",
+  "recapDictate": "Répondre à la voix",
+  "recapStopDictation": "Arrêter",
+  "recapNext": "Suivant",
+  "recapSkip": "Passer",
+  "recapBack": "Retour",
+  "recapGenerating": "Muse rédige ta fiche…",
+  "recapTooShort": "Dis-en un peu plus : une phrase ou deux suffisent.",
+  "recapError": "La fiche n'a pas pu être créée. Tes réponses sont conservées, réessaie.",
+  "recapVoiceError": "La dictée n'a pas fonctionné. Réessaie ou écris ta réponse.",
+  "recapEditAnswers": "Modifier mes réponses",
+  "recapReminderToggle": "Me rappeler l'essentiel",
+  "recapReminderDetail": "Dans une semaine, puis dans un mois",
+  "recapReminderDenied": "Autorise les notifications de LexDay dans les réglages du téléphone.",
+  "recapReminderTitle": "Tu te souviens de « {title} » ?",
+  "@recapReminderTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderChannelBookRecap": "Rappels de tes fiches",
+  "reminderChannelBookRecapDesc": "L'essentiel d'un livre terminé, une semaine et un mois après",
+  "sheetQuotes": "Citations marquantes",
+  "ffFreeReadingSheet": "1 offerte",
+  "storyRecallCardTitle": "Où j'en étais ?",
+  "storyRecallCardBody": "Muse te rappelle l'histoire et les personnages jusqu'à ta page, sans spoiler.",
+  "storyRecallFreeLeft": "{count, plural, =1{1 rappel offert} other{{count} rappels offerts}}",
+  "@storyRecallFreeLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storyRecallStart": "Me rafraîchir la mémoire",
+  "storyRecallPageLabel": "Tu en es à quelle page ?",
+  "storyRecallTotalLabel": "Nombre de pages du livre",
+  "storyRecallPageInvalid": "Vérifie le numéro de page.",
+  "storyRecallLoading": "Muse relit l'histoire jusqu'à ta page…",
+  "storyRecallLoadingDetail": "La première fois pour un livre, compte jusqu'à une minute.",
+  "storyRecallLatest": "Dernièrement",
+  "storyRecallEarlier": "Avant ça",
+  "storyRecallCharacters": "C'est qui, déjà ?",
+  "storyRecallSearch": "Cherche un personnage",
+  "storyRecallNoCharacter": "Je n'ai pas ce nom dans ce que tu as lu jusqu'ici.",
+  "storyRecallUnknownTitle": "Je ne connais pas assez ce livre",
+  "storyRecallUnknownBody": "Plutôt que d'inventer ou de te gâcher la suite, je préfère ne rien te dire. Ce rappel n'est pas décompté.",
+  "storyRecallEarlyTitle": "Tu es encore au tout début",
+  "storyRecallEarlyBody": "Reviens après quelques chapitres, j'aurai de quoi te rafraîchir la mémoire. Ce rappel n'est pas décompté.",
+  "storyRecallError": "Le rappel n'a pas pu être préparé. Réessaie dans un instant.",
+  "storyRecallLimit": "Tu as demandé beaucoup de nouveaux livres aujourd'hui. Réessaie demain.",
+  "storyRecallDisclaimer": "Muse s'appuie sur des résumés trouvés en ligne et peut se tromper. Elle s'arrête un peu avant ta page.",
+  "storyRecallChangePage": "Changer de page",
+  "storyRecallUpToPage": "Jusqu'à la page {page}",
+  "@storyRecallUpToPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "ffTitleStoryRecall": "Où j'en étais ?",
+  "ffDescStoryRecall": "Reprends un livre avec un rappel de l'histoire jusqu'à ta page, sans spoiler",
+  "ffFreeStoryRecall": "2 offerts",
+  "ffPremStoryRecall": "Illimité",
+  "ambienceTitle": "Ambiance de lecture",
+  "ambienceNone": "Aucun son",
+  "ambienceRain": "Pluie",
+  "ambienceFireplace": "Feu de cheminée",
+  "ambienceCafe": "Café",
+  "ambienceStream": "Ruisseau",
+  "ambienceSummerNight": "Nuit d'été",
+  "ambiencePreviewHint": "Extrait de 20 secondes",
+  "ambienceUnlock": "Débloquer",
+  "ambienceSleepTitle": "S'arrête en douceur",
+  "ambienceSleepSession": "Fin de session",
+  "ambienceSleepMinutes": "{minutes} min",
+  "@ambienceSleepMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "ambienceCredit": "Pluie : « rain ambience » par alex36917 (freesound.org), CC BY 4.0, son modifié.",
+  "ffTitleAmbience": "Ambiances de lecture",
+  "ffDescAmbience": "Lis avec un feu de cheminée, un café, un ruisseau ou une nuit d'été en fond sonore",
+  "ffFreeAmbience": "Pluie",
+  "ffPremAmbience": "5 ambiances"
 }

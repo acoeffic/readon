@@ -245,11 +245,11 @@ class _HighlightPassagePageState extends State<HighlightPassagePage> {
     } on AiPremiumRequiredException {
       if (!mounted) return;
       setState(() => _enhancing = false);
-      NativePaywallService.present(context, highlightedFeature: Feature.aiSummary);
+      NativePaywallService.present(context, trigger: 'passage_summary', highlightedFeature: Feature.aiSummary);
     } on AiSummaryLimitReachedException {
       if (!mounted) return;
       setState(() => _enhancing = false);
-      NativePaywallService.present(context, highlightedFeature: Feature.aiSummary);
+      NativePaywallService.present(context, trigger: 'passage_summary', highlightedFeature: Feature.aiSummary);
     } catch (e) {
       if (!mounted) return;
       setState(() => _enhancing = false);

@@ -15,6 +15,9 @@ enum Feature {
   aiChat,
   aiSummary,
   readingSheet,
+  shelfScan,
+  storyRecall,
+  ambience,
 }
 
 class FeatureFlags {
@@ -33,6 +36,9 @@ class FeatureFlags {
   /// Limite de transcriptions vocales par mois pour les utilisateurs gratuits
   static const maxFreeVoiceTranscriptions = 3;
 
+  /// « Où j'en étais ? » offerts en tout (même valeur que `story-recall`)
+  static const maxFreeStoryRecalls = 2;
+
   static const _premiumFeatures = <Feature>{
     Feature.advancedReactions,
     Feature.flowManualFreeze,
@@ -46,6 +52,9 @@ class FeatureFlags {
     Feature.aiChat,
     Feature.aiSummary,
     Feature.readingSheet,
+    Feature.shelfScan,
+    Feature.storyRecall,
+    Feature.ambience,
   };
 
   /// Vérifie si une feature est disponible
@@ -84,6 +93,12 @@ class FeatureFlags {
         return l.ffTitleAiSummary;
       case Feature.readingSheet:
         return l.ffTitleReadingSheet;
+      case Feature.shelfScan:
+        return l.ffTitleShelfScan;
+      case Feature.storyRecall:
+        return l.ffTitleStoryRecall;
+      case Feature.ambience:
+        return l.ffTitleAmbience;
     }
   }
 
@@ -111,6 +126,12 @@ class FeatureFlags {
         return l.ffDescAiSummary;
       case Feature.readingSheet:
         return l.ffDescReadingSheet;
+      case Feature.shelfScan:
+        return l.ffDescShelfScan;
+      case Feature.storyRecall:
+        return l.ffDescStoryRecall;
+      case Feature.ambience:
+        return l.ffDescAmbience;
     }
   }
 
@@ -138,6 +159,12 @@ class FeatureFlags {
         return Icons.auto_awesome;
       case Feature.readingSheet:
         return Icons.menu_book;
+      case Feature.shelfScan:
+        return Icons.photo_camera;
+      case Feature.storyRecall:
+        return Icons.history_edu;
+      case Feature.ambience:
+        return Icons.graphic_eq_rounded;
     }
   }
 
@@ -164,7 +191,13 @@ class FeatureFlags {
       case Feature.advancedReactions:
         return l.ffFreeLikes;
       case Feature.readingSheet:
-        return l.ffFreeUnavailable;
+        return l.ffFreeReadingSheet;
+      case Feature.shelfScan:
+        return l.ffFreeShelfScan;
+      case Feature.storyRecall:
+        return l.ffFreeStoryRecall;
+      case Feature.ambience:
+        return l.ffFreeAmbience;
     }
   }
 
@@ -192,6 +225,12 @@ class FeatureFlags {
         return l.ffPremAdvancedReactions;
       case Feature.readingSheet:
         return l.ffPremReadingSheet;
+      case Feature.shelfScan:
+        return l.ffPremShelfScan;
+      case Feature.storyRecall:
+        return l.ffPremStoryRecall;
+      case Feature.ambience:
+        return l.ffPremAmbience;
     }
   }
 }

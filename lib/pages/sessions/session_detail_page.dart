@@ -1191,6 +1191,7 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
             GestureDetector(
               onTap: () => NativePaywallService.present(
                 context,
+                trigger: 'session_detail_stats',
                 highlightedFeature: Feature.advancedStats,
               ),
               child: Container(

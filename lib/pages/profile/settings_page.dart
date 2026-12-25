@@ -24,6 +24,7 @@ import 'theme_picker_page.dart';
 import '../../services/native_paywall_service.dart';
 import '../../services/kindle_webview_service.dart';
 import '../../services/kindle_auto_sync_service.dart';
+import '../../services/premium_offer_service.dart';
 import '../../services/referral_service.dart';
 import '../../models/feature_flags.dart';
 import '../auth/auth_gate.dart';
@@ -282,6 +283,7 @@ class _SettingsPageState extends State<SettingsPage> {
           backgroundColor: Colors.green,
         ),
       );
+      await PremiumOfferService.maybeOfferAfterKindleConnect(context);
     }
   }
 
@@ -339,7 +341,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _connectNotion() async {
     final sub = context.read<SubscriptionProvider>();
     if (!sub.isPremium) {
-      NativePaywallService.present(context);
+      NativePaywallService.present(context, trigger: 'settings_notion');
       return;
     }
 
@@ -1025,7 +1027,7 @@ if (!allowedExtensions.contains(fileExtension)) {
                   items: [
                     _SettingsItem(
                       label: sub.isPremium ? subLabel : l10n.upgradeToPremium,
-                      onTap: () => NativePaywallService.present(context),
+                      onTap: () => NativePaywallService.present(context, trigger: 'settings_upgrade'),
                     ),
                     if (sub.isPremium)
                       _SettingsItem(
@@ -1405,7 +1407,11 @@ if (!allowedExtensions.contains(fileExtension)) {
                                             const SizedBox(width: 8),
                                             GestureDetector(
                                               onTap: () =>
-                                                  NativePaywallService.present(context),
+                                                  NativePaywallService.present(
+                                                context,
+                                                trigger: 'settings_kindle_auto_sync',
+                                                highlightedFeature: Feature.kindleAutoSync,
+                                              ),
                                               child: Container(
                                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                                 decoration: BoxDecoration(
@@ -1571,7 +1577,7 @@ if (!allowedExtensions.contains(fileExtension)) {
                                         if (isPremium) return const SizedBox.shrink();
                                         return GestureDetector(
                                           onTap: () =>
-                                              NativePaywallService.present(context),
+                                              NativePaywallService.present(context, trigger: 'settings_notion_badge'),
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                             decoration: BoxDecoration(

@@ -13,6 +13,7 @@ import 'deep_link_service.dart';
 import '../utils/device_l10n.dart';
 import 'first_session_reminder_service.dart';
 import 'notification_permission.dart';
+import 'book_recap_reminder_service.dart';
 import 'series_reminder_service.dart';
 import 'wrapped_banner_service.dart';
 
@@ -503,6 +504,13 @@ class MonthlyNotificationService {
     // ouvre l'écran de reconnexion.
     if (payload == 'kindle_reconnect') {
       DeepLinkService.openRoute('kindle_reconnect');
+      return;
+    }
+
+    // Rappel d'une fiche de fin de livre. À traiter avant le Wrapped, dont le
+    // payload « mois:année » contient lui aussi un « : ».
+    if (BookRecapReminderService.bookIdFromPayload(payload) != null) {
+      DeepLinkService.openRoute(payload);
       return;
     }
 

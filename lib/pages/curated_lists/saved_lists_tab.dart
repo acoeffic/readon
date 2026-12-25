@@ -111,6 +111,7 @@ class SavedListsTabState extends State<SavedListsTab> {
     final l = AppLocalizations.of(context)!;
     showPremiumUpsellSheet(
       context,
+      trigger: 'list_limit',
       feature: Feature.customLists,
       customMessage: l.listLimitMessage(FeatureFlags.maxFreeCustomLists),
     );

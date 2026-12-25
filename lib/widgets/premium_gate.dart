@@ -1,11 +1,14 @@
 // lib/widgets/premium_gate.dart
 // Widget qui affiche le contenu si premium, sinon un prompt upgrade
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/feature_flags.dart';
 import '../providers/subscription_provider.dart';
+import '../services/analytics_service.dart';
 import '../services/native_paywall_service.dart';
 import '../theme/app_theme.dart';
 
@@ -48,16 +51,23 @@ class PremiumGate extends StatelessWidget {
 
 /// Affiche le bottom sheet d'upsell premium pour une feature donnée.
 /// Utilisable depuis n'importe quelle page (limite atteinte, feature verrouillée…).
-void showPremiumUpsellSheet(
+/// [trigger] dit d'où vient la proposition ; il suit jusqu'au paywall.
+Future<void> showPremiumUpsellSheet(
   BuildContext context, {
   required Feature feature,
+  required String trigger,
   String? customMessage,
 }) {
   final l = AppLocalizations.of(context);
   final isDark = Theme.of(context).brightness == Brightness.dark;
   final onSurface = Theme.of(context).colorScheme.onSurface;
 
-  showModalBottomSheet(
+  unawaited(AnalyticsService().track(
+    AnalyticsEvent.premiumOfferShown,
+    properties: {'trigger': trigger, 'feature': feature.name},
+  ));
+
+  return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -230,6 +240,7 @@ void showPremiumUpsellSheet(
                     Navigator.of(ctx).pop();
                     NativePaywallService.present(
                       context,
+                      trigger: trigger,
                       highlightedFeature: feature,
                     );
                   },
@@ -269,7 +280,11 @@ class _DefaultLockedWidget extends StatelessWidget {
     final onSurface = Theme.of(context).colorScheme.onSurface;
 
     return GestureDetector(
-      onTap: () => showPremiumUpsellSheet(context, feature: feature),
+      onTap: () => showPremiumUpsellSheet(
+        context,
+        feature: feature,
+        trigger: 'premium_gate',
+      ),
       child: Container(
         padding: const EdgeInsets.all(AppSpace.l),
         decoration: BoxDecoration(
@@ -381,6 +396,7 @@ class _BillingIssueWidget extends StatelessWidget {
     return GestureDetector(
       onTap: () => NativePaywallService.present(
         context,
+        trigger: 'billing_issue',
         highlightedFeature: feature,
       ),
       child: Container(

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.44.4";
+import { AI_QUALITY_MODEL, openaiChat } from "../_shared/openai.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
@@ -19,7 +20,7 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-// Chaque GÉNÉRATION déclenche une requête gpt-4o (coûteuse). On plafonne les
+// Chaque GÉNÉRATION déclenche une requête au modèle qualité (AI_QUALITY_MODEL). On plafonne les
 // utilisateurs gratuits comme pour ai-chat / summarize-passage. Premium =
 // illimité. Suivi via la table `ai_usage` (feature = "suggest_books").
 // Depuis le 28/10/2026 : seules les générations réelles comptent. Le feed
@@ -66,7 +67,7 @@ RÈGLES :
 FORMAT DE RÉPONSE (JSON uniquement) :
 [
   {
-    "title": "Titre exact du livre",
+    "title": "Titre exact du livre, tel qu'imprimé sur la couverture (sans numéro de tome ni nom de série ajouté)",
     "author": "Auteur exact",
     "reason": "Courte explication (1 phrase) du lien PRÉCIS avec les lectures de l'utilisateur"
   }
@@ -115,12 +116,32 @@ const normTitle = (s: string) =>
   norm(s).replace(/^(le|la|les|l|un|une|the|a|an|el|los|las) /, "");
 
 function titlesMatch(claimed: string, candidate: string): boolean {
-  const a = normTitle(claimed);
   const b = normTitle(candidate);
-  if (!a || !b) return false;
-  if (a === b) return true;
-  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
-  return short.length >= 8 && long.includes(short);
+  if (!b) return false;
+  return titleVariants(claimed).some((v) => {
+    const a = normTitle(v);
+    if (!a) return false;
+    if (a === b) return true;
+    const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+    return short.length >= 8 && long.includes(short);
+  });
+}
+
+// Les modèles récents écrivent souvent « Série, tome 1 : Sous-titre » alors que
+// les catalogues indexent « Série - Tome 1 - Sous-titre » ou le sous-titre
+// seul : on essaie le titre complet, le nom de série sans tome, et le
+// sous-titre.
+function titleVariants(title: string): string[] {
+  const t = String(title ?? "").trim();
+  const out = [t];
+  const tome = /[\s,.\-–—(]*\b(tome|t\.|vol\.?|volume|livre|book|band|tomo)\s*\d+\)?\s*$/i;
+  const colon = t.split(/\s*[:–—]\s+/);
+  if (colon.length > 1) {
+    out.push(colon[0].replace(tome, "").trim());
+    out.push(colon.slice(1).join(" ").trim());
+  }
+  out.push(t.replace(/[\s,.\-–—(]*\b(tome|t\.|vol\.?|volume|livre|book|band|tomo)\s*\d+\)?/i, "").trim());
+  return [...new Set(out)].filter((v) => v.length >= 3);
 }
 
 function authorTokens(author: string): string[] {
@@ -153,25 +174,33 @@ async function fetchJson(url: string, timeoutMs = 4000): Promise<any | null> {
 
 async function checkGoogleBooks(s: Suggestion): Promise<BookCheck> {
   const lastName = authorTokens(s.author).pop() ?? s.author;
-  const q = `intitle:"${s.title}" inauthor:"${lastName}"`;
-  let url =
-    `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}` +
-    `&maxResults=10&printType=books`;
-  if (GOOGLE_BOOKS_API_KEY) url += `&key=${GOOGLE_BOOKS_API_KEY}`;
-  const data = await fetchJson(url);
-  if (!data) return "unknown";
-  for (const it of data.items ?? []) {
-    const v = it.volumeInfo;
-    if (v && titlesMatch(s.title, v.title ?? "") && authorMatches(s.author, v.authors ?? [])) {
-      return "valid";
+  // Titre complet d'abord, puis au plus 2 variantes (série sans tome, sous-titre).
+  const queries = titleVariants(s.title).slice(0, 3);
+  let reached = false;
+  for (const title of queries) {
+    const q = `intitle:"${title}" inauthor:"${lastName}"`;
+    let url =
+      `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}` +
+      `&maxResults=10&printType=books`;
+    if (GOOGLE_BOOKS_API_KEY) url += `&key=${GOOGLE_BOOKS_API_KEY}`;
+    const data = await fetchJson(url);
+    if (!data) continue;
+    reached = true;
+    for (const it of data.items ?? []) {
+      const v = it.volumeInfo;
+      if (v && titlesMatch(s.title, v.title ?? "") && authorMatches(s.author, v.authors ?? [])) {
+        return "valid";
+      }
     }
   }
-  return "invalid";
+  return reached ? "invalid" : "unknown";
 }
 
 async function checkOpenLibrary(s: Suggestion): Promise<BookCheck> {
+  const variants = titleVariants(s.title);
+  const query = variants.length > 1 ? variants[1] : s.title;
   const url =
-    `https://openlibrary.org/search.json?title=${encodeURIComponent(s.title)}` +
+    `https://openlibrary.org/search.json?title=${encodeURIComponent(query)}` +
     `&limit=15&fields=title,author_name`;
   const data = await fetchJson(url, 5000);
   if (!data) return "unknown";
@@ -196,19 +225,14 @@ async function verifySuggestion(s: Suggestion): Promise<BookCheck> {
   }
 }
 
-async function callOpenAI(payload: unknown): Promise<Response> {
+async function callOpenAI(payload: { model: string } & Record<string, unknown>): Promise<Response> {
   let last: Response | null = null;
   for (let attempt = 0; attempt < 2; attempt++) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
     try {
-      const res = await fetch("https://api.openai.com/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${OPENAI_API_KEY}`,
-        },
-        body: JSON.stringify(payload),
+      const res = await openaiChat(OPENAI_API_KEY!, payload, {
+        fn: "ai-suggest-books",
         signal: controller.signal,
       });
       clearTimeout(timeout);
@@ -589,7 +613,7 @@ serve(async (req) => {
     if (toRead?.length) userContext += `Liste à lire (NE PAS recommander) :\n${formatSimpleBooks(toRead)}\n\n`;
 
     if (!userContext.trim()) {
-      // Bibliothèque vide : rien à personnaliser, on n'appelle pas gpt-4o.
+      // Bibliothèque vide : rien à personnaliser, on n'appelle pas l'IA.
       return jsonResponse({ suggestions: [] });
     }
 
@@ -613,7 +637,7 @@ serve(async (req) => {
         : `Rédige le champ "reason" en ${langName}. Donne le titre dans la langue de l'utilisateur s'il existe une édition officielle, sinon le titre original.`;
 
     const openaiResponse = await callOpenAI({
-      model: "gpt-4o",
+      model: AI_QUALITY_MODEL,
       messages: [
         { role: "system", content: `${SYSTEM_PROMPT}\n\n${localeRule}` },
         {

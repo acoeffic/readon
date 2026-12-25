@@ -115,6 +115,33 @@ abstract final class AnalyticsEvent {
   /// `window_hours`. `skipped_session` élevé = JWT Supabase expiré en fond.
   static const kindleBackgroundSync = 'kindle_background_sync';
 
+  // ── Fiche de fin de livre ──
+  //
+  // Entonnoir : offer_shown (`locked` : la fiche offerte est déjà utilisée) →
+  // started → created (`answers`, `voice`, `is_premium`) → reminder_opened.
+  // Le paywall ouvert d'ici porte `trigger` = book_recap.
+  static const bookRecapOfferShown = 'book_recap_offer_shown';
+  static const bookRecapStarted = 'book_recap_started';
+  static const bookRecapCreated = 'book_recap_created';
+  static const bookRecapReminderOpened = 'book_recap_reminder_opened';
+
+  // ── « Où j'en étais ? » ──
+  //
+  // offer_shown (`source` : book_detail, start_session ; `locked`) → requested
+  // → result (`status` : ready, unknown, too_early, error ; `elapsed_s`).
+  // Le paywall ouvert d'ici porte `trigger` = story_recall.
+  static const storyRecallOfferShown = 'story_recall_offer_shown';
+  static const storyRecallRequested = 'story_recall_requested';
+  static const storyRecallResult = 'story_recall_result';
+
+  // ── Ambiances de lecture ──
+  //
+  // Les deux portent `ambience` (rain, fireplace, cafe, stream, summer_night).
+  // previewed = extrait d'une ambiance Premium ; le paywall ouvert d'ici porte
+  // `trigger` = ambience.
+  static const ambienceStarted = 'ambience_started';
+  static const ambiencePreviewed = 'ambience_previewed';
+
   // ── Connexion Kindle (entonnoir) ──
   //
   // La connexion se fait dans une WebView Amazon : formulaire, parfois
@@ -205,6 +232,14 @@ abstract final class AnalyticsEvent {
   static const pushOpened = 'push_opened';
 
   // ── Monétisation ──
+  //
+  // Entonnoir : premium_offer_shown (proposition dans le contexte, facultative)
+  // → paywall_shown → subscription_started, ou paywall_dismissed (`outcome` :
+  // dismissed | cancelled | pending | failed | restored, et `duration_s`).
+  // `trigger` et `feature` sont portés par toutes les étapes. Depuis le
+  // 23/12/2026, paywall_shown couvre aussi les paywalls ouverts par un tap :
+  // filtrer sur `automatic` = true pour comparer avec l'historique.
+  static const premiumOfferShown = 'premium_offer_shown';
   static const paywallShown = 'paywall_shown';
   static const paywallDismissed = 'paywall_dismissed';
   static const subscriptionStarted = 'subscription_started';

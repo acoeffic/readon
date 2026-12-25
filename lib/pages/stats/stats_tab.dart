@@ -192,6 +192,7 @@ class _StatsTabState extends State<StatsTab> {
     return GestureDetector(
       onTap: () => NativePaywallService.present(
         context,
+        trigger: 'stats_tab',
         highlightedFeature: Feature.advancedStats,
       ),
       child: _StatsCard(

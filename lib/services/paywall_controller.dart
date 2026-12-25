@@ -10,23 +10,18 @@
 //
 // 1. Première session terminée : au prochain retour sur MainNavigation avec
 //    `has_completed_first_session = true`, on présente le paywall une fois.
-// 2. Récurrent : ensuite seulement, chez les non-premium, avec un **espacement
-//    croissant** (2 → 5 → 15 lancements), un **écart minimum de 3 jours**, et
-//    un **arrêt définitif après 4 présentations** sans conversion.
+// 2. Relance : une seule fois ensuite, chez les non-premium, au plus tôt 2
+//    lancements et 3 jours après. Puis plus rien : **2 affichages automatiques
+//    au total**.
 //
-//    Avant le 18/08/2026 c'était « une connexion sur deux », à vie et sans
-//    plafond : ~15 paywalls par mois pour un lecteur quotidien, indéfiniment.
-//    Quelqu'un qui a refusé 4 fois ne convertit pas parce qu'on insiste une
-//    5e — en revanche il désinstalle. Le paywall reste atteignable partout
-//    ailleurs (gates premium, écran d'abonnement) : on ne retire que la
-//    sollicitation non demandée.
-
-import 'dart:async';
+//    Diagnostic du 23/12/2026 : 184 affichages à 83 personnes depuis août, un
+//    seul essai derrière. Le Premium est désormais proposé dans le contexte
+//    (voir premium_offer_service.dart et la fin d'un scan d'étagère) ; il
+//    reste atteignable partout ailleurs (gates premium, écran d'abonnement).
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'analytics_service.dart';
 import 'native_paywall_service.dart';
 import 'subscription_service.dart';
 
@@ -45,12 +40,11 @@ class PaywallController {
   /// Horodatage du dernier paywall présenté (epoch ms).
   static const _kLastShownAtKey = 'paywall_last_shown_at';
 
-  /// Lancements requis avant le prochain paywall, selon le nombre de refus
-  /// déjà encaissés. Au-delà de la liste, on garde le dernier écart.
-  static const _kLaunchGaps = <int>[2, 5, 15];
+  /// Lancements requis entre le premier paywall et la relance.
+  static const _kLaunchGap = 2;
 
-  /// Nombre maximum de paywalls récurrents. Ensuite, plus rien.
-  static const _kMaxRecurringPresentations = 4;
+  /// Nombre maximum de relances automatiques. Ensuite, plus rien.
+  static const _kMaxRecurringPresentations = 1;
 
   /// Écart minimum entre deux paywalls, quel que soit le nombre de
   /// lancements : un dimanche à dix ouvertures ne doit pas en déclencher deux.
@@ -102,6 +96,8 @@ class PaywallController {
 
     // Trigger 1 : première session de lecture terminée (une seule fois).
     if (prefs.getBool(_kFirstSessionShownKey) != true) {
+      // Premium déjà proposé dans le contexte ces derniers jours : on attend.
+      if (!_intervalElapsed(prefs)) return false;
       if (!context.mounted) return false;
       if (!_canPresentNow(context)) return false;
       await prefs.setBool(_kFirstSessionShownKey, true);
@@ -124,16 +120,12 @@ class PaywallController {
     final next = (prefs.getInt(_kAppOpenCountKey) ?? 0) + 1;
     await prefs.setInt(_kAppOpenCountKey, next);
 
-    final gap = _kLaunchGaps[
-        shownCount < _kLaunchGaps.length ? shownCount : _kLaunchGaps.length - 1];
-    if (next < gap) return false;
-
-    // Garde-fou temporel : indépendant du nombre de lancements.
-    final lastShownMs = prefs.getInt(_kLastShownAtKey);
-    if (lastShownMs != null) {
-      final since = DateTime.now()
-          .difference(DateTime.fromMillisecondsSinceEpoch(lastShownMs));
-      if (since < _kMinInterval) return false;
+    if (!shouldShowRecurring(
+      shownCount: shownCount,
+      launchesSinceLast: next,
+      intervalElapsed: _intervalElapsed(prefs),
+    )) {
+      return false;
     }
 
     if (!context.mounted) return false;
@@ -154,39 +146,59 @@ class PaywallController {
     return true;
   }
 
+  /// Règle de la relance automatique, sans état (testable).
+  @visibleForTesting
+  static bool shouldShowRecurring({
+    required int shownCount,
+    required int launchesSinceLast,
+    required bool intervalElapsed,
+  }) =>
+      shownCount < _kMaxRecurringPresentations &&
+      launchesSinceLast >= _kLaunchGap &&
+      intervalElapsed;
+
+  /// `true` si aucun paywall automatique ni proposition contextuelle n'a été
+  /// montré depuis [_kMinInterval].
+  static bool _intervalElapsed(SharedPreferences prefs) {
+    final lastShownMs = prefs.getInt(_kLastShownAtKey);
+    if (lastShownMs == null) return true;
+    final since = DateTime.now()
+        .difference(DateTime.fromMillisecondsSinceEpoch(lastShownMs));
+    return since >= _kMinInterval;
+  }
+
+  /// À appeler quand le Premium vient d'être proposé dans le contexte : le
+  /// paywall automatique ne doit pas suivre dans la foulée.
+  static Future<void> noteContextualOffer() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(
+        _kLastShownAtKey, DateTime.now().millisecondsSinceEpoch);
+  }
+
   /// Installations existantes : elles arrivent avec un `paywall_app_open_count`
   /// cumulé depuis l'installation (parfois des dizaines) et aucun compteur de
-  /// présentations. Sans ce rattrapage, elles repartiraient pour 4 paywalls
-  /// alors qu'elles en ont déjà encaissé beaucoup. On les positionne au
-  /// deuxième cran et on repart d'un compteur de lancements propre.
+  /// présentations. Sans ce rattrapage, elles repartiraient pour une
+  /// relance alors qu'elles en ont déjà encaissé beaucoup : on la considère
+  /// comme déjà faite.
   static Future<void> _migrateRecurringState(SharedPreferences prefs) async {
     if (prefs.containsKey(_kRecurringShownCountKey)) return;
 
     final legacyCount = prefs.getInt(_kAppOpenCountKey) ?? 0;
-    await prefs.setInt(_kRecurringShownCountKey, legacyCount >= 2 ? 2 : 0);
+    await prefs.setInt(_kRecurringShownCountKey, legacyCount >= 2 ? _kMaxRecurringPresentations : 0);
     await prefs.setInt(_kAppOpenCountKey, 0);
   }
 
-  /// Présente le paywall et logue l'event PostHog (non bloquant) — sert à
-  /// mesurer combien de paywalls sont réellement présentés, et sur quel
-  /// déclencheur.
   static Future<void> _present(
     BuildContext context, {
     required String trigger,
     int? presentationIndex,
-  }) async {
-    unawaited(AnalyticsService().track(
-      AnalyticsEvent.paywallShown,
-      properties: {
-        'trigger': trigger,
-        // Rang de la présentation : permet de vérifier dans PostHog si les
-        // conversions viennent du 1er paywall ou des suivants — et donc si
-        // les 3 crans suivants servent à quelque chose.
-        if (presentationIndex != null) 'presentation_index': presentationIndex,
-      },
-    ));
-    await NativePaywallService.present(context);
-  }
+  }) =>
+      NativePaywallService.present(
+        context,
+        trigger: trigger,
+        automatic: true,
+        presentationIndex: presentationIndex,
+      );
 
   /// `false` si une autre route est empilée par-dessus MainNavigation
   /// (ex. : résumé de session poussé juste après la lecture).

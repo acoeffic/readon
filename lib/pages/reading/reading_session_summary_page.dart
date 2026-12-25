@@ -1415,6 +1415,7 @@ class _ReadingSessionSummaryPageState
             GestureDetector(
               onTap: () => NativePaywallService.present(
                 context,
+                trigger: 'session_summary_stats',
                 highlightedFeature: Feature.advancedStats,
               ),
               child: Container(

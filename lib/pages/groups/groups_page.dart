@@ -132,7 +132,7 @@ class _GroupsPageState extends State<GroupsPage> {
           ElevatedButton(
             onPressed: () {
               Navigator.of(context).pop();
-              NativePaywallService.present(context);
+              NativePaywallService.present(context, trigger: 'group_limit');
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,

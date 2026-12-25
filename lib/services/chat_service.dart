@@ -24,19 +24,6 @@ class ChatService {
   factory ChatService() => _instance;
   ChatService._internal();
 
-  /// Vérifie que l'utilisateur gratuit n'a pas dépassé sa limite mensuelle de messages
-  Future<void> _enforceMessageLimit() async {
-    final premium = await _subscriptionService.isPremium();
-    if (premium) return;
-
-    final count = await getMonthlyMessageCount();
-    if (count >= FeatureFlags.maxFreeAiMessages) {
-      throw const ChatLimitReachedException(
-        'Tu as atteint ta limite de messages gratuits ce mois-ci.',
-      );
-    }
-  }
-
   /// Récupérer toutes les conversations de l'utilisateur
   Future<List<AiConversation>> getConversations() async {
     try {
@@ -84,8 +71,10 @@ class ChatService {
   }) async {
     final isNew = conversationId == null;
 
-    // Enforce monthly message limit client-side (also enforced server-side)
-    await _enforceMessageLimit();
+    // Pas de pré-vérification du quota ici : elle coûtait 2 à 3 allers-retours
+    // réseau (RevenueCat + RPC) avant chaque message. Le serveur (ai-chat)
+    // applique déjà la limite et renvoie `limit_reached` → ChatLimitReachedException,
+    // et la page désactive l'envoi via _limitReached.
 
     try {
       final response = await _supabase.functions.invoke(

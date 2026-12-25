@@ -19,11 +19,13 @@ import '../../services/annotation_service.dart';
 import '../../services/reading_session_service.dart';
 import '../../services/session_pause_service.dart';
 import '../../services/ai_service.dart';
+import '../../services/ambience_service.dart';
 import 'end_reading_session_page.dart';
 import 'highlight_passage_page.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/cached_book_cover.dart';
 import '../../widgets/abandon_session_sheet.dart';
+import '../../widgets/ambience_sheet.dart';
 import '../../widgets/first_session_reminder_sheet.dart';
 import '../../services/contacts_service.dart';
 import '../../l10n/app_localizations.dart';
@@ -719,6 +721,9 @@ class _ActiveReadingSessionPageState extends State<ActiveReadingSessionPage>
                           ],
                         ),
 
+                        const SizedBox(height: 12),
+                        const AmbienceTile(),
+
                         // Session annotations card
                         if (_sessionAnnotations.isNotEmpty) ...[
                           const SizedBox(height: 16),
@@ -1009,6 +1014,8 @@ class _AnnotationBottomSheetState extends State<_AnnotationBottomSheet> {
     if (_recordingPath != null) {
       try { File(_recordingPath!).deleteSync(); } catch (_) {}
     }
+    // L'ambiance reste muette jusqu'ici, pour la réécoute aussi.
+    unawaited(AmbienceService.instance.setMicInUse(false));
     super.dispose();
   }
 
@@ -1028,6 +1035,12 @@ class _AnnotationBottomSheetState extends State<_AnnotationBottomSheet> {
 
     final tempDir = await getTemporaryDirectory();
     _recordingPath = '${tempDir.path}/voice_annotation_${DateTime.now().millisecondsSinceEpoch}.m4a';
+
+    await AmbienceService.instance.setMicInUse(true);
+    if (!mounted) {
+      unawaited(AmbienceService.instance.setMicInUse(false));
+      return;
+    }
 
     _audioRecorder = AudioRecorder();
     await _audioRecorder!.start(

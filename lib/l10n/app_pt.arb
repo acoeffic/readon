@@ -1524,7 +1524,7 @@
   "ffDescCustomLists": "Crie suas próprias listas de leitura personalizadas",
   "ffDescAiChat": "Converse com a Muse para receber recomendações de livros personalizadas",
   "ffDescAiSummary": "Resuma suas passagens anotadas com um toque graças à IA",
-  "ffDescReadingSheet": "Gere uma ficha de leitura estruturada a partir de todas as suas anotações",
+  "ffDescReadingSheet": "Uma ficha para cada livro terminado, a partir de 3 perguntas ou dos seus trechos",
   "ffFreeBasic": "Básicos",
   "ffFreeLocked": "Bloqueados",
   "ffFreeAiChat": "3 msg/mês",
@@ -1544,6 +1544,12 @@
   "ffPremFreezeHistory": "Freeze + histórico",
   "ffPremAdvancedReactions": "Emojis personalizados",
   "ffPremReadingSheet": "Ilimitada",
+  "ffTitleShelfScan": "Escaneamento de estante",
+  "ffDescShelfScan": "Fotografe suas estantes para preencher sua biblioteca",
+  "ffFreeShelfScan": "2/mês",
+  "ffPremShelfScan": "60/mês",
+  "kindlePremiumOffer": "Seu Kindle está conectado. Com o Premium, ele sincroniza sozinho sempre que você abre o app.",
+  "shelfScanLastFree": "Esse foi seu último escaneamento gratuito do mês. Com o Premium, você pode escanear até 60 estantes por mês.",
   "priceSlashYear": "{price}/ano",
   "priceSlashMonth": "{price}/mês",
   "listSuggestionSummer": "Para ler neste verão",
@@ -2754,5 +2760,104 @@
       }
     }
   },
-  "rsCopied": "Ficha copiada para a área de transferência"
+  "rsCopied": "Ficha copiada para a área de transferência",
+  "recapCardTitle": "Guarde uma lembrança deste livro",
+  "recapCardBody": "Responda a 3 perguntas, por escrito ou por voz. A Muse cria sua ficha e lembra você do essencial mais tarde.",
+  "recapFirstFree": "Primeira ficha grátis",
+  "recapStart": "Criar minha ficha",
+  "recapView": "Ver minha ficha",
+  "recapQuestion1": "Se você contasse este livro a um amigo, o que diria?",
+  "recapQuestion2": "Que momento ou ideia mais marcou você?",
+  "recapQuestion3": "O que você gostaria de não esquecer?",
+  "recapAnswerHint": "Algumas frases bastam",
+  "recapDictate": "Responder por voz",
+  "recapStopDictation": "Parar",
+  "recapNext": "Avançar",
+  "recapSkip": "Pular",
+  "recapBack": "Voltar",
+  "recapGenerating": "A Muse está escrevendo sua ficha…",
+  "recapTooShort": "Conte um pouco mais: uma ou duas frases bastam.",
+  "recapError": "Não foi possível criar a ficha. Suas respostas estão salvas, tente de novo.",
+  "recapVoiceError": "O ditado não funcionou. Tente de novo ou escreva sua resposta.",
+  "recapEditAnswers": "Editar minhas respostas",
+  "recapReminderToggle": "Lembrar-me do essencial",
+  "recapReminderDetail": "Em uma semana e depois em um mês",
+  "recapReminderDenied": "Permita as notificações do LexDay nos ajustes do telefone.",
+  "recapReminderTitle": "Lembra de “{title}”?",
+  "@recapReminderTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderChannelBookRecap": "Lembretes das fichas",
+  "reminderChannelBookRecapDesc": "O essencial de um livro terminado, uma semana e um mês depois",
+  "sheetQuotes": "Citações marcantes",
+  "ffFreeReadingSheet": "1 grátis",
+  "storyRecallCardTitle": "Onde eu parei?",
+  "storyRecallCardBody": "Muse relembra a história e os personagens até a sua página, sem spoilers.",
+  "storyRecallFreeLeft": "{count, plural, =1{1 resumo grátis} other{{count} resumos grátis}}",
+  "@storyRecallFreeLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storyRecallStart": "Refrescar minha memória",
+  "storyRecallPageLabel": "Em que página você está?",
+  "storyRecallTotalLabel": "Número de páginas do livro",
+  "storyRecallPageInvalid": "Verifique o número da página.",
+  "storyRecallLoading": "Muse está revendo a história até a sua página…",
+  "storyRecallLoadingDetail": "Na primeira vez, um livro pode levar até um minuto.",
+  "storyRecallLatest": "Recentemente",
+  "storyRecallEarlier": "Antes disso",
+  "storyRecallCharacters": "Quem era mesmo?",
+  "storyRecallSearch": "Procurar um personagem",
+  "storyRecallNoCharacter": "Não encontrei esse nome no que você leu até agora.",
+  "storyRecallUnknownTitle": "Não conheço este livro o suficiente",
+  "storyRecallUnknownBody": "Em vez de inventar ou estragar o que vem depois, prefiro não dizer nada. Este resumo não conta.",
+  "storyRecallEarlyTitle": "Você ainda está bem no começo",
+  "storyRecallEarlyBody": "Volte depois de alguns capítulos e poderei refrescar sua memória. Este resumo não conta.",
+  "storyRecallError": "Não foi possível preparar o resumo. Tente de novo daqui a pouco.",
+  "storyRecallLimit": "Você perguntou sobre muitos livros novos hoje. Tente amanhã.",
+  "storyRecallDisclaimer": "Muse se baseia em resumos encontrados na internet e pode errar. Ela para um pouco antes da sua página.",
+  "storyRecallChangePage": "Mudar de página",
+  "storyRecallUpToPage": "Até a página {page}",
+  "@storyRecallUpToPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "ffTitleStoryRecall": "Onde eu parei?",
+  "ffDescStoryRecall": "Retome um livro com um resumo da história até a sua página, sem spoilers",
+  "ffFreeStoryRecall": "2 grátis",
+  "ffPremStoryRecall": "Ilimitado",
+  "ambienceTitle": "Ambiente de leitura",
+  "ambienceNone": "Sem som",
+  "ambienceRain": "Chuva",
+  "ambienceFireplace": "Lareira",
+  "ambienceCafe": "Cafeteria",
+  "ambienceStream": "Riacho",
+  "ambienceSummerNight": "Noite de verão",
+  "ambiencePreviewHint": "Prévia de 20 segundos",
+  "ambienceUnlock": "Desbloquear",
+  "ambienceSleepTitle": "Para suavemente",
+  "ambienceSleepSession": "Fim da sessão",
+  "ambienceSleepMinutes": "{minutes} min",
+  "@ambienceSleepMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "ambienceCredit": "Chuva: “rain ambience” de alex36917 (freesound.org), CC BY 4.0, som editado.",
+  "ffTitleAmbience": "Ambientes de leitura",
+  "ffDescAmbience": "Leia com lareira, cafeteria, riacho ou noite de verão ao fundo",
+  "ffFreeAmbience": "Chuva",
+  "ffPremAmbience": "5 ambientes"
 }

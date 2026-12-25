@@ -5180,7 +5180,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ffDescReadingSheet =>
-      'Generate a structured reading sheet from all your annotations';
+      'A sheet for every finished book, from 3 questions or your passages';
 
   @override
   String get ffFreeBasic => 'Basic';
@@ -5238,6 +5238,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ffPremReadingSheet => 'Unlimited';
+
+  @override
+  String get ffTitleShelfScan => 'Bookshelf scan';
+
+  @override
+  String get ffDescShelfScan => 'Photograph your shelves to fill your library';
+
+  @override
+  String get ffFreeShelfScan => '2/month';
+
+  @override
+  String get ffPremShelfScan => '60/month';
+
+  @override
+  String get kindlePremiumOffer =>
+      'Your Kindle is connected. With Premium, it syncs by itself every time you open the app.';
+
+  @override
+  String get shelfScanLastFree =>
+      'That was your last free scan this month. With Premium, you can scan up to 60 shelves a month.';
 
   @override
   String priceSlashYear(String price) {
@@ -6855,4 +6875,250 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rsCopied => 'Sheet copied to clipboard';
+
+  @override
+  String get recapCardTitle => 'Keep a trace of this book';
+
+  @override
+  String get recapCardBody =>
+      'Answer 3 questions, typed or spoken. Muse turns them into your reading sheet and reminds you of the essentials later.';
+
+  @override
+  String get recapFirstFree => 'First sheet free';
+
+  @override
+  String get recapStart => 'Create my sheet';
+
+  @override
+  String get recapView => 'View my sheet';
+
+  @override
+  String get recapQuestion1 =>
+      'If you told a friend about this book, what would you say?';
+
+  @override
+  String get recapQuestion2 => 'Which moment or idea struck you the most?';
+
+  @override
+  String get recapQuestion3 => 'What would you like not to forget?';
+
+  @override
+  String get recapAnswerHint => 'A few sentences are enough';
+
+  @override
+  String get recapDictate => 'Answer by voice';
+
+  @override
+  String get recapStopDictation => 'Stop';
+
+  @override
+  String get recapNext => 'Next';
+
+  @override
+  String get recapSkip => 'Skip';
+
+  @override
+  String get recapBack => 'Back';
+
+  @override
+  String get recapGenerating => 'Muse is writing your sheet…';
+
+  @override
+  String get recapTooShort =>
+      'Tell me a little more: a sentence or two is enough.';
+
+  @override
+  String get recapError =>
+      'The sheet could not be created. Your answers are saved, please try again.';
+
+  @override
+  String get recapVoiceError =>
+      'Dictation did not work. Try again or type your answer.';
+
+  @override
+  String get recapEditAnswers => 'Edit my answers';
+
+  @override
+  String get recapReminderToggle => 'Remind me of the essentials';
+
+  @override
+  String get recapReminderDetail => 'In a week, then in a month';
+
+  @override
+  String get recapReminderDenied =>
+      'Allow LexDay notifications in your phone settings.';
+
+  @override
+  String recapReminderTitle(String title) {
+    return 'Remember “$title”?';
+  }
+
+  @override
+  String get reminderChannelBookRecap => 'Reading sheet reminders';
+
+  @override
+  String get reminderChannelBookRecapDesc =>
+      'The essentials of a finished book, a week and a month later';
+
+  @override
+  String get sheetQuotes => 'Standout quotes';
+
+  @override
+  String get ffFreeReadingSheet => '1 free';
+
+  @override
+  String get storyRecallCardTitle => 'Where was I?';
+
+  @override
+  String get storyRecallCardBody =>
+      'Muse reminds you of the story and characters up to your page, spoiler-free.';
+
+  @override
+  String storyRecallFreeLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count free recaps',
+      one: '1 free recap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyRecallStart => 'Refresh my memory';
+
+  @override
+  String get storyRecallPageLabel => 'What page are you on?';
+
+  @override
+  String get storyRecallTotalLabel => 'Number of pages in the book';
+
+  @override
+  String get storyRecallPageInvalid => 'Check the page number.';
+
+  @override
+  String get storyRecallLoading =>
+      'Muse is going over the story up to your page…';
+
+  @override
+  String get storyRecallLoadingDetail =>
+      'The first time for a book can take up to a minute.';
+
+  @override
+  String get storyRecallLatest => 'Most recently';
+
+  @override
+  String get storyRecallEarlier => 'Before that';
+
+  @override
+  String get storyRecallCharacters => 'Who was that again?';
+
+  @override
+  String get storyRecallSearch => 'Search for a character';
+
+  @override
+  String get storyRecallNoCharacter =>
+      'I don\'t have that name in what you\'ve read so far.';
+
+  @override
+  String get storyRecallUnknownTitle => 'I don\'t know this book well enough';
+
+  @override
+  String get storyRecallUnknownBody =>
+      'Rather than make things up or spoil what\'s next, I\'d rather say nothing. This recap doesn\'t count.';
+
+  @override
+  String get storyRecallEarlyTitle => 'You\'re still at the very beginning';
+
+  @override
+  String get storyRecallEarlyBody =>
+      'Come back after a few chapters and I\'ll have something to refresh your memory. This recap doesn\'t count.';
+
+  @override
+  String get storyRecallError =>
+      'The recap couldn\'t be prepared. Try again in a moment.';
+
+  @override
+  String get storyRecallLimit =>
+      'You\'ve asked about many new books today. Try again tomorrow.';
+
+  @override
+  String get storyRecallDisclaimer =>
+      'Muse relies on summaries found online and can make mistakes. She stops a little before your page.';
+
+  @override
+  String get storyRecallChangePage => 'Change page';
+
+  @override
+  String storyRecallUpToPage(int page) {
+    return 'Up to page $page';
+  }
+
+  @override
+  String get ffTitleStoryRecall => 'Where was I?';
+
+  @override
+  String get ffDescStoryRecall =>
+      'Pick a book back up with a spoiler-free recap up to your page';
+
+  @override
+  String get ffFreeStoryRecall => '2 free';
+
+  @override
+  String get ffPremStoryRecall => 'Unlimited';
+
+  @override
+  String get ambienceTitle => 'Reading soundscape';
+
+  @override
+  String get ambienceNone => 'No sound';
+
+  @override
+  String get ambienceRain => 'Rain';
+
+  @override
+  String get ambienceFireplace => 'Fireplace';
+
+  @override
+  String get ambienceCafe => 'Café';
+
+  @override
+  String get ambienceStream => 'Stream';
+
+  @override
+  String get ambienceSummerNight => 'Summer night';
+
+  @override
+  String get ambiencePreviewHint => '20-second preview';
+
+  @override
+  String get ambienceUnlock => 'Unlock';
+
+  @override
+  String get ambienceSleepTitle => 'Fades out';
+
+  @override
+  String get ambienceSleepSession => 'End of session';
+
+  @override
+  String ambienceSleepMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get ambienceCredit =>
+      'Rain: “rain ambience” by alex36917 (freesound.org), CC BY 4.0, edited.';
+
+  @override
+  String get ffTitleAmbience => 'Reading soundscapes';
+
+  @override
+  String get ffDescAmbience =>
+      'Read with a fireplace, a café, a stream or a summer night in the background';
+
+  @override
+  String get ffFreeAmbience => 'Rain';
+
+  @override
+  String get ffPremAmbience => '5 soundscapes';
 }

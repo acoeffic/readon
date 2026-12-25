@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.44.4";
+import { AI_MODEL, openaiChat } from "../_shared/openai.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
@@ -42,7 +43,7 @@ function jsonResponse(body: Record<string, unknown>, status = 200) {
 }
 
 /**
- * Structure la transcription brute via gpt-4o-mini.
+ * Structure la transcription brute via l'IA (AI_MODEL).
  * Retourne null en cas d'échec (le caller retombe sur la transcription brute).
  */
 async function structureTranscription(
@@ -52,25 +53,15 @@ async function structureTranscription(
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     try {
-      const response = await fetch(
-        "https://api.openai.com/v1/chat/completions",
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${OPENAI_API_KEY}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            model: "gpt-4o-mini",
+      const response = await openaiChat(OPENAI_API_KEY!, {
+            model: AI_MODEL,
             temperature: 0.3,
             max_tokens: 700,
             messages: [
               { role: "system", content: STRUCTURE_SYSTEM_PROMPT },
               { role: "user", content: transcription },
             ],
-          }),
-        }
-      );
+          }, { fn: "transcribe-audio" });
 
       if (!response.ok) {
         const errorText = await response.text();
@@ -247,7 +238,7 @@ serve(async (req) => {
       return jsonResponse({ error: "Transcription vide" }, 502);
     }
 
-    // --- Structure the raw transcription with gpt-4o-mini ---
+    // --- Structure the raw transcription (AI_MODEL) ---
     // En cas d'échec de la passe IA, on retombe sur la transcription brute
     // plutôt que d'échouer (le crédit Whisper est déjà consommé).
     const structured = await structureTranscription(transcription);

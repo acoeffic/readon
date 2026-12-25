@@ -9253,7 +9253,7 @@ abstract class AppLocalizations {
   /// No description provided for @ffDescReadingSheet.
   ///
   /// In fr, this message translates to:
-  /// **'Génère une fiche de lecture structurée à partir de toutes tes annotations'**
+  /// **'Une fiche pour chaque livre terminé, à partir de 3 questions ou de tes passages'**
   String get ffDescReadingSheet;
 
   /// No description provided for @ffFreeBasic.
@@ -9369,6 +9369,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Illimitée'**
   String get ffPremReadingSheet;
+
+  /// No description provided for @ffTitleShelfScan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scan d\'étagère'**
+  String get ffTitleShelfScan;
+
+  /// No description provided for @ffDescShelfScan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photographie tes étagères pour remplir ta bibliothèque'**
+  String get ffDescShelfScan;
+
+  /// No description provided for @ffFreeShelfScan.
+  ///
+  /// In fr, this message translates to:
+  /// **'2/mois'**
+  String get ffFreeShelfScan;
+
+  /// No description provided for @ffPremShelfScan.
+  ///
+  /// In fr, this message translates to:
+  /// **'60/mois'**
+  String get ffPremShelfScan;
+
+  /// No description provided for @kindlePremiumOffer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton Kindle est connecté. Avec Premium, il se synchronise tout seul à chaque ouverture de l\'app.'**
+  String get kindlePremiumOffer;
+
+  /// No description provided for @shelfScanLastFree.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'était ton dernier scan gratuit du mois. Avec Premium, tu peux scanner jusqu\'à 60 étagères par mois.'**
+  String get shelfScanLastFree;
 
   /// No description provided for @priceSlashYear.
   ///
@@ -11954,6 +11990,432 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Fiche copiée dans le presse-papier'**
   String get rsCopied;
+
+  /// No description provided for @recapCardTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garde une trace de ce livre'**
+  String get recapCardTitle;
+
+  /// No description provided for @recapCardBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponds à 3 questions, à l\'écrit ou à la voix. Muse en fait ta fiche et te rappelle l\'essentiel plus tard.'**
+  String get recapCardBody;
+
+  /// No description provided for @recapFirstFree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Première fiche offerte'**
+  String get recapFirstFree;
+
+  /// No description provided for @recapStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer ma fiche'**
+  String get recapStart;
+
+  /// No description provided for @recapView.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir ma fiche'**
+  String get recapView;
+
+  /// No description provided for @recapQuestion1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si tu racontais ce livre à un ami, tu dirais quoi ?'**
+  String get recapQuestion1;
+
+  /// No description provided for @recapQuestion2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quel moment ou quelle idée t\'a le plus marqué ?'**
+  String get recapQuestion2;
+
+  /// No description provided for @recapQuestion3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qu\'est-ce que tu aimerais ne pas oublier ?'**
+  String get recapQuestion3;
+
+  /// No description provided for @recapAnswerHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quelques phrases suffisent'**
+  String get recapAnswerHint;
+
+  /// No description provided for @recapDictate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répondre à la voix'**
+  String get recapDictate;
+
+  /// No description provided for @recapStopDictation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêter'**
+  String get recapStopDictation;
+
+  /// No description provided for @recapNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivant'**
+  String get recapNext;
+
+  /// No description provided for @recapSkip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer'**
+  String get recapSkip;
+
+  /// No description provided for @recapBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour'**
+  String get recapBack;
+
+  /// No description provided for @recapGenerating.
+  ///
+  /// In fr, this message translates to:
+  /// **'Muse rédige ta fiche…'**
+  String get recapGenerating;
+
+  /// No description provided for @recapTooShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dis-en un peu plus : une phrase ou deux suffisent.'**
+  String get recapTooShort;
+
+  /// No description provided for @recapError.
+  ///
+  /// In fr, this message translates to:
+  /// **'La fiche n\'a pas pu être créée. Tes réponses sont conservées, réessaie.'**
+  String get recapError;
+
+  /// No description provided for @recapVoiceError.
+  ///
+  /// In fr, this message translates to:
+  /// **'La dictée n\'a pas fonctionné. Réessaie ou écris ta réponse.'**
+  String get recapVoiceError;
+
+  /// No description provided for @recapEditAnswers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier mes réponses'**
+  String get recapEditAnswers;
+
+  /// No description provided for @recapReminderToggle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Me rappeler l\'essentiel'**
+  String get recapReminderToggle;
+
+  /// No description provided for @recapReminderDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans une semaine, puis dans un mois'**
+  String get recapReminderDetail;
+
+  /// No description provided for @recapReminderDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorise les notifications de LexDay dans les réglages du téléphone.'**
+  String get recapReminderDenied;
+
+  /// No description provided for @recapReminderTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu te souviens de « {title} » ?'**
+  String recapReminderTitle(String title);
+
+  /// No description provided for @reminderChannelBookRecap.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappels de tes fiches'**
+  String get reminderChannelBookRecap;
+
+  /// No description provided for @reminderChannelBookRecapDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'essentiel d\'un livre terminé, une semaine et un mois après'**
+  String get reminderChannelBookRecapDesc;
+
+  /// No description provided for @sheetQuotes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Citations marquantes'**
+  String get sheetQuotes;
+
+  /// No description provided for @ffFreeReadingSheet.
+  ///
+  /// In fr, this message translates to:
+  /// **'1 offerte'**
+  String get ffFreeReadingSheet;
+
+  /// No description provided for @storyRecallCardTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où j\'en étais ?'**
+  String get storyRecallCardTitle;
+
+  /// No description provided for @storyRecallCardBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Muse te rappelle l\'histoire et les personnages jusqu\'à ta page, sans spoiler.'**
+  String get storyRecallCardBody;
+
+  /// No description provided for @storyRecallFreeLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 rappel offert} other{{count} rappels offerts}}'**
+  String storyRecallFreeLeft(int count);
+
+  /// No description provided for @storyRecallStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Me rafraîchir la mémoire'**
+  String get storyRecallStart;
+
+  /// No description provided for @storyRecallPageLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu en es à quelle page ?'**
+  String get storyRecallPageLabel;
+
+  /// No description provided for @storyRecallTotalLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre de pages du livre'**
+  String get storyRecallTotalLabel;
+
+  /// No description provided for @storyRecallPageInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifie le numéro de page.'**
+  String get storyRecallPageInvalid;
+
+  /// No description provided for @storyRecallLoading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Muse relit l\'histoire jusqu\'à ta page…'**
+  String get storyRecallLoading;
+
+  /// No description provided for @storyRecallLoadingDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'La première fois pour un livre, compte jusqu\'à une minute.'**
+  String get storyRecallLoadingDetail;
+
+  /// No description provided for @storyRecallLatest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernièrement'**
+  String get storyRecallLatest;
+
+  /// No description provided for @storyRecallEarlier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avant ça'**
+  String get storyRecallEarlier;
+
+  /// No description provided for @storyRecallCharacters.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est qui, déjà ?'**
+  String get storyRecallCharacters;
+
+  /// No description provided for @storyRecallSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cherche un personnage'**
+  String get storyRecallSearch;
+
+  /// No description provided for @storyRecallNoCharacter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je n\'ai pas ce nom dans ce que tu as lu jusqu\'ici.'**
+  String get storyRecallNoCharacter;
+
+  /// No description provided for @storyRecallUnknownTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je ne connais pas assez ce livre'**
+  String get storyRecallUnknownTitle;
+
+  /// No description provided for @storyRecallUnknownBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plutôt que d\'inventer ou de te gâcher la suite, je préfère ne rien te dire. Ce rappel n\'est pas décompté.'**
+  String get storyRecallUnknownBody;
+
+  /// No description provided for @storyRecallEarlyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu es encore au tout début'**
+  String get storyRecallEarlyTitle;
+
+  /// No description provided for @storyRecallEarlyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reviens après quelques chapitres, j\'aurai de quoi te rafraîchir la mémoire. Ce rappel n\'est pas décompté.'**
+  String get storyRecallEarlyBody;
+
+  /// No description provided for @storyRecallError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le rappel n\'a pas pu être préparé. Réessaie dans un instant.'**
+  String get storyRecallError;
+
+  /// No description provided for @storyRecallLimit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu as demandé beaucoup de nouveaux livres aujourd\'hui. Réessaie demain.'**
+  String get storyRecallLimit;
+
+  /// No description provided for @storyRecallDisclaimer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Muse s\'appuie sur des résumés trouvés en ligne et peut se tromper. Elle s\'arrête un peu avant ta page.'**
+  String get storyRecallDisclaimer;
+
+  /// No description provided for @storyRecallChangePage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer de page'**
+  String get storyRecallChangePage;
+
+  /// No description provided for @storyRecallUpToPage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu\'à la page {page}'**
+  String storyRecallUpToPage(int page);
+
+  /// No description provided for @ffTitleStoryRecall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où j\'en étais ?'**
+  String get ffTitleStoryRecall;
+
+  /// No description provided for @ffDescStoryRecall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprends un livre avec un rappel de l\'histoire jusqu\'à ta page, sans spoiler'**
+  String get ffDescStoryRecall;
+
+  /// No description provided for @ffFreeStoryRecall.
+  ///
+  /// In fr, this message translates to:
+  /// **'2 offerts'**
+  String get ffFreeStoryRecall;
+
+  /// No description provided for @ffPremStoryRecall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Illimité'**
+  String get ffPremStoryRecall;
+
+  /// No description provided for @ambienceTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ambiance de lecture'**
+  String get ambienceTitle;
+
+  /// No description provided for @ambienceNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun son'**
+  String get ambienceNone;
+
+  /// No description provided for @ambienceRain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pluie'**
+  String get ambienceRain;
+
+  /// No description provided for @ambienceFireplace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Feu de cheminée'**
+  String get ambienceFireplace;
+
+  /// No description provided for @ambienceCafe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Café'**
+  String get ambienceCafe;
+
+  /// No description provided for @ambienceStream.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ruisseau'**
+  String get ambienceStream;
+
+  /// No description provided for @ambienceSummerNight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nuit d\'été'**
+  String get ambienceSummerNight;
+
+  /// No description provided for @ambiencePreviewHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Extrait de 20 secondes'**
+  String get ambiencePreviewHint;
+
+  /// No description provided for @ambienceUnlock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Débloquer'**
+  String get ambienceUnlock;
+
+  /// No description provided for @ambienceSleepTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'S\'arrête en douceur'**
+  String get ambienceSleepTitle;
+
+  /// No description provided for @ambienceSleepSession.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin de session'**
+  String get ambienceSleepSession;
+
+  /// No description provided for @ambienceSleepMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{minutes} min'**
+  String ambienceSleepMinutes(int minutes);
+
+  /// No description provided for @ambienceCredit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pluie : « rain ambience » par alex36917 (freesound.org), CC BY 4.0, son modifié.'**
+  String get ambienceCredit;
+
+  /// No description provided for @ffTitleAmbience.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ambiances de lecture'**
+  String get ffTitleAmbience;
+
+  /// No description provided for @ffDescAmbience.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lis avec un feu de cheminée, un café, un ruisseau ou une nuit d\'été en fond sonore'**
+  String get ffDescAmbience;
+
+  /// No description provided for @ffFreeAmbience.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pluie'**
+  String get ffFreeAmbience;
+
+  /// No description provided for @ffPremAmbience.
+  ///
+  /// In fr, this message translates to:
+  /// **'5 ambiances'**
+  String get ffPremAmbience;
 }
 
 class _AppLocalizationsDelegate

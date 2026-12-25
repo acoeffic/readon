@@ -2646,7 +2646,7 @@
   "ffDescCustomLists": "Crea tus propias listas de lectura personalizadas",
   "ffDescAiChat": "Chatea con Muse para obtener recomendaciones de libros personalizadas",
   "ffDescAiSummary": "Resume tus pasajes anotados con un toque gracias a la IA",
-  "ffDescReadingSheet": "Genera una ficha de lectura estructurada a partir de todas tus anotaciones",
+  "ffDescReadingSheet": "Una ficha para cada libro terminado, a partir de 3 preguntas o de tus pasajes",
   "ffFreeBasic": "Básicas",
   "ffFreeLocked": "Bloqueadas",
   "ffFreeAiChat": "3 msj/mes",
@@ -2666,6 +2666,12 @@
   "ffPremFreezeHistory": "Freeze + historial",
   "ffPremAdvancedReactions": "Emojis personalizados",
   "ffPremReadingSheet": "Ilimitada",
+  "ffTitleShelfScan": "Escaneo de estantería",
+  "ffDescShelfScan": "Fotografía tus estanterías para llenar tu biblioteca",
+  "ffFreeShelfScan": "2/mes",
+  "ffPremShelfScan": "60/mes",
+  "kindlePremiumOffer": "Tu Kindle está conectado. Con Premium, se sincroniza solo cada vez que abres la app.",
+  "shelfScanLastFree": "Era tu último escaneo gratuito del mes. Con Premium, puedes escanear hasta 60 estanterías al mes.",
   "priceSlashYear": "{price}/año",
   "@priceSlashYear": {
     "placeholders": { "price": { "type": "String" } }
@@ -4032,5 +4038,104 @@
       }
     }
   },
-  "rsCopied": "Ficha copiada al portapapeles"
+  "rsCopied": "Ficha copiada al portapapeles",
+  "recapCardTitle": "Guarda un recuerdo de este libro",
+  "recapCardBody": "Responde a 3 preguntas, por escrito o con la voz. Muse crea tu ficha y te recuerda lo esencial más adelante.",
+  "recapFirstFree": "Primera ficha gratis",
+  "recapStart": "Crear mi ficha",
+  "recapView": "Ver mi ficha",
+  "recapQuestion1": "Si le contaras este libro a un amigo, ¿qué le dirías?",
+  "recapQuestion2": "¿Qué momento o idea te marcó más?",
+  "recapQuestion3": "¿Qué te gustaría no olvidar?",
+  "recapAnswerHint": "Bastan unas frases",
+  "recapDictate": "Responder con la voz",
+  "recapStopDictation": "Detener",
+  "recapNext": "Siguiente",
+  "recapSkip": "Omitir",
+  "recapBack": "Atrás",
+  "recapGenerating": "Muse está escribiendo tu ficha…",
+  "recapTooShort": "Cuenta un poco más: bastan una o dos frases.",
+  "recapError": "No se pudo crear la ficha. Tus respuestas están guardadas, inténtalo de nuevo.",
+  "recapVoiceError": "El dictado no funcionó. Inténtalo de nuevo o escribe tu respuesta.",
+  "recapEditAnswers": "Editar mis respuestas",
+  "recapReminderToggle": "Recordarme lo esencial",
+  "recapReminderDetail": "En una semana y luego en un mes",
+  "recapReminderDenied": "Permite las notificaciones de LexDay en los ajustes del teléfono.",
+  "recapReminderTitle": "¿Te acuerdas de «{title}»?",
+  "@recapReminderTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderChannelBookRecap": "Recordatorios de tus fichas",
+  "reminderChannelBookRecapDesc": "Lo esencial de un libro terminado, una semana y un mes después",
+  "sheetQuotes": "Citas destacadas",
+  "ffFreeReadingSheet": "1 gratis",
+  "storyRecallCardTitle": "¿Por dónde iba?",
+  "storyRecallCardBody": "Muse te recuerda la historia y los personajes hasta tu página, sin spoilers.",
+  "storyRecallFreeLeft": "{count, plural, =1{1 repaso gratis} other{{count} repasos gratis}}",
+  "@storyRecallFreeLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storyRecallStart": "Refrescar mi memoria",
+  "storyRecallPageLabel": "¿Por qué página vas?",
+  "storyRecallTotalLabel": "Número de páginas del libro",
+  "storyRecallPageInvalid": "Revisa el número de página.",
+  "storyRecallLoading": "Muse repasa la historia hasta tu página…",
+  "storyRecallLoadingDetail": "La primera vez con un libro puede tardar hasta un minuto.",
+  "storyRecallLatest": "Últimamente",
+  "storyRecallEarlier": "Antes de eso",
+  "storyRecallCharacters": "¿Quién era?",
+  "storyRecallSearch": "Busca un personaje",
+  "storyRecallNoCharacter": "No tengo ese nombre en lo que has leído hasta ahora.",
+  "storyRecallUnknownTitle": "No conozco lo suficiente este libro",
+  "storyRecallUnknownBody": "Antes que inventar o estropearte lo que sigue, prefiero no decirte nada. Este repaso no cuenta.",
+  "storyRecallEarlyTitle": "Todavía estás muy al principio",
+  "storyRecallEarlyBody": "Vuelve después de unos capítulos y podré refrescarte la memoria. Este repaso no cuenta.",
+  "storyRecallError": "No se pudo preparar el repaso. Inténtalo de nuevo en un momento.",
+  "storyRecallLimit": "Hoy has preguntado por muchos libros nuevos. Inténtalo mañana.",
+  "storyRecallDisclaimer": "Muse se basa en resúmenes encontrados en internet y puede equivocarse. Se detiene un poco antes de tu página.",
+  "storyRecallChangePage": "Cambiar de página",
+  "storyRecallUpToPage": "Hasta la página {page}",
+  "@storyRecallUpToPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "ffTitleStoryRecall": "¿Por dónde iba?",
+  "ffDescStoryRecall": "Retoma un libro con un repaso de la historia hasta tu página, sin spoilers",
+  "ffFreeStoryRecall": "2 gratis",
+  "ffPremStoryRecall": "Ilimitado",
+  "ambienceTitle": "Ambiente de lectura",
+  "ambienceNone": "Sin sonido",
+  "ambienceRain": "Lluvia",
+  "ambienceFireplace": "Chimenea",
+  "ambienceCafe": "Cafetería",
+  "ambienceStream": "Arroyo",
+  "ambienceSummerNight": "Noche de verano",
+  "ambiencePreviewHint": "Muestra de 20 segundos",
+  "ambienceUnlock": "Desbloquear",
+  "ambienceSleepTitle": "Se apaga suavemente",
+  "ambienceSleepSession": "Fin de la sesión",
+  "ambienceSleepMinutes": "{minutes} min",
+  "@ambienceSleepMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "ambienceCredit": "Lluvia: «rain ambience» de alex36917 (freesound.org), CC BY 4.0, sonido modificado.",
+  "ffTitleAmbience": "Ambientes de lectura",
+  "ffDescAmbience": "Lee con una chimenea, una cafetería, un arroyo o una noche de verano de fondo",
+  "ffFreeAmbience": "Lluvia",
+  "ffPremAmbience": "5 ambientes"
 }

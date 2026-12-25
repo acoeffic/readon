@@ -2660,7 +2660,7 @@
   "ffDescCustomLists": "Create your own custom reading lists",
   "ffDescAiChat": "Chat with Muse to get personalized book recommendations",
   "ffDescAiSummary": "Summarize your annotated passages in one tap with AI",
-  "ffDescReadingSheet": "Generate a structured reading sheet from all your annotations",
+  "ffDescReadingSheet": "A sheet for every finished book, from 3 questions or your passages",
   "ffFreeBasic": "Basic",
   "ffFreeLocked": "Locked",
   "ffFreeAiChat": "3 msgs/month",
@@ -2680,6 +2680,12 @@
   "ffPremFreezeHistory": "Freeze + history",
   "ffPremAdvancedReactions": "Custom emojis",
   "ffPremReadingSheet": "Unlimited",
+  "ffTitleShelfScan": "Bookshelf scan",
+  "ffDescShelfScan": "Photograph your shelves to fill your library",
+  "ffFreeShelfScan": "2/month",
+  "ffPremShelfScan": "60/month",
+  "kindlePremiumOffer": "Your Kindle is connected. With Premium, it syncs by itself every time you open the app.",
+  "shelfScanLastFree": "That was your last free scan this month. With Premium, you can scan up to 60 shelves a month.",
   "priceSlashYear": "{price}/year",
   "@priceSlashYear": {
     "placeholders": { "price": { "type": "String" } }
@@ -4046,5 +4052,104 @@
       }
     }
   },
-  "rsCopied": "Sheet copied to clipboard"
+  "rsCopied": "Sheet copied to clipboard",
+  "recapCardTitle": "Keep a trace of this book",
+  "recapCardBody": "Answer 3 questions, typed or spoken. Muse turns them into your reading sheet and reminds you of the essentials later.",
+  "recapFirstFree": "First sheet free",
+  "recapStart": "Create my sheet",
+  "recapView": "View my sheet",
+  "recapQuestion1": "If you told a friend about this book, what would you say?",
+  "recapQuestion2": "Which moment or idea struck you the most?",
+  "recapQuestion3": "What would you like not to forget?",
+  "recapAnswerHint": "A few sentences are enough",
+  "recapDictate": "Answer by voice",
+  "recapStopDictation": "Stop",
+  "recapNext": "Next",
+  "recapSkip": "Skip",
+  "recapBack": "Back",
+  "recapGenerating": "Muse is writing your sheet…",
+  "recapTooShort": "Tell me a little more: a sentence or two is enough.",
+  "recapError": "The sheet could not be created. Your answers are saved, please try again.",
+  "recapVoiceError": "Dictation did not work. Try again or type your answer.",
+  "recapEditAnswers": "Edit my answers",
+  "recapReminderToggle": "Remind me of the essentials",
+  "recapReminderDetail": "In a week, then in a month",
+  "recapReminderDenied": "Allow LexDay notifications in your phone settings.",
+  "recapReminderTitle": "Remember “{title}”?",
+  "@recapReminderTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderChannelBookRecap": "Reading sheet reminders",
+  "reminderChannelBookRecapDesc": "The essentials of a finished book, a week and a month later",
+  "sheetQuotes": "Standout quotes",
+  "ffFreeReadingSheet": "1 free",
+  "storyRecallCardTitle": "Where was I?",
+  "storyRecallCardBody": "Muse reminds you of the story and characters up to your page, spoiler-free.",
+  "storyRecallFreeLeft": "{count, plural, =1{1 free recap} other{{count} free recaps}}",
+  "@storyRecallFreeLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storyRecallStart": "Refresh my memory",
+  "storyRecallPageLabel": "What page are you on?",
+  "storyRecallTotalLabel": "Number of pages in the book",
+  "storyRecallPageInvalid": "Check the page number.",
+  "storyRecallLoading": "Muse is going over the story up to your page…",
+  "storyRecallLoadingDetail": "The first time for a book can take up to a minute.",
+  "storyRecallLatest": "Most recently",
+  "storyRecallEarlier": "Before that",
+  "storyRecallCharacters": "Who was that again?",
+  "storyRecallSearch": "Search for a character",
+  "storyRecallNoCharacter": "I don't have that name in what you've read so far.",
+  "storyRecallUnknownTitle": "I don't know this book well enough",
+  "storyRecallUnknownBody": "Rather than make things up or spoil what's next, I'd rather say nothing. This recap doesn't count.",
+  "storyRecallEarlyTitle": "You're still at the very beginning",
+  "storyRecallEarlyBody": "Come back after a few chapters and I'll have something to refresh your memory. This recap doesn't count.",
+  "storyRecallError": "The recap couldn't be prepared. Try again in a moment.",
+  "storyRecallLimit": "You've asked about many new books today. Try again tomorrow.",
+  "storyRecallDisclaimer": "Muse relies on summaries found online and can make mistakes. She stops a little before your page.",
+  "storyRecallChangePage": "Change page",
+  "storyRecallUpToPage": "Up to page {page}",
+  "@storyRecallUpToPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "ffTitleStoryRecall": "Where was I?",
+  "ffDescStoryRecall": "Pick a book back up with a spoiler-free recap up to your page",
+  "ffFreeStoryRecall": "2 free",
+  "ffPremStoryRecall": "Unlimited",
+  "ambienceTitle": "Reading soundscape",
+  "ambienceNone": "No sound",
+  "ambienceRain": "Rain",
+  "ambienceFireplace": "Fireplace",
+  "ambienceCafe": "Café",
+  "ambienceStream": "Stream",
+  "ambienceSummerNight": "Summer night",
+  "ambiencePreviewHint": "20-second preview",
+  "ambienceUnlock": "Unlock",
+  "ambienceSleepTitle": "Fades out",
+  "ambienceSleepSession": "End of session",
+  "ambienceSleepMinutes": "{minutes} min",
+  "@ambienceSleepMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "ambienceCredit": "Rain: “rain ambience” by alex36917 (freesound.org), CC BY 4.0, edited.",
+  "ffTitleAmbience": "Reading soundscapes",
+  "ffDescAmbience": "Read with a fireplace, a café, a stream or a summer night in the background",
+  "ffFreeAmbience": "Rain",
+  "ffPremAmbience": "5 soundscapes"
 }
