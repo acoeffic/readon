@@ -323,7 +323,7 @@ class _ManageSubscriptionPageState extends State<ManageSubscriptionPage> {
         width: double.infinity,
         height: 52,
         child: ElevatedButton(
-          onPressed: () => NativePaywallService.present(context),
+          onPressed: () => NativePaywallService.present(context, trigger: 'manage_subscription'),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,

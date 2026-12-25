@@ -4943,6 +4943,38 @@ class AppLocalizationsIt extends AppLocalizations {
   String get onboardingReminderNone => 'Senza promemoria';
 
   @override
+  String get onboardingBookInHandQuestion =>
+      'Hai il tuo libro a portata di mano?';
+
+  @override
+  String get onboardingBookInHandHint =>
+      'Bastano 5 minuti per iniziare. Altrimenti te lo ricordiamo al momento giusto.';
+
+  @override
+  String get onboardingBookInHandYes => 'Sì, leggo 5 minuti';
+
+  @override
+  String onboardingBookInHandNo(String slot) {
+    return 'No, ricordamelo ($slot)';
+  }
+
+  @override
+  String onboardingRemindMeAt(String slot) {
+    return 'Ricordamelo: $slot';
+  }
+
+  @override
+  String get firstSessionRetryTitle => 'Non hai il libro a portata di mano?';
+
+  @override
+  String get firstSessionRetryBody =>
+      'Nessun problema. Scegli quando leggerai e te lo ricorderemo.';
+
+  @override
+  String get firstSessionRetryNotifBody =>
+      '5 minuti di lettura? Il tuo libro ti aspetta.';
+
+  @override
   String get onboardingReminderNotifTitle => 'È ora di leggere 📖';
 
   @override
@@ -5240,6 +5272,27 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get ffPremReadingSheet => 'Illimitata';
+
+  @override
+  String get ffTitleShelfScan => 'Scansione dello scaffale';
+
+  @override
+  String get ffDescShelfScan =>
+      'Fotografa i tuoi scaffali per riempire la tua libreria';
+
+  @override
+  String get ffFreeShelfScan => '2/mese';
+
+  @override
+  String get ffPremShelfScan => '60/mese';
+
+  @override
+  String get kindlePremiumOffer =>
+      'Il tuo Kindle è collegato. Con Premium si sincronizza da solo a ogni apertura dell\'app.';
+
+  @override
+  String get shelfScanLastFree =>
+      'Era la tua ultima scansione gratuita del mese. Con Premium puoi scansionare fino a 60 scaffali al mese.';
 
   @override
   String priceSlashYear(String price) {

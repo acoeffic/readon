@@ -1087,6 +1087,7 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
             GestureDetector(
               onTap: () => NativePaywallService.present(
                 context,
+                trigger: 'book_completed_stats',
                 highlightedFeature: Feature.advancedStats,
               ),
               child: Container(

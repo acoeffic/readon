@@ -87,6 +87,7 @@ class _PickerSheet extends StatelessWidget {
                       Navigator.pop(context);
                       NativePaywallService.present(
                         context,
+                        trigger: 'reaction_picker',
                         highlightedFeature: Feature.advancedReactions,
                       );
                     } else {

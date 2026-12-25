@@ -8788,6 +8788,54 @@ abstract class AppLocalizations {
   /// **'Sans rappel'**
   String get onboardingReminderNone;
 
+  /// No description provided for @onboardingBookInHandQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu as ton livre sous la main ?'**
+  String get onboardingBookInHandQuestion;
+
+  /// No description provided for @onboardingBookInHandHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'5 minutes suffisent pour démarrer. Sinon, on te le rappelle au bon moment.'**
+  String get onboardingBookInHandHint;
+
+  /// No description provided for @onboardingBookInHandYes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, je lis 5 minutes'**
+  String get onboardingBookInHandYes;
+
+  /// No description provided for @onboardingBookInHandNo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non, rappelle-moi ({slot})'**
+  String onboardingBookInHandNo(String slot);
+
+  /// No description provided for @onboardingRemindMeAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappelle-moi : {slot}'**
+  String onboardingRemindMeAt(String slot);
+
+  /// No description provided for @firstSessionRetryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas ton livre sous la main ?'**
+  String get firstSessionRetryTitle;
+
+  /// No description provided for @firstSessionRetryBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de souci. Choisis quand tu liras, on te le rappellera.'**
+  String get firstSessionRetryBody;
+
+  /// No description provided for @firstSessionRetryNotifBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'5 minutes de lecture ? Ton livre t’attend.'**
+  String get firstSessionRetryNotifBody;
+
   /// No description provided for @onboardingReminderNotifTitle.
   ///
   /// In fr, this message translates to:
@@ -9315,6 +9363,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Illimitée'**
   String get ffPremReadingSheet;
+
+  /// No description provided for @ffTitleShelfScan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scan d\'étagère'**
+  String get ffTitleShelfScan;
+
+  /// No description provided for @ffDescShelfScan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photographie tes étagères pour remplir ta bibliothèque'**
+  String get ffDescShelfScan;
+
+  /// No description provided for @ffFreeShelfScan.
+  ///
+  /// In fr, this message translates to:
+  /// **'2/mois'**
+  String get ffFreeShelfScan;
+
+  /// No description provided for @ffPremShelfScan.
+  ///
+  /// In fr, this message translates to:
+  /// **'60/mois'**
+  String get ffPremShelfScan;
+
+  /// No description provided for @kindlePremiumOffer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton Kindle est connecté. Avec Premium, il se synchronise tout seul à chaque ouverture de l\'app.'**
+  String get kindlePremiumOffer;
+
+  /// No description provided for @shelfScanLastFree.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'était ton dernier scan gratuit du mois. Avec Premium, tu peux scanner jusqu\'à 60 étagères par mois.'**
+  String get shelfScanLastFree;
 
   /// No description provided for @priceSlashYear.
   ///

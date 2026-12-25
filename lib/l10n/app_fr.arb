@@ -2703,6 +2703,12 @@
   "ffPremFreezeHistory": "Freeze + historique",
   "ffPremAdvancedReactions": "Emojis personnalisés",
   "ffPremReadingSheet": "Illimitée",
+  "ffTitleShelfScan": "Scan d'étagère",
+  "ffDescShelfScan": "Photographie tes étagères pour remplir ta bibliothèque",
+  "ffFreeShelfScan": "2/mois",
+  "ffPremShelfScan": "60/mois",
+  "kindlePremiumOffer": "Ton Kindle est connecté. Avec Premium, il se synchronise tout seul à chaque ouverture de l'app.",
+  "shelfScanLastFree": "C'était ton dernier scan gratuit du mois. Avec Premium, tu peux scanner jusqu'à 60 étagères par mois.",
   "priceSlashYear": "{price}/an",
   "@priceSlashYear": {
     "placeholders": { "price": { "type": "String" } }

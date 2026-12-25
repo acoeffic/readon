@@ -2746,6 +2746,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
                   onPressed: () {
                     NativePaywallService.present(
                       context,
+                      trigger: 'reading_sheet',
                       highlightedFeature: Feature.readingSheet,
                     );
                   },
@@ -3113,6 +3114,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
     if (!FeatureFlags.isUnlocked(context, Feature.readingSheet)) {
       NativePaywallService.present(
         context,
+        trigger: 'reading_sheet',
         highlightedFeature: Feature.readingSheet,
       );
       return;
@@ -3135,6 +3137,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
         setState(() => _isGeneratingSheet = false);
         NativePaywallService.present(
           context,
+          trigger: 'reading_sheet',
           highlightedFeature: Feature.readingSheet,
         );
       }
@@ -3533,6 +3536,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
                     Navigator.pop(context);
                     NativePaywallService.present(
                       context,
+                      trigger: 'annotation_summary_limit',
                       highlightedFeature: Feature.aiSummary,
                     );
                   },

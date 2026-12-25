@@ -205,6 +205,14 @@ abstract final class AnalyticsEvent {
   static const pushOpened = 'push_opened';
 
   // ── Monétisation ──
+  //
+  // Entonnoir : premium_offer_shown (proposition dans le contexte, facultative)
+  // → paywall_shown → subscription_started, ou paywall_dismissed (`outcome` :
+  // dismissed | cancelled | pending | failed | restored, et `duration_s`).
+  // `trigger` et `feature` sont portés par toutes les étapes. Depuis le
+  // 23/12/2026, paywall_shown couvre aussi les paywalls ouverts par un tap :
+  // filtrer sur `automatic` = true pour comparer avec l'historique.
+  static const premiumOfferShown = 'premium_offer_shown';
   static const paywallShown = 'paywall_shown';
   static const paywallDismissed = 'paywall_dismissed';
   static const subscriptionStarted = 'subscription_started';

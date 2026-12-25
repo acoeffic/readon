@@ -15,6 +15,7 @@ enum Feature {
   aiChat,
   aiSummary,
   readingSheet,
+  shelfScan,
 }
 
 class FeatureFlags {
@@ -46,6 +47,7 @@ class FeatureFlags {
     Feature.aiChat,
     Feature.aiSummary,
     Feature.readingSheet,
+    Feature.shelfScan,
   };
 
   /// Vérifie si une feature est disponible
@@ -84,6 +86,8 @@ class FeatureFlags {
         return l.ffTitleAiSummary;
       case Feature.readingSheet:
         return l.ffTitleReadingSheet;
+      case Feature.shelfScan:
+        return l.ffTitleShelfScan;
     }
   }
 
@@ -111,6 +115,8 @@ class FeatureFlags {
         return l.ffDescAiSummary;
       case Feature.readingSheet:
         return l.ffDescReadingSheet;
+      case Feature.shelfScan:
+        return l.ffDescShelfScan;
     }
   }
 
@@ -138,6 +144,8 @@ class FeatureFlags {
         return Icons.auto_awesome;
       case Feature.readingSheet:
         return Icons.menu_book;
+      case Feature.shelfScan:
+        return Icons.photo_camera;
     }
   }
 
@@ -165,6 +173,8 @@ class FeatureFlags {
         return l.ffFreeLikes;
       case Feature.readingSheet:
         return l.ffFreeUnavailable;
+      case Feature.shelfScan:
+        return l.ffFreeShelfScan;
     }
   }
 
@@ -192,6 +202,8 @@ class FeatureFlags {
         return l.ffPremAdvancedReactions;
       case Feature.readingSheet:
         return l.ffPremReadingSheet;
+      case Feature.shelfScan:
+        return l.ffPremShelfScan;
     }
   }
 }

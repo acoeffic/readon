@@ -9,9 +9,42 @@
 import SwiftUI
 import StoreKit
 
+/// Issue du paywall, renvoyée à Flutter à la fermeture (mesure PostHog).
+/// Les noms correspondent à `PaywallOutcome` côté Dart.
+struct PaywallReport {
+    var outcome = "dismissed"
+    var productId: String?
+    var isTrial: Bool?
+
+    var asDictionary: [String: Any] {
+        var dict: [String: Any] = ["outcome": outcome]
+        if let productId { dict["productId"] = productId }
+        if let isTrial { dict["isTrial"] = isTrial }
+        return dict
+    }
+}
+
+/// Prévient une seule fois quand la feuille est réellement fermée, que ce soit
+/// par la croix, par un balayage ou après un achat.
+@available(iOS 17.0, *)
+final class PaywallHostingController: UIHostingController<SubscriptionPaywallView> {
+    var report = PaywallReport()
+    var onDismissed: ((PaywallReport) -> Void)?
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        guard isBeingDismissed || presentingViewController == nil else { return }
+        onDismissed?(report)
+        onDismissed = nil
+    }
+}
+
 @available(iOS 17.0, *)
 struct SubscriptionPaywallView: View {
     let productIDs: [String]
+    /// Nom de la `Feature` Dart que la personne vient de toucher, s'il y en a une.
+    let feature: String?
+    let onReport: (PaywallReport) -> Void
     let onClose: () -> Void
 
     private let termsURL = URL(string: "https://www.lexday.fr/conditions-abonnement.html")!
@@ -45,7 +78,7 @@ struct SubscriptionPaywallView: View {
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 24)
 
-                    FeatureBullets()
+                    FeatureBullets(feature: feature)
                         .padding(.top, 8)
                 }
                 .padding(.top, 24)
@@ -70,7 +103,9 @@ struct SubscriptionPaywallView: View {
                     .accessibilityLabel(LXL10n.t("pw.close"))
                 }
             }
-            .onInAppPurchaseCompletion { _, result in
+            .onInAppPurchaseCompletion { product, result in
+                let report = Self.report(for: product, result: result)
+                await MainActor.run { onReport(report) }
                 if case .success(.success) = result {
                     // Donne une poignée de ms à RevenueCat pour synchroniser
                     // l'entitlement avant de fermer le paywall.
@@ -80,19 +115,73 @@ struct SubscriptionPaywallView: View {
             }
         }
     }
+
+    nonisolated private static func report(
+        for product: Product,
+        result: Result<Product.PurchaseResult, Error>
+    ) -> PaywallReport {
+        var report = PaywallReport(productId: product.id)
+        switch result {
+        case .success(.success(let verification)):
+            report.outcome = "purchased"
+            if case .verified(let transaction) = verification {
+                report.isTrial = isFreeTrial(transaction)
+            }
+        case .success(.userCancelled):
+            report.outcome = "cancelled"
+        case .success(.pending):
+            report.outcome = "pending"
+        case .success:
+            break
+        case .failure:
+            report.outcome = "failed"
+        }
+        return report
+    }
+
+    nonisolated private static func isFreeTrial(_ transaction: StoreKit.Transaction) -> Bool {
+        if #available(iOS 17.2, *) {
+            return transaction.offer?.paymentMode == .freeTrial
+        }
+        // La seule offre de lancement de LexDay est l'essai gratuit.
+        return transaction.offerType == .introductory
+    }
 }
 
 @available(iOS 17.0, *)
 private struct FeatureBullets: View {
+    let feature: String?
+
     private let sageGreen = Color(red: 107/255, green: 152/255, blue: 141/255)
 
-    private let items: [(String, String)] = [
-        ("chart.bar.fill", LXL10n.t("pw.stats")),
-        ("sparkles", LXL10n.t("pw.muse")),
-        ("infinity", LXL10n.t("pw.lists")),
-        ("arrow.triangle.2.circlepath", LXL10n.t("pw.kindle")),
-        ("paintpalette.fill", LXL10n.t("pw.themes")),
+    /// (nom de la `Feature` Dart, icône, clé de texte). Les cinq premiers sont
+    /// affichés par défaut : ce qui déclenche réellement des essais d'abord.
+    /// Ne lister ici que des fonctions vraiment réservées ou limitées en
+    /// gratuit (les statistiques sont gratuites depuis le 19/08/2026).
+    private static let all: [(id: String, icon: String, key: String)] = [
+        ("kindleAutoSync", "arrow.triangle.2.circlepath", "pw.kindle"),
+        ("shelfScan", "camera.viewfinder", "pw.shelf"),
+        ("aiChat", "sparkles", "pw.muse"),
+        ("aiSummary", "text.quote", "pw.summaries"),
+        ("customLists", "infinity", "pw.lists"),
+        ("customThemes", "paintpalette.fill", "pw.themes"),
+        ("premiumBadges", "rosette", "pw.badges"),
+        ("flowManualFreeze", "shield.fill", "pw.flow"),
+        ("advancedReactions", "face.smiling", "pw.reactions"),
     ]
+
+    /// Fonctions regroupées sous un même argument.
+    private static let aliases = [
+        "readingSheet": "aiSummary",
+        "flowHistory": "flowManualFreeze",
+    ]
+
+    private var items: [(String, String)] {
+        let wanted = feature.map { Self.aliases[$0] ?? $0 }
+        let first = Self.all.filter { $0.id == wanted }
+        let others = Self.all.filter { $0.id != wanted }
+        return (first + others).prefix(5).map { ($0.icon, LXL10n.t($0.key)) }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -131,8 +220,12 @@ enum LXL10n {
         "pw.upgradeTo": ["fr": "Passez à", "en": "Upgrade to", "es": "Pásate a", "de": "Upgrade auf", "it": "Passa a", "pt": "Mude para"],
         "pw.tagline": ["fr": "Débloquez tout le potentiel de votre lecture", "en": "Unlock the full potential of your reading", "es": "Desbloquea todo el potencial de tu lectura", "de": "Entfalte das volle Potenzial deines Lesens", "it": "Sblocca tutto il potenziale della tua lettura", "pt": "Libere todo o potencial da sua leitura"],
         "pw.close": ["fr": "Fermer", "en": "Close", "es": "Cerrar", "de": "Schließen", "it": "Chiudi", "pt": "Fechar"],
-        "pw.stats": ["fr": "Statistiques avancées", "en": "Advanced statistics", "es": "Estadísticas avanzadas", "de": "Erweiterte Statistiken", "it": "Statistiche avanzate", "pt": "Estatísticas avançadas"],
         "pw.muse": ["fr": "Muse — conseillère de lecture", "en": "Muse — your reading advisor", "es": "Muse — tu asesora de lectura", "de": "Muse — deine Leseberaterin", "it": "Muse — la tua consulente di lettura", "pt": "Muse — sua conselheira de leitura"],
+        "pw.shelf": ["fr": "Jusqu'à 60 scans d'étagère par mois", "en": "Up to 60 bookshelf scans a month", "es": "Hasta 60 escaneos de estantería al mes", "de": "Bis zu 60 Regal-Scans pro Monat", "it": "Fino a 60 scansioni di scaffali al mese", "pt": "Até 60 escaneamentos de estante por mês"],
+        "pw.summaries": ["fr": "Résumés de passages et fiches de lecture", "en": "Passage summaries and reading sheets", "es": "Resúmenes de pasajes y fichas de lectura", "de": "Zusammenfassungen und Lesenotizen", "it": "Riassunti dei passaggi e schede di lettura", "pt": "Resumos de trechos e fichas de leitura"],
+        "pw.badges": ["fr": "Badges Premium", "en": "Premium badges", "es": "Insignias Premium", "de": "Premium-Badges", "it": "Badge Premium", "pt": "Badges Premium"],
+        "pw.flow": ["fr": "Freeze manuel et historique du flow", "en": "Manual freeze and flow history", "es": "Freeze manual e historial del flow", "de": "Manuelles Freeze und Flow-Verlauf", "it": "Freeze manuale e cronologia del flow", "pt": "Freeze manual e histórico do flow"],
+        "pw.reactions": ["fr": "Réactions avancées", "en": "Advanced reactions", "es": "Reacciones avanzadas", "de": "Erweiterte Reaktionen", "it": "Reazioni avanzate", "pt": "Reações avançadas"],
         "pw.lists": ["fr": "Listes de lecture illimitées", "en": "Unlimited reading lists", "es": "Listas de lectura ilimitadas", "de": "Unbegrenzte Leselisten", "it": "Liste di lettura illimitate", "pt": "Listas de leitura ilimitadas"],
         "pw.kindle": ["fr": "Sync Kindle automatique", "en": "Automatic Kindle sync", "es": "Sincronización automática con Kindle", "de": "Automatische Kindle-Synchronisierung", "it": "Sincronizzazione Kindle automatica", "pt": "Sincronização automática do Kindle"],
         "pw.themes": ["fr": "Thèmes personnalisés", "en": "Custom themes", "es": "Temas personalizados", "de": "Eigene Designs", "it": "Temi personalizzati", "pt": "Temas personalizados"],
