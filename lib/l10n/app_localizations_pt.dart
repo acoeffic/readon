@@ -7148,4 +7148,30 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ffPremAmbience => '5 ambientes';
+
+  @override
+  String get onboardingSearchByTitleOrAuthor =>
+      'Ou pesquise por título ou autor';
+
+  @override
+  String get onboardingNoResultHint =>
+      'Verifique a ortografia ou tente com o título do livro.';
+
+  @override
+  String get bookNotFoundAddManually => 'Não encontrou? Adicione manualmente';
+
+  @override
+  String get googleSignInInterrupted =>
+      'O login com o Google não foi concluído. Tente novamente ou crie sua conta com seu e-mail.';
+
+  @override
+  String get googleSignInFailed =>
+      'Não foi possível entrar com o Google. Tente novamente ou use seu e-mail.';
+
+  @override
+  String get googleSignInNetworkError =>
+      'Sem conexão com a internet. Verifique sua rede e tente novamente.';
+
+  @override
+  String get orSignUpWithEmail => 'ou com seu e-mail';
 }

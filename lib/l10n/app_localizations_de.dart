@@ -7174,4 +7174,30 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ffPremAmbience => '5 Klänge';
+
+  @override
+  String get onboardingSearchByTitleOrAuthor =>
+      'Oder nach Titel oder Autor suchen';
+
+  @override
+  String get onboardingNoResultHint =>
+      'Prüfe die Schreibweise oder versuche es mit dem Buchtitel.';
+
+  @override
+  String get bookNotFoundAddManually => 'Nicht gefunden? Manuell hinzufügen';
+
+  @override
+  String get googleSignInInterrupted =>
+      'Die Google-Anmeldung wurde nicht abgeschlossen. Versuche es erneut oder erstelle dein Konto mit deiner E-Mail.';
+
+  @override
+  String get googleSignInFailed =>
+      'Anmeldung mit Google nicht möglich. Versuche es erneut oder nutze deine E-Mail.';
+
+  @override
+  String get googleSignInNetworkError =>
+      'Keine Internetverbindung. Prüfe dein Netzwerk und versuche es erneut.';
+
+  @override
+  String get orSignUpWithEmail => 'oder mit deiner E-Mail';
 }
