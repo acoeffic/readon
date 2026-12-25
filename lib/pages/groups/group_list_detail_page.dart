@@ -332,7 +332,8 @@ class _AddBookSheetState extends State<_AddBookSheet> {
     }
     setState(() => _searching = true);
     try {
-      final books = await _googleBooksService.searchBooks(q);
+      // Même moteur que « Ajouter un livre » (titre, auteur, pertinence).
+      final books = await _googleBooksService.searchBooksRanked(q);
       if (!mounted) return;
       setState(() {
         _results = books

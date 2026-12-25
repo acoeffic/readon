@@ -31,6 +31,11 @@ abstract final class AnalyticsEvent {
   static const loginSucceeded = 'login_succeeded';
   static const logout = 'logout';
 
+  /// Échec (ou retour vide) d'une connexion Apple/Google. Propriétés :
+  /// `provider` (apple/google), `reason` (null_result, code PlatformException
+  /// Play Services, supabase_…), `detail` (message tronqué).
+  static const socialSignInFailed = 'social_sign_in_failed';
+
   /// « Continuer sans compte » depuis l'écran de connexion. Sans cet event, la
   /// population invitée est totalement invisible (aucune ligne en base).
   static const guestModeEntered = 'guest_mode_entered';

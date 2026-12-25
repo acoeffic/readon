@@ -4136,5 +4136,12 @@
   "ffTitleAmbience": "Ambientes de lectura",
   "ffDescAmbience": "Lee con una chimenea, una cafetería, un arroyo o una noche de verano de fondo",
   "ffFreeAmbience": "Lluvia",
-  "ffPremAmbience": "5 ambientes"
+  "ffPremAmbience": "5 ambientes",
+  "onboardingSearchByTitleOrAuthor": "O busca por título o autor",
+  "onboardingNoResultHint": "Revisa la ortografía, o prueba con el título del libro.",
+  "bookNotFoundAddManually": "¿No lo encuentras? Añádelo a mano",
+  "googleSignInInterrupted": "El inicio de sesión con Google no se completó. Inténtalo de nuevo o crea tu cuenta con tu email.",
+  "googleSignInFailed": "No se pudo iniciar sesión con Google. Inténtalo de nuevo o usa tu email.",
+  "googleSignInNetworkError": "Sin conexión a internet. Revisa tu red e inténtalo de nuevo.",
+  "orSignUpWithEmail": "o con tu email"
 }

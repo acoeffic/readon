@@ -14,6 +14,7 @@ import '../auth/login_page.dart';
 import '../../widgets/terms_acceptance_checkbox.dart';
 import '../auth/legal_notice_page.dart';
 import '../../widgets/constrained_content.dart';
+import '../../widgets/social_sign_in_buttons.dart';
 import 'package:lexday/utils/device_l10n.dart';
 
 class SignUpPage extends StatefulWidget {
@@ -345,7 +346,28 @@ class _SignUpPageState extends State<SignUpPage> {
                   AppLocalizations.of(context).enterInfoToStart,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
-                const SizedBox(height: AppSpace.xl),
+                const SizedBox(height: AppSpace.l),
+
+                // Inscription en un geste (Google / Apple) : la voie la plus
+                // rapide, auparavant absente de cette page — seul le
+                // formulaire email (nom, mot de passe, CGU, confirmation par
+                // mail) était proposé à la création de compte.
+                const SocialSignInButtons(),
+                const SizedBox(height: AppSpace.m),
+                Row(
+                  children: [
+                    const Expanded(child: Divider()),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s),
+                      child: Text(
+                        AppLocalizations.of(context).orSignUpWithEmail,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                    const Expanded(child: Divider()),
+                  ],
+                ),
+                const SizedBox(height: AppSpace.m),
 
                 Text(AppLocalizations.of(context).name, style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: AppSpace.xs),

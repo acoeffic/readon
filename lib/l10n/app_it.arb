@@ -2858,5 +2858,12 @@
   "ffTitleAmbience": "Atmosfere di lettura",
   "ffDescAmbience": "Leggi con un camino, una caffetteria, un ruscello o una notte d'estate in sottofondo",
   "ffFreeAmbience": "Pioggia",
-  "ffPremAmbience": "5 atmosfere"
+  "ffPremAmbience": "5 atmosfere",
+  "onboardingSearchByTitleOrAuthor": "Oppure cerca per titolo o autore",
+  "onboardingNoResultHint": "Controlla l'ortografia, o prova con il titolo del libro.",
+  "bookNotFoundAddManually": "Non lo trovi? Aggiungilo a mano",
+  "googleSignInInterrupted": "L'accesso con Google non è andato a buon fine. Riprova, o crea il tuo account con la tua email.",
+  "googleSignInFailed": "Impossibile accedere con Google. Riprova, o usa la tua email.",
+  "googleSignInNetworkError": "Nessuna connessione internet. Controlla la rete e riprova.",
+  "orSignUpWithEmail": "o con la tua email"
 }

@@ -1,18 +1,10 @@
 // lib/pages/auth/login_page.dart
 
-import 'dart:convert';
-import 'dart:io' show Platform;
-import 'dart:math';
-
-import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 import 'package:provider/provider.dart';
-import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../config/env.dart';
@@ -24,6 +16,7 @@ import 'auth_gate.dart';
 import 'confirm_email_page.dart';
 import 'signup_page.dart';
 import '../../widgets/constrained_content.dart';
+import '../../widgets/social_sign_in_buttons.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -146,141 +139,12 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  String _generateNonce([int length = 32]) {
-    const charset =
-        '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
-    final random = Random.secure();
-    return List.generate(length, (_) => charset[random.nextInt(charset.length)])
-        .join();
-  }
-
-  String _sha256ofString(String input) {
-    final bytes = utf8.encode(input);
-    final digest = sha256.convert(bytes);
-    return digest.toString();
-  }
-
   /// Ferme le clavier avant de quitter la page de connexion : sinon, après un
   /// login réussi, le champ e-mail disparaît mais le clavier reste affiché
   /// par-dessus l'accueil (14/12/2026).
   void _dismissKeyboard() {
     FocusManager.instance.primaryFocus?.unfocus();
     SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
-  }
-
-  Future<void> _signInWithApple() async {
-    try {
-      final rawNonce = _generateNonce();
-      final hashedNonce = _sha256ofString(rawNonce);
-
-      final credential = await SignInWithApple.getAppleIDCredential(
-        scopes: [
-          AppleIDAuthorizationScopes.email,
-          AppleIDAuthorizationScopes.fullName,
-        ],
-        nonce: hashedNonce,
-      );
-
-      final idToken = credential.identityToken;
-      if (idToken == null) throw Exception('No identity token from Apple');
-
-      await Supabase.instance.client.auth.signInWithIdToken(
-        provider: OAuthProvider.apple,
-        idToken: idToken,
-        nonce: rawNonce,
-      );
-
-      // Stocker le nom Apple dans les metadata Supabase (disponible uniquement à la 1ère connexion)
-      // Ne pas écraser un display_name déjà défini (ex: modifié dans les paramètres)
-      final existingName = Supabase.instance.client.auth.currentUser
-          ?.userMetadata?['display_name'] as String?;
-      final givenName = credential.givenName;
-      final familyName = credential.familyName;
-      if ((existingName == null || existingName.isEmpty) &&
-          (givenName != null || familyName != null)) {
-        final displayName =
-            [givenName, familyName].where((s) => s != null).join(' ');
-        if (displayName.isNotEmpty) {
-          await Supabase.instance.client.auth.updateUser(
-            UserAttributes(data: {'display_name': displayName}),
-          );
-        }
-      }
-
-      if (!mounted) return;
-
-      _dismissKeyboard();
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const AuthGate()),
-        (route) => false,
-      );
-    } on SignInWithAppleAuthorizationException catch (e) {
-      if (e.code == AuthorizationErrorCode.canceled) return; // annulé par l'utilisateur
-      debugPrint('❌ Apple Sign-In authorization error: $e');
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).errorSignInApple)),
-      );
-    } catch (e, st) {
-      debugPrint('❌ Apple Sign-In error: $e');
-      debugPrint('❌ Stack trace: $st');
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Apple Sign-In: $e')),
-      );
-    }
-  }
-
-  Future<void> _signInWithGoogle() async {
-    try {
-      final googleSignIn = GoogleSignIn(
-        // clientId iOS uniquement — sur Android c'est le client OAuth Android
-        // (package + SHA-1) déclaré dans Google Cloud qui est utilisé.
-        clientId: Platform.isIOS ? Env.googleIosClientId : null,
-        serverClientId: Env.googleWebClientId,
-      );
-      final googleUser = await googleSignIn.signIn();
-      if (googleUser == null) return; // annulé par l'utilisateur
-
-      final googleAuth = await googleUser.authentication;
-      if (googleAuth.idToken == null) {
-        throw Exception('No ID token received');
-      }
-
-      await Supabase.instance.client.auth.signInWithIdToken(
-        provider: OAuthProvider.google,
-        idToken: googleAuth.idToken!,
-        accessToken: googleAuth.accessToken,
-      );
-
-      // Stocker le vrai nom Google dans les metadata Supabase
-      // Ne pas écraser un display_name déjà défini (ex: modifié dans les paramètres)
-      final existingGoogleName = Supabase.instance.client.auth.currentUser
-          ?.userMetadata?['display_name'] as String?;
-      final displayName = googleUser.displayName;
-      if ((existingGoogleName == null || existingGoogleName.isEmpty) &&
-          displayName != null &&
-          displayName.isNotEmpty) {
-        await Supabase.instance.client.auth.updateUser(
-          UserAttributes(data: {'display_name': displayName}),
-        );
-      }
-
-      if (!mounted) return;
-
-      _dismissKeyboard();
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const AuthGate()),
-        (route) => false,
-      );
-    } catch (e, st) {
-      debugPrint('❌ Google Sign-In error: $e');
-      debugPrint('❌ Stack trace: $st');
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Google Sign-In: $e')),
-      );
-    }
   }
 
   @override
@@ -382,66 +246,8 @@ class _LoginPageState extends State<LoginPage> {
 
                   const SizedBox(height: 36),
 
-                  // Apple & Google buttons
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _signInWithApple,
-                          icon: Icon(
-                            Icons.apple,
-                            size: 22,
-                            color: colors.textPrimary,
-                          ),
-                          label: Text(
-                            'Apple',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w500,
-                              color: colors.textPrimary,
-                              fontFamily: 'Poppins',
-                            ),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: colors.cardBg,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            side: BorderSide(color: colors.border),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _signInWithGoogle,
-                          icon: FaIcon(
-                            FontAwesomeIcons.google,
-                            size: 18,
-                            color: colors.textSecondary,
-                          ),
-                          label: Text(
-                            'Google',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w500,
-                              color: colors.textPrimary,
-                              fontFamily: 'Poppins',
-                            ),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: colors.cardBg,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            side: BorderSide(color: colors.border),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  // Apple (iOS) & Google buttons
+                  const SocialSignInButtons(),
 
                   const SizedBox(height: 24),
 

@@ -4150,5 +4150,12 @@
   "ffTitleAmbience": "Reading soundscapes",
   "ffDescAmbience": "Read with a fireplace, a café, a stream or a summer night in the background",
   "ffFreeAmbience": "Rain",
-  "ffPremAmbience": "5 soundscapes"
+  "ffPremAmbience": "5 soundscapes",
+  "onboardingSearchByTitleOrAuthor": "Or search by title or author",
+  "onboardingNoResultHint": "Check the spelling, or try the book title.",
+  "bookNotFoundAddManually": "Can't find it? Add it manually",
+  "googleSignInInterrupted": "Google sign-in didn't complete. Try again, or create your account with your email.",
+  "googleSignInFailed": "Couldn't sign in with Google. Try again, or use your email.",
+  "googleSignInNetworkError": "No internet connection. Check your network and try again.",
+  "orSignUpWithEmail": "or with your email"
 }
