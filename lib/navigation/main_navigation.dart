@@ -11,6 +11,7 @@ import '../pages/chat/ai_conversations_page.dart';
 import '../pages/profile/profile_page.dart';
 import '../pages/groups/groups_page.dart';
 import '../pages/reading/active_reading_session_page.dart';
+import '../pages/reading/book_recap_page.dart';
 import '../pages/reading/start_reading_session_page_unified.dart';
 import '../models/reading_session.dart';
 import '../models/book.dart';
@@ -24,6 +25,9 @@ import '../widgets/require_account_sheet.dart';
 import '../features/badges/services/anniversary_service.dart';
 import '../features/badges/widgets/anniversary_unlock_overlay.dart';
 import '../pages/notifications/notifications_page.dart';
+import '../services/ai_service.dart';
+import '../services/analytics_service.dart';
+import '../services/book_recap_reminder_service.dart';
 import '../services/books_service.dart';
 import '../services/contacts_service.dart';
 import '../services/deep_link_service.dart';
@@ -600,6 +604,11 @@ class _MainNavigationState extends State<MainNavigation>
 
   void _handleDeepLinkRoute(String route) {
     if (!mounted) return;
+    final recapBookId = BookRecapReminderService.bookIdFromPayload(route);
+    if (recapBookId != null) {
+      _openBookRecap(recapBookId);
+      return;
+    }
     switch (route) {
       case 'notifications':
         Navigator.of(context).push(
@@ -614,6 +623,26 @@ class _MainNavigationState extends State<MainNavigation>
             builder: (_) => const KindleLoginPage(source: 'notification'),
           ),
         );
+    }
+  }
+
+  /// Tap sur le rappel d'une fiche de fin de livre. Livre retiré ou fiche
+  /// d'un autre compte : on reste sur le feed.
+  Future<void> _openBookRecap(int bookId) async {
+    try {
+      final sheet = await AiService().getCachedReadingSheet(bookId);
+      if (sheet == null) return;
+      final book = await BooksService().getBookById(bookId);
+      if (!mounted) return;
+      unawaited(
+          AnalyticsService().track(AnalyticsEvent.bookRecapReminderOpened));
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => BookRecapPage(book: book, initialSheet: sheet),
+        ),
+      );
+    } catch (e) {
+      debugPrint('Erreur route book_recap: $e');
     }
   }
 

@@ -5176,7 +5176,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ffDescReadingSheet =>
-      'Generate a structured reading sheet from all your annotations';
+      'A sheet for every finished book, from 3 questions or your passages';
 
   @override
   String get ffFreeBasic => 'Basic';
@@ -6871,4 +6871,94 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rsCopied => 'Sheet copied to clipboard';
+
+  @override
+  String get recapCardTitle => 'Keep a trace of this book';
+
+  @override
+  String get recapCardBody =>
+      'Answer 3 questions, typed or spoken. Muse turns them into your reading sheet and reminds you of the essentials later.';
+
+  @override
+  String get recapFirstFree => 'First sheet free';
+
+  @override
+  String get recapStart => 'Create my sheet';
+
+  @override
+  String get recapView => 'View my sheet';
+
+  @override
+  String get recapQuestion1 =>
+      'If you told a friend about this book, what would you say?';
+
+  @override
+  String get recapQuestion2 => 'Which moment or idea struck you the most?';
+
+  @override
+  String get recapQuestion3 => 'What would you like not to forget?';
+
+  @override
+  String get recapAnswerHint => 'A few sentences are enough';
+
+  @override
+  String get recapDictate => 'Answer by voice';
+
+  @override
+  String get recapStopDictation => 'Stop';
+
+  @override
+  String get recapNext => 'Next';
+
+  @override
+  String get recapSkip => 'Skip';
+
+  @override
+  String get recapBack => 'Back';
+
+  @override
+  String get recapGenerating => 'Muse is writing your sheet…';
+
+  @override
+  String get recapTooShort =>
+      'Tell me a little more: a sentence or two is enough.';
+
+  @override
+  String get recapError =>
+      'The sheet could not be created. Your answers are saved, please try again.';
+
+  @override
+  String get recapVoiceError =>
+      'Dictation did not work. Try again or type your answer.';
+
+  @override
+  String get recapEditAnswers => 'Edit my answers';
+
+  @override
+  String get recapReminderToggle => 'Remind me of the essentials';
+
+  @override
+  String get recapReminderDetail => 'In a week, then in a month';
+
+  @override
+  String get recapReminderDenied =>
+      'Allow LexDay notifications in your phone settings.';
+
+  @override
+  String recapReminderTitle(String title) {
+    return 'Remember “$title”?';
+  }
+
+  @override
+  String get reminderChannelBookRecap => 'Reading sheet reminders';
+
+  @override
+  String get reminderChannelBookRecapDesc =>
+      'The essentials of a finished book, a week and a month later';
+
+  @override
+  String get sheetQuotes => 'Standout quotes';
+
+  @override
+  String get ffFreeReadingSheet => '1 free';
 }

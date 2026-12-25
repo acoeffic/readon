@@ -1523,7 +1523,7 @@
   "ffDescCustomLists": "Crea le tue liste di lettura personalizzate",
   "ffDescAiChat": "Chatta con Muse per ricevere consigli di lettura personalizzati",
   "ffDescAiSummary": "Riassumi i tuoi passaggi annotati con un tocco grazie all'IA",
-  "ffDescReadingSheet": "Genera una scheda di lettura strutturata a partire da tutte le tue annotazioni",
+  "ffDescReadingSheet": "Una scheda per ogni libro finito, da 3 domande o dai tuoi passaggi",
   "ffFreeBasic": "Di base",
   "ffFreeLocked": "Bloccati",
   "ffFreeAiChat": "3 msg/mese",
@@ -2759,5 +2759,39 @@
       }
     }
   },
-  "rsCopied": "Scheda copiata negli appunti"
+  "rsCopied": "Scheda copiata negli appunti",
+  "recapCardTitle": "Conserva una traccia di questo libro",
+  "recapCardBody": "Rispondi a 3 domande, per iscritto o a voce. Muse crea la tua scheda e più avanti ti ricorda l'essenziale.",
+  "recapFirstFree": "Prima scheda gratuita",
+  "recapStart": "Crea la mia scheda",
+  "recapView": "Vedi la mia scheda",
+  "recapQuestion1": "Se raccontassi questo libro a un amico, cosa diresti?",
+  "recapQuestion2": "Quale momento o idea ti ha colpito di più?",
+  "recapQuestion3": "Che cosa vorresti non dimenticare?",
+  "recapAnswerHint": "Bastano poche frasi",
+  "recapDictate": "Rispondi a voce",
+  "recapStopDictation": "Ferma",
+  "recapNext": "Avanti",
+  "recapSkip": "Salta",
+  "recapBack": "Indietro",
+  "recapGenerating": "Muse sta scrivendo la tua scheda…",
+  "recapTooShort": "Racconta un po' di più: bastano una o due frasi.",
+  "recapError": "Non è stato possibile creare la scheda. Le tue risposte sono salvate, riprova.",
+  "recapVoiceError": "La dettatura non ha funzionato. Riprova o scrivi la risposta.",
+  "recapEditAnswers": "Modifica le mie risposte",
+  "recapReminderToggle": "Ricordami l'essenziale",
+  "recapReminderDetail": "Tra una settimana e poi tra un mese",
+  "recapReminderDenied": "Consenti le notifiche di LexDay nelle impostazioni del telefono.",
+  "recapReminderTitle": "Ti ricordi di «{title}»?",
+  "@recapReminderTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderChannelBookRecap": "Promemoria delle schede",
+  "reminderChannelBookRecapDesc": "L'essenziale di un libro finito, dopo una settimana e un mese",
+  "sheetQuotes": "Citazioni significative",
+  "ffFreeReadingSheet": "1 gratuita"
 }

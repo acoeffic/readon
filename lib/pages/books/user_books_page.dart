@@ -41,6 +41,7 @@ import '../../models/feature_flags.dart';
 import '../../models/reading_sheet.dart';
 import '../../services/book_ratings_service.dart';
 import '../../widgets/rate_book_sheet.dart';
+import '../../widgets/reading_sheet_body.dart';
 import '../../widgets/star_rating.dart';
 import '../../services/annotation_service.dart';
 import '../../services/ai_service.dart';
@@ -2013,7 +2014,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
                 (_isBookFinished || _bookStatus == 'abandoned'))
               _buildRatingSection(),
             if (!_isLoading && widget.sharedByUserId == null) _buildAnnotationsSection(),
-            if (!_isLoading && widget.sharedByUserId == null && _annotations.length >= 3) _buildReadingSheetSection(),
+            if (!_isLoading && widget.sharedByUserId == null && (_annotations.length >= 3 || _readingSheet != null)) _buildReadingSheetSection(),
             if (widget.book.description != null) _buildDescriptionSection(),
           ],
         ),
@@ -2654,7 +2655,6 @@ class _BookDetailPageState extends State<BookDetailPage> {
   // ── Reading Sheet Section ──────────────────────────────────────────
 
   Widget _buildReadingSheetSection() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isPremium = FeatureFlags.isUnlocked(context, Feature.readingSheet);
 
     return Container(
@@ -2703,7 +2703,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
               if (_isGeneratingSheet)
                 _buildSheetLoadingState()
               else if (_readingSheet != null)
-                _buildSheetContent(isDark)
+                _buildSheetContent()
               else
                 _buildSheetCTA(isPremium),
             ],
@@ -2789,229 +2789,13 @@ class _BookDetailPageState extends State<BookDetailPage> {
     );
   }
 
-  Widget _buildSheetContent(bool isDark) {
+  Widget _buildSheetContent() {
     final sheet = _readingSheet!;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Summary
-        if (sheet.summary.isNotEmpty) ...[
-          Text(
-            sheet.summary,
-            style: TextStyle(
-              fontSize: 14,
-              height: 1.5,
-              fontStyle: FontStyle.italic,
-              color: isDark ? Colors.white : Colors.black87,
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
-
-        // Takeaways
-        if (sheet.takeaways.isNotEmpty) ...[
-          _buildSheetSubheader(AppLocalizations.of(context).sheetTakeaways, Icons.bookmark_outline),
-          const SizedBox(height: 8),
-          ...sheet.takeaways.map((t) => Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('• ', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
-                    Expanded(
-                      child: Text(
-                        t,
-                        style: TextStyle(
-                          fontSize: 13,
-                          height: 1.4,
-                          color: isDark ? Colors.white70 : Colors.black87,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              )),
-          const SizedBox(height: 16),
-        ],
-
-        // Themes
-        if (sheet.themes.isNotEmpty) ...[
-          _buildSheetSubheader(AppLocalizations.of(context).sheetMainThemes, Icons.category_outlined),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: sheet.themes.map((theme) {
-              return Tooltip(
-                message: theme.description,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: AppColors.primary.withValues(alpha: 0.3),
-                    ),
-                  ),
-                  child: Text(
-                    theme.title,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-          // Theme descriptions
-          const SizedBox(height: 8),
-          ...sheet.themes.map((theme) => Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('• ', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
-                    Expanded(
-                      child: RichText(
-                        text: TextSpan(
-                          style: TextStyle(
-                            fontSize: 13,
-                            height: 1.4,
-                            color: isDark ? Colors.white70 : Colors.black87,
-                          ),
-                          children: [
-                            TextSpan(
-                              text: '${theme.title} : ',
-                              style: const TextStyle(fontWeight: FontWeight.w600),
-                            ),
-                            TextSpan(text: theme.description),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              )),
-          const SizedBox(height: 16),
-        ],
-
-        // Quotes
-        if (sheet.quotes.isNotEmpty) ...[
-          _buildSheetSubheader('Citations marquantes', Icons.format_quote),
-          const SizedBox(height: 8),
-          ...sheet.quotes.map((quote) => Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF0EDE6),
-                  borderRadius: BorderRadius.circular(8),
-                  border: const Border(
-                    left: BorderSide(
-                      color: Color(0xFFD4A54A),
-                      width: 3,
-                    ),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '« ${quote.text} »',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontStyle: FontStyle.italic,
-                        height: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        if (quote.page != null) ...[
-                          Text(
-                            'p. ${quote.page}',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Colors.grey.shade500,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                        ],
-                        Expanded(
-                          child: Text(
-                            quote.comment,
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Colors.grey.shade600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              )),
-          const SizedBox(height: 8),
-        ],
-
-        // Open questions
-        if (sheet.readerQuestions.isNotEmpty) ...[
-          _buildSheetSubheader(AppLocalizations.of(context).sheetOpenQuestions, Icons.help_outline),
-          const SizedBox(height: 8),
-          ...sheet.readerQuestions.map((q) => Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('• ', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
-                    Expanded(
-                      child: Text(
-                        q,
-                        style: TextStyle(
-                          fontSize: 13,
-                          height: 1.4,
-                          color: isDark ? Colors.white70 : Colors.black87,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              )),
-          const SizedBox(height: 16),
-        ],
-
-        // Progression
-        if (sheet.progression.isNotEmpty) ...[
-          _buildSheetSubheader(AppLocalizations.of(context).sheetThoughtProgression, Icons.timeline),
-          const SizedBox(height: 8),
-          Text(
-            sheet.progression,
-            style: TextStyle(
-              fontSize: 13,
-              height: 1.5,
-              color: isDark ? Colors.white70 : Colors.black87,
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
-
-        // Synthesis
-        if (sheet.synthesis.isNotEmpty) ...[
-          _buildSheetSubheader(AppLocalizations.of(context).sheetPersonalSynthesis, Icons.lightbulb_outline),
-          const SizedBox(height: 8),
-          Text(
-            sheet.synthesis,
-            style: TextStyle(
-              fontSize: 13,
-              height: 1.5,
-              color: isDark ? Colors.white70 : Colors.black87,
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
+        ReadingSheetBody(sheet: sheet),
 
         // Action buttons
         Row(
@@ -3093,23 +2877,6 @@ class _BookDetailPageState extends State<BookDetailPage> {
     );
   }
 
-  Widget _buildSheetSubheader(String title, IconData icon) {
-    return Row(
-      children: [
-        Icon(icon, size: 16, color: Colors.grey.shade600),
-        const SizedBox(width: 6),
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-            color: Colors.grey.shade700,
-          ),
-        ),
-      ],
-    );
-  }
-
   Future<void> _generateReadingSheet({bool force = false}) async {
     if (!FeatureFlags.isUnlocked(context, Feature.readingSheet)) {
       NativePaywallService.present(
@@ -3122,10 +2889,15 @@ class _BookDetailPageState extends State<BookDetailPage> {
 
     setState(() => _isGeneratingSheet = true);
     try {
-      final sheet = await _aiService.generateReadingSheet(
-        widget.book.id,
-        force: force,
-      );
+      // Fiche tirée des réponses de fin de livre : on la régénère avec elles,
+      // la version « annotations seules » les effacerait.
+      final answers = _readingSheet?.readerAnswers ?? const [];
+      final sheet = answers.isNotEmpty
+          ? await _aiService.generateBookRecap(widget.book.id, answers)
+          : await _aiService.generateReadingSheet(
+              widget.book.id,
+              force: force,
+            );
       if (mounted) {
         setState(() {
           _readingSheet = sheet;

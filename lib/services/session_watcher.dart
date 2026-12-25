@@ -19,6 +19,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../l10n/app_localizations.dart';
 import '../pages/auth/auth_gate.dart';
+import 'book_recap_reminder_service.dart';
 import 'monthly_notification_service.dart';
 
 class SessionWatcher {
@@ -49,7 +50,12 @@ class SessionWatcher {
   /// À appeler AVANT `auth.signOut()` quand c'est l'utilisateur qui se
   /// déconnecte (réglages, suppression de compte) : le `signedOut` qui suit
   /// est attendu et ne doit pas déclencher le message « session expirée ».
-  static void expectSignOut() => _explicitSignOut = true;
+  static void expectSignOut() {
+    _explicitSignOut = true;
+    // Les rappels de fiche citent les idées du lecteur : ils ne doivent pas
+    // s'afficher une fois le compte déconnecté.
+    unawaited(BookRecapReminderService.cancelAll());
+  }
 
   /// Renvoie à l'écran de connexion (via AuthGate) en vidant la pile, avec
   /// un message si la session a expiré.

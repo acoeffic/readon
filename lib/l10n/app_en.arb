@@ -2659,7 +2659,7 @@
   "ffDescCustomLists": "Create your own custom reading lists",
   "ffDescAiChat": "Chat with Muse to get personalized book recommendations",
   "ffDescAiSummary": "Summarize your annotated passages in one tap with AI",
-  "ffDescReadingSheet": "Generate a structured reading sheet from all your annotations",
+  "ffDescReadingSheet": "A sheet for every finished book, from 3 questions or your passages",
   "ffFreeBasic": "Basic",
   "ffFreeLocked": "Locked",
   "ffFreeAiChat": "3 msgs/month",
@@ -4051,5 +4051,39 @@
       }
     }
   },
-  "rsCopied": "Sheet copied to clipboard"
+  "rsCopied": "Sheet copied to clipboard",
+  "recapCardTitle": "Keep a trace of this book",
+  "recapCardBody": "Answer 3 questions, typed or spoken. Muse turns them into your reading sheet and reminds you of the essentials later.",
+  "recapFirstFree": "First sheet free",
+  "recapStart": "Create my sheet",
+  "recapView": "View my sheet",
+  "recapQuestion1": "If you told a friend about this book, what would you say?",
+  "recapQuestion2": "Which moment or idea struck you the most?",
+  "recapQuestion3": "What would you like not to forget?",
+  "recapAnswerHint": "A few sentences are enough",
+  "recapDictate": "Answer by voice",
+  "recapStopDictation": "Stop",
+  "recapNext": "Next",
+  "recapSkip": "Skip",
+  "recapBack": "Back",
+  "recapGenerating": "Muse is writing your sheet…",
+  "recapTooShort": "Tell me a little more: a sentence or two is enough.",
+  "recapError": "The sheet could not be created. Your answers are saved, please try again.",
+  "recapVoiceError": "Dictation did not work. Try again or type your answer.",
+  "recapEditAnswers": "Edit my answers",
+  "recapReminderToggle": "Remind me of the essentials",
+  "recapReminderDetail": "In a week, then in a month",
+  "recapReminderDenied": "Allow LexDay notifications in your phone settings.",
+  "recapReminderTitle": "Remember “{title}”?",
+  "@recapReminderTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderChannelBookRecap": "Reading sheet reminders",
+  "reminderChannelBookRecapDesc": "The essentials of a finished book, a week and a month later",
+  "sheetQuotes": "Standout quotes",
+  "ffFreeReadingSheet": "1 free"
 }

@@ -115,6 +115,16 @@ abstract final class AnalyticsEvent {
   /// `window_hours`. `skipped_session` élevé = JWT Supabase expiré en fond.
   static const kindleBackgroundSync = 'kindle_background_sync';
 
+  // ── Fiche de fin de livre ──
+  //
+  // Entonnoir : offer_shown (`locked` : la fiche offerte est déjà utilisée) →
+  // started → created (`answers`, `voice`, `is_premium`) → reminder_opened.
+  // Le paywall ouvert d'ici porte `trigger` = book_recap.
+  static const bookRecapOfferShown = 'book_recap_offer_shown';
+  static const bookRecapStarted = 'book_recap_started';
+  static const bookRecapCreated = 'book_recap_created';
+  static const bookRecapReminderOpened = 'book_recap_reminder_opened';
+
   // ── Connexion Kindle (entonnoir) ──
   //
   // La connexion se fait dans une WebView Amazon : formulaire, parfois
