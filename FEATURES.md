@@ -21,6 +21,7 @@ ReadOn est une application sociale de lecture qui permet de suivre ses sessions 
 | Kindle auto-sync | Manuel uniquement | Automatique à chaque ouverture |
 | Muse (IA lecture) | 3 messages/mois | Illimité |
 | Thèmes personnalisés | Clair/Sombre | Thèmes supplémentaires |
+| Ambiances de lecture | Pluie | 5 ambiances (feu, café, ruisseau, nuit d'été) |
 | Monthly & Yearly Wrapped | Disponible | Disponible |
 | Feed social | Complet | Complet |
 | Amis & notifications | Complet | Complet |

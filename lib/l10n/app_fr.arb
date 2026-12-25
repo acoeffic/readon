@@ -4199,5 +4199,29 @@
   "ffTitleStoryRecall": "Où j'en étais ?",
   "ffDescStoryRecall": "Reprends un livre avec un rappel de l'histoire jusqu'à ta page, sans spoiler",
   "ffFreeStoryRecall": "2 offerts",
-  "ffPremStoryRecall": "Illimité"
+  "ffPremStoryRecall": "Illimité",
+  "ambienceTitle": "Ambiance de lecture",
+  "ambienceNone": "Aucun son",
+  "ambienceRain": "Pluie",
+  "ambienceFireplace": "Feu de cheminée",
+  "ambienceCafe": "Café",
+  "ambienceStream": "Ruisseau",
+  "ambienceSummerNight": "Nuit d'été",
+  "ambiencePreviewHint": "Extrait de 20 secondes",
+  "ambienceUnlock": "Débloquer",
+  "ambienceSleepTitle": "S'arrête en douceur",
+  "ambienceSleepSession": "Fin de session",
+  "ambienceSleepMinutes": "{minutes} min",
+  "@ambienceSleepMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "ambienceCredit": "Pluie : « rain ambience » par alex36917 (freesound.org), CC BY 4.0, son modifié.",
+  "ffTitleAmbience": "Ambiances de lecture",
+  "ffDescAmbience": "Lis avec un feu de cheminée, un café, un ruisseau ou une nuit d'été en fond sonore",
+  "ffFreeAmbience": "Pluie",
+  "ffPremAmbience": "5 ambiances"
 }

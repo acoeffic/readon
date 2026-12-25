@@ -7123,4 +7123,59 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ffPremStoryRecall => 'Illimité';
+
+  @override
+  String get ambienceTitle => 'Ambiance de lecture';
+
+  @override
+  String get ambienceNone => 'Aucun son';
+
+  @override
+  String get ambienceRain => 'Pluie';
+
+  @override
+  String get ambienceFireplace => 'Feu de cheminée';
+
+  @override
+  String get ambienceCafe => 'Café';
+
+  @override
+  String get ambienceStream => 'Ruisseau';
+
+  @override
+  String get ambienceSummerNight => 'Nuit d\'été';
+
+  @override
+  String get ambiencePreviewHint => 'Extrait de 20 secondes';
+
+  @override
+  String get ambienceUnlock => 'Débloquer';
+
+  @override
+  String get ambienceSleepTitle => 'S\'arrête en douceur';
+
+  @override
+  String get ambienceSleepSession => 'Fin de session';
+
+  @override
+  String ambienceSleepMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get ambienceCredit =>
+      'Pluie : « rain ambience » par alex36917 (freesound.org), CC BY 4.0, son modifié.';
+
+  @override
+  String get ffTitleAmbience => 'Ambiances de lecture';
+
+  @override
+  String get ffDescAmbience =>
+      'Lis avec un feu de cheminée, un café, un ruisseau ou une nuit d\'été en fond sonore';
+
+  @override
+  String get ffFreeAmbience => 'Pluie';
+
+  @override
+  String get ffPremAmbience => '5 ambiances';
 }

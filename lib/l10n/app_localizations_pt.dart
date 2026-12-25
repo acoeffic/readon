@@ -7093,4 +7093,59 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ffPremStoryRecall => 'Ilimitado';
+
+  @override
+  String get ambienceTitle => 'Ambiente de leitura';
+
+  @override
+  String get ambienceNone => 'Sem som';
+
+  @override
+  String get ambienceRain => 'Chuva';
+
+  @override
+  String get ambienceFireplace => 'Lareira';
+
+  @override
+  String get ambienceCafe => 'Cafeteria';
+
+  @override
+  String get ambienceStream => 'Riacho';
+
+  @override
+  String get ambienceSummerNight => 'Noite de verão';
+
+  @override
+  String get ambiencePreviewHint => 'Prévia de 20 segundos';
+
+  @override
+  String get ambienceUnlock => 'Desbloquear';
+
+  @override
+  String get ambienceSleepTitle => 'Para suavemente';
+
+  @override
+  String get ambienceSleepSession => 'Fim da sessão';
+
+  @override
+  String ambienceSleepMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get ambienceCredit =>
+      'Chuva: “rain ambience” de alex36917 (freesound.org), CC BY 4.0, som editado.';
+
+  @override
+  String get ffTitleAmbience => 'Ambientes de leitura';
+
+  @override
+  String get ffDescAmbience =>
+      'Leia com lareira, cafeteria, riacho ou noite de verão ao fundo';
+
+  @override
+  String get ffFreeAmbience => 'Chuva';
+
+  @override
+  String get ffPremAmbience => '5 ambientes';
 }

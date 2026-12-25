@@ -2834,5 +2834,29 @@
   "ffTitleStoryRecall": "Dov'ero rimasto?",
   "ffDescStoryRecall": "Riprendi un libro con un riepilogo della storia fino alla tua pagina, senza spoiler",
   "ffFreeStoryRecall": "2 gratis",
-  "ffPremStoryRecall": "Illimitato"
+  "ffPremStoryRecall": "Illimitato",
+  "ambienceTitle": "Atmosfera di lettura",
+  "ambienceNone": "Nessun suono",
+  "ambienceRain": "Pioggia",
+  "ambienceFireplace": "Camino",
+  "ambienceCafe": "Caffetteria",
+  "ambienceStream": "Ruscello",
+  "ambienceSummerNight": "Notte d'estate",
+  "ambiencePreviewHint": "Anteprima di 20 secondi",
+  "ambienceUnlock": "Sblocca",
+  "ambienceSleepTitle": "Si spegne dolcemente",
+  "ambienceSleepSession": "Fine sessione",
+  "ambienceSleepMinutes": "{minutes} min",
+  "@ambienceSleepMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "ambienceCredit": "Pioggia: «rain ambience» di alex36917 (freesound.org), CC BY 4.0, suono modificato.",
+  "ffTitleAmbience": "Atmosfere di lettura",
+  "ffDescAmbience": "Leggi con un camino, una caffetteria, un ruscello o una notte d'estate in sottofondo",
+  "ffFreeAmbience": "Pioggia",
+  "ffPremAmbience": "5 atmosfere"
 }

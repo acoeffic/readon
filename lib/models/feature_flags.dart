@@ -17,6 +17,7 @@ enum Feature {
   readingSheet,
   shelfScan,
   storyRecall,
+  ambience,
 }
 
 class FeatureFlags {
@@ -53,6 +54,7 @@ class FeatureFlags {
     Feature.readingSheet,
     Feature.shelfScan,
     Feature.storyRecall,
+    Feature.ambience,
   };
 
   /// Vérifie si une feature est disponible
@@ -95,6 +97,8 @@ class FeatureFlags {
         return l.ffTitleShelfScan;
       case Feature.storyRecall:
         return l.ffTitleStoryRecall;
+      case Feature.ambience:
+        return l.ffTitleAmbience;
     }
   }
 
@@ -126,6 +130,8 @@ class FeatureFlags {
         return l.ffDescShelfScan;
       case Feature.storyRecall:
         return l.ffDescStoryRecall;
+      case Feature.ambience:
+        return l.ffDescAmbience;
     }
   }
 
@@ -157,6 +163,8 @@ class FeatureFlags {
         return Icons.photo_camera;
       case Feature.storyRecall:
         return Icons.history_edu;
+      case Feature.ambience:
+        return Icons.graphic_eq_rounded;
     }
   }
 
@@ -188,6 +196,8 @@ class FeatureFlags {
         return l.ffFreeShelfScan;
       case Feature.storyRecall:
         return l.ffFreeStoryRecall;
+      case Feature.ambience:
+        return l.ffFreeAmbience;
     }
   }
 
@@ -219,6 +229,8 @@ class FeatureFlags {
         return l.ffPremShelfScan;
       case Feature.storyRecall:
         return l.ffPremStoryRecall;
+      case Feature.ambience:
+        return l.ffPremAmbience;
     }
   }
 }

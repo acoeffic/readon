@@ -4112,5 +4112,29 @@
   "ffTitleStoryRecall": "¿Por dónde iba?",
   "ffDescStoryRecall": "Retoma un libro con un repaso de la historia hasta tu página, sin spoilers",
   "ffFreeStoryRecall": "2 gratis",
-  "ffPremStoryRecall": "Ilimitado"
+  "ffPremStoryRecall": "Ilimitado",
+  "ambienceTitle": "Ambiente de lectura",
+  "ambienceNone": "Sin sonido",
+  "ambienceRain": "Lluvia",
+  "ambienceFireplace": "Chimenea",
+  "ambienceCafe": "Cafetería",
+  "ambienceStream": "Arroyo",
+  "ambienceSummerNight": "Noche de verano",
+  "ambiencePreviewHint": "Muestra de 20 segundos",
+  "ambienceUnlock": "Desbloquear",
+  "ambienceSleepTitle": "Se apaga suavemente",
+  "ambienceSleepSession": "Fin de la sesión",
+  "ambienceSleepMinutes": "{minutes} min",
+  "@ambienceSleepMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "ambienceCredit": "Lluvia: «rain ambience» de alex36917 (freesound.org), CC BY 4.0, sonido modificado.",
+  "ffTitleAmbience": "Ambientes de lectura",
+  "ffDescAmbience": "Lee con una chimenea, una cafetería, un arroyo o una noche de verano de fondo",
+  "ffFreeAmbience": "Lluvia",
+  "ffPremAmbience": "5 ambientes"
 }

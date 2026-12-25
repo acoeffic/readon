@@ -7104,4 +7104,59 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get ffPremStoryRecall => 'Illimitato';
+
+  @override
+  String get ambienceTitle => 'Atmosfera di lettura';
+
+  @override
+  String get ambienceNone => 'Nessun suono';
+
+  @override
+  String get ambienceRain => 'Pioggia';
+
+  @override
+  String get ambienceFireplace => 'Camino';
+
+  @override
+  String get ambienceCafe => 'Caffetteria';
+
+  @override
+  String get ambienceStream => 'Ruscello';
+
+  @override
+  String get ambienceSummerNight => 'Notte d\'estate';
+
+  @override
+  String get ambiencePreviewHint => 'Anteprima di 20 secondi';
+
+  @override
+  String get ambienceUnlock => 'Sblocca';
+
+  @override
+  String get ambienceSleepTitle => 'Si spegne dolcemente';
+
+  @override
+  String get ambienceSleepSession => 'Fine sessione';
+
+  @override
+  String ambienceSleepMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get ambienceCredit =>
+      'Pioggia: «rain ambience» di alex36917 (freesound.org), CC BY 4.0, suono modificato.';
+
+  @override
+  String get ffTitleAmbience => 'Atmosfere di lettura';
+
+  @override
+  String get ffDescAmbience =>
+      'Leggi con un camino, una caffetteria, un ruscello o una notte d\'estate in sottofondo';
+
+  @override
+  String get ffFreeAmbience => 'Pioggia';
+
+  @override
+  String get ffPremAmbience => '5 atmosfere';
 }

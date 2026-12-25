@@ -4,6 +4,9 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Ambiances de lecture : le son continue écran verrouillé (AmbienceService). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <application
         android:label="LexDay"
         android:name="${applicationName}"
@@ -54,6 +57,10 @@
                 <data android:scheme="lexday"/>
             </intent-filter>
         </activity>
+        <service
+            android:name=".AmbienceService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback"/>
         <!-- Google Maps API key -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"

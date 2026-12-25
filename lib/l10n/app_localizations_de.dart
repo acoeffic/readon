@@ -7119,4 +7119,59 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ffPremStoryRecall => 'Unbegrenzt';
+
+  @override
+  String get ambienceTitle => 'Leseklang';
+
+  @override
+  String get ambienceNone => 'Kein Ton';
+
+  @override
+  String get ambienceRain => 'Regen';
+
+  @override
+  String get ambienceFireplace => 'Kaminfeuer';
+
+  @override
+  String get ambienceCafe => 'Café';
+
+  @override
+  String get ambienceStream => 'Bach';
+
+  @override
+  String get ambienceSummerNight => 'Sommernacht';
+
+  @override
+  String get ambiencePreviewHint => '20 Sekunden Hörprobe';
+
+  @override
+  String get ambienceUnlock => 'Freischalten';
+
+  @override
+  String get ambienceSleepTitle => 'Klingt sanft aus';
+
+  @override
+  String get ambienceSleepSession => 'Ende der Sitzung';
+
+  @override
+  String ambienceSleepMinutes(int minutes) {
+    return '$minutes Min.';
+  }
+
+  @override
+  String get ambienceCredit =>
+      'Regen: „rain ambience“ von alex36917 (freesound.org), CC BY 4.0, bearbeitet.';
+
+  @override
+  String get ffTitleAmbience => 'Leseklänge';
+
+  @override
+  String get ffDescAmbience =>
+      'Lies mit Kaminfeuer, Café, Bach oder Sommernacht im Hintergrund';
+
+  @override
+  String get ffFreeAmbience => 'Regen';
+
+  @override
+  String get ffPremAmbience => '5 Klänge';
 }
