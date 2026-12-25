@@ -4,6 +4,18 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'deep_link_service.dart';
 import 'notification_permission.dart';
+import 'package:lexday/utils/device_l10n.dart';
+
+/// En dessous de cette durée effective (hors pauses), une session ne compte
+/// pas comme « première session ».
+///
+/// Diagnostic du 15/12/2026 (inscrits iOS de novembre) : sur 19 personnes qui
+/// ont appuyé sur « Lire 5 minutes » à la fin de l'onboarding, 6 ont abandonné
+/// au bout d'environ une minute et 5 ont terminé à 0 minute. Elles n'avaient
+/// pas leur livre sous la main. Ces sessions faisaient pourtant passer
+/// `has_completed_first_session` à `true`, ce qui débloquait le paywall
+/// immédiatement (9 des 19 l'ont vu).
+const Duration kMinFirstSessionDuration = Duration(minutes: 2);
 
 /// Moments proposés à la fin de l'onboarding à ceux qui ne lisent pas tout de
 /// suite. Un horaire précis est plus engageant qu'un « On te rappelle ? »
@@ -55,9 +67,9 @@ class FirstSessionReminderService {
 
   static const int _notificationId = 4001;
   static const String _channelId = 'first_session_reminder';
-  static const String _channelName = 'Rappel de première lecture';
-  static const String _channelDescription =
-      'Un seul rappel pour lancer ta première session de lecture';
+  static String get _channelName => deviceL10n().reminderChannelFirstSession;
+  static String get _channelDescription =>
+      deviceL10n().reminderChannelFirstSessionDesc;
 
   /// Payload reconnu par `MonthlyNotificationService._onNotificationTapped`.
   static const String payload = 'first_session_reminder';
@@ -84,7 +96,7 @@ class FirstSessionReminderService {
         title,
         body,
         at,
-        const NotificationDetails(
+        NotificationDetails(
           android: AndroidNotificationDetails(
             _channelId,
             _channelName,
@@ -93,7 +105,7 @@ class FirstSessionReminderService {
             priority: Priority.high,
             icon: '@mipmap/ic_launcher',
           ),
-          iOS: DarwinNotificationDetails(
+          iOS: const DarwinNotificationDetails(
             presentAlert: true,
             presentBadge: true,
             presentSound: true,

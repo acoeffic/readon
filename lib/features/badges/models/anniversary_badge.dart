@@ -1,11 +1,10 @@
 // lib/features/badges/models/anniversary_badge.dart
 
 import 'package:flutter/material.dart';
+import 'package:lexday/utils/device_l10n.dart';
 
 class AnniversaryBadge {
   final String id;
-  final String name;
-  final String description;
   final String icon;
   final int years;
   final Color primaryColor;
@@ -15,8 +14,6 @@ class AnniversaryBadge {
 
   const AnniversaryBadge({
     required this.id,
-    required this.name,
-    required this.description,
     required this.icon,
     required this.years,
     required this.primaryColor,
@@ -25,14 +22,45 @@ class AnniversaryBadge {
     required this.isPremium,
   });
 
-  String get yearLabel => years == 1 ? 'AN' : 'ANS';
+  String get name {
+    final l = deviceL10n();
+    switch (years) {
+      case 1:
+        return l.anniv1Name;
+      case 2:
+        return l.anniv2Name;
+      case 3:
+        return l.anniv3Name;
+      case 4:
+        return l.anniv4Name;
+      default:
+        return l.anniv5Name;
+    }
+  }
+
+  String get description {
+    final l = deviceL10n();
+    switch (years) {
+      case 1:
+        return l.anniv1Desc;
+      case 2:
+        return l.anniv2Desc;
+      case 3:
+        return l.anniv3Desc;
+      case 4:
+        return l.anniv4Desc;
+      default:
+        return l.anniv5Desc;
+    }
+  }
+
+  String get yearLabel => years == 1
+      ? deviceL10n().anniversaryYearSingular
+      : deviceL10n().anniversaryYearPlural;
 
   static const List<AnniversaryBadge> all = [
     AnniversaryBadge(
       id: 'anniversary_1',
-      name: 'Première Bougie 🌱',
-      description:
-          'Tu as planté la graine. Un an de lectures partagées, de sessions inspirantes et de découvertes.',
       icon: '🌱',
       years: 1,
       primaryColor: Color(0xFF6B988D),
@@ -42,9 +70,6 @@ class AnniversaryBadge {
     ),
     AnniversaryBadge(
       id: 'anniversary_2',
-      name: 'Lecteur Fidèle 📖',
-      description:
-          'Deux ans déjà ! Ta passion pour la lecture ne faiblit pas. Tu fais partie des piliers de la communauté.',
       icon: '📖',
       years: 2,
       primaryColor: Color(0xFFC4956A),
@@ -54,9 +79,6 @@ class AnniversaryBadge {
     ),
     AnniversaryBadge(
       id: 'anniversary_3',
-      name: 'Sage des Pages 🦉',
-      description:
-          'Trois ans de sagesse littéraire. Ton parcours inspire les nouveaux lecteurs qui rejoignent l\'aventure.',
       icon: '🦉',
       years: 3,
       primaryColor: Color(0xFF8B7355),
@@ -66,9 +88,6 @@ class AnniversaryBadge {
     ),
     AnniversaryBadge(
       id: 'anniversary_4',
-      name: 'Étoile Littéraire ✨',
-      description:
-          'Quatre ans d\'étoiles dans les yeux. Ta constance est remarquable, tu brilles dans la galaxie LexDay.',
       icon: '✨',
       years: 4,
       primaryColor: Color(0xFF7A6FA0),
@@ -78,9 +97,6 @@ class AnniversaryBadge {
     ),
     AnniversaryBadge(
       id: 'anniversary_5',
-      name: 'Légende Vivante 👑',
-      description:
-          'Cinq ans. Tu es une légende. Les livres t\'ont transformé et tu as transformé cette communauté.',
       icon: '👑',
       years: 5,
       primaryColor: Color(0xFFC49A2A),

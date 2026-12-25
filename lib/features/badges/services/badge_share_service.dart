@@ -16,6 +16,7 @@ import 'package:lexday/theme/app_theme.dart';
 import '../widgets/badge_share_card.dart';
 import 'badges_service.dart';
 import '../../../services/referral_service.dart';
+import 'package:lexday/utils/device_l10n.dart';
 
 // ==========================================================================
 // Service
@@ -84,8 +85,7 @@ class BadgeShareService {
     required UserBadge badge,
     Rect? sharePositionOrigin,
   }) async {
-    final text =
-        'Je viens de débloquer le badge "${badge.name}" \uD83C\uDFC6 #LexDay\n${ReferralService.shareUrl}';
+    final text = deviceL10n().badgeShareText(badge.name, ReferralService.shareUrl);
 
     // Instagram : vrai partage Story (image préchargée en fond). Fallback
     // feuille native si l'app n'est pas installée / non supportée.
@@ -222,7 +222,7 @@ class _BadgeShareSheetState extends State<_BadgeShareSheet> {
     } catch (e) {
       if (mounted) {
         setState(() => _loadingDestination = null);
-        _showSnackBar('Erreur : $e');
+        _showSnackBar(deviceL10n().errorGeneric(e.toString()));
       }
     }
   }
@@ -351,7 +351,7 @@ class _BadgeShareSheetState extends State<_BadgeShareSheet> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Text(
-                'Partager sur',
+                deviceL10n().shareOn,
                 style: GoogleFonts.libreBaskerville(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,

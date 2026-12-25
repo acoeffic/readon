@@ -1,5 +1,7 @@
 // lib/models/reading_goal.dart
 
+import '../utils/device_l10n.dart';
+
 enum GoalCategory {
   quantity,
   regularity,
@@ -89,42 +91,42 @@ enum GoalType {
   String get label {
     switch (this) {
       case GoalType.booksPerYear:
-        return 'Livres par an';
+        return deviceL10n().goalLabelBooksPerYear;
       case GoalType.daysPerWeek:
-        return 'Jours de lecture / semaine';
+        return deviceL10n().goalLabelDaysPerWeek;
       case GoalType.streakTarget:
-        return 'Flow cible';
+        return deviceL10n().goalLabelStreakTarget;
       case GoalType.minutesPerDay:
-        return 'Minutes de lecture / jour';
+        return deviceL10n().goalLabelMinutesPerDay;
       case GoalType.nonfictionBooks:
-        return 'Livres non-fiction';
+        return deviceL10n().goalNonfiction;
       case GoalType.fictionBooks:
-        return 'Romans';
+        return deviceL10n().goalFiction;
       case GoalType.finishStarted:
-        return 'Finir les livres commences';
+        return deviceL10n().goalFinishStarted;
       case GoalType.differentGenres:
-        return 'Genres differents';
+        return deviceL10n().goalLabelDifferentGenres;
     }
   }
 
   String unitLabel(int value) {
     switch (this) {
       case GoalType.booksPerYear:
-        return '$value livres';
+        return deviceL10n().goalUnitBooks(value);
       case GoalType.daysPerWeek:
-        return '$value jours/sem';
+        return deviceL10n().goalUnitDaysPerWeek(value);
       case GoalType.streakTarget:
-        return '$value jours';
+        return deviceL10n().goalsDaysCount(value);
       case GoalType.minutesPerDay:
-        return '$value min/jour';
+        return deviceL10n().goalsSummaryMinutes(value);
       case GoalType.nonfictionBooks:
-        return '$value livres';
+        return deviceL10n().goalUnitBooks(value);
       case GoalType.fictionBooks:
-        return '$value romans';
+        return deviceL10n().goalUnitNovels(value);
       case GoalType.finishStarted:
-        return 'Tous';
+        return deviceL10n().goalUnitAll;
       case GoalType.differentGenres:
-        return '$value genres';
+        return deviceL10n().goalUnitGenres(value);
     }
   }
 }

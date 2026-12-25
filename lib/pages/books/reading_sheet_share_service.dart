@@ -13,6 +13,7 @@ import '../../features/wrapped/share/story_share_service.dart';
 import '../../theme/app_theme.dart';
 import 'reading_sheet_share_card.dart';
 import '../../services/referral_service.dart';
+import 'package:lexday/utils/device_l10n.dart';
 
 // ==========================================================================
 // Service
@@ -41,13 +42,13 @@ class ReadingSheetShareService {
   String buildShareText(Book book, ReadingSheet readingSheet) {
     final author = book.author;
     final titlePart =
-        author != null ? '${book.title} de $author' : book.title;
+        author != null ? deviceL10n().rsTitleByAuthor(book.title, author) : book.title;
 
     final themeNames = readingSheet.themes.take(3).map((t) => t.title).join(', ');
 
-    return '\u{1F4D6} Ma fiche de lecture de $titlePart\n'
-        '${readingSheet.annotationCount} annotations analysées par l\'IA\n'
-        '${themeNames.isNotEmpty ? 'Thèmes : $themeNames\n' : ''}'
+    return '${deviceL10n().rsShareHeader(titlePart)}\n'
+        '${readingSheet.annotationCount > 0 ? '${deviceL10n().rsAnnotationsAnalyzed(readingSheet.annotationCount)}\n' : ''}'
+        '${themeNames.isNotEmpty ? '${deviceL10n().rsThemesLine(themeNames)}\n' : ''}'
         '\n${ReferralService.shareUrl}';
   }
 
@@ -56,8 +57,10 @@ class ReadingSheetShareService {
     final buffer = StringBuffer();
 
     final author = book.author;
-    final titlePart = author != null ? '${book.title} de $author' : book.title;
-    buffer.writeln('FICHE DE LECTURE — $titlePart');
+    final titlePart = author != null
+        ? deviceL10n().rsTitleByAuthor(book.title, author)
+        : book.title;
+    buffer.writeln(deviceL10n().rsSheetHeading(titlePart));
     buffer.writeln();
 
     if (sheet.summary.isNotEmpty) {
@@ -66,7 +69,7 @@ class ReadingSheetShareService {
     }
 
     if (sheet.takeaways.isNotEmpty) {
-      buffer.writeln('IDÉES À RETENIR');
+      buffer.writeln(deviceL10n().rsTakeaways);
       for (final t in sheet.takeaways) {
         buffer.writeln('• $t');
       }
@@ -74,7 +77,7 @@ class ReadingSheetShareService {
     }
 
     if (sheet.themes.isNotEmpty) {
-      buffer.writeln('THÈMES PRINCIPAUX');
+      buffer.writeln(deviceL10n().rsMainThemes);
       for (final theme in sheet.themes) {
         buffer.writeln('• ${theme.title} : ${theme.description}');
       }
@@ -82,7 +85,7 @@ class ReadingSheetShareService {
     }
 
     if (sheet.quotes.isNotEmpty) {
-      buffer.writeln('CITATIONS NOTABLES');
+      buffer.writeln(deviceL10n().rsQuotes);
       for (final quote in sheet.quotes) {
         final page = quote.page != null ? ' (p. ${quote.page})' : '';
         buffer.writeln('« ${quote.text} »$page — ${quote.comment}');
@@ -91,7 +94,7 @@ class ReadingSheetShareService {
     }
 
     if (sheet.readerQuestions.isNotEmpty) {
-      buffer.writeln('QUESTIONS OUVERTES');
+      buffer.writeln(deviceL10n().rsQuestions);
       for (final q in sheet.readerQuestions) {
         buffer.writeln('• $q');
       }
@@ -99,18 +102,18 @@ class ReadingSheetShareService {
     }
 
     if (sheet.progression.isNotEmpty) {
-      buffer.writeln('PROGRESSION DE PENSÉE');
+      buffer.writeln(deviceL10n().rsProgression);
       buffer.writeln(sheet.progression);
       buffer.writeln();
     }
 
     if (sheet.synthesis.isNotEmpty) {
-      buffer.writeln('SYNTHÈSE PERSONNELLE');
+      buffer.writeln(deviceL10n().rsSynthesis);
       buffer.writeln(sheet.synthesis);
       buffer.writeln();
     }
 
-    buffer.writeln('Généré par LexDay — ${ReferralService.shareUrl}');
+    buffer.writeln(deviceL10n().rsGeneratedBy(ReferralService.shareUrl));
     return buffer.toString();
   }
 
@@ -252,7 +255,7 @@ class _ReadingSheetShareSheetState extends State<_ReadingSheetShareSheet> {
     } catch (e) {
       if (mounted) {
         setState(() => _loadingDestination = null);
-        _showSnackBar('Erreur : $e');
+        _showSnackBar(deviceL10n().errorGeneric(e.toString()));
       }
     }
   }
@@ -262,7 +265,7 @@ class _ReadingSheetShareSheetState extends State<_ReadingSheetShareSheet> {
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
     Navigator.pop(context);
-    _showSnackBar('Fiche copiée dans le presse-papier');
+    _showSnackBar(deviceL10n().rsCopied);
   }
 
   void _showSnackBar(String message) {
@@ -408,7 +411,7 @@ class _ReadingSheetShareSheetState extends State<_ReadingSheetShareSheet> {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      'Copier le texte',
+                      deviceL10n().myPassagesCopy,
                       style: GoogleFonts.jetBrainsMono(
                         fontSize: 13,
                         color: Colors.white.withValues(alpha: 0.7),
@@ -427,7 +430,7 @@ class _ReadingSheetShareSheetState extends State<_ReadingSheetShareSheet> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Text(
-                'Partager sur',
+                deviceL10n().shareOn,
                 style: GoogleFonts.libreBaskerville(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,

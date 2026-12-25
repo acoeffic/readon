@@ -160,7 +160,8 @@ let laCoverLog = Logger(subsystem: "fr.lexday.app", category: "LACover")
         }
         let args = call.arguments as? [String: Any]
         let productIDs = args?["productIDs"] as? [String] ?? []
-        self.presentNativePaywall(productIDs: productIDs, result: result)
+        let feature = args?["feature"] as? String
+        self.presentNativePaywall(productIDs: productIDs, feature: feature, result: result)
       default:
         result(FlutterMethodNotImplemented)
       }
@@ -168,7 +169,11 @@ let laCoverLog = Logger(subsystem: "fr.lexday.app", category: "LACover")
   }
 
   @available(iOS 17.0, *)
-  private func presentNativePaywall(productIDs: [String], result: @escaping FlutterResult) {
+  private func presentNativePaywall(
+    productIDs: [String],
+    feature: String?,
+    result: @escaping FlutterResult
+  ) {
     guard let rootVC = self.window?.rootViewController else {
       result(FlutterError(code: "NO_ROOT_VC",
                           message: "No root view controller available",
@@ -182,17 +187,21 @@ let laCoverLog = Logger(subsystem: "fr.lexday.app", category: "LACover")
       top = presented
     }
 
-    var hosting: UIViewController?
-    let view = SubscriptionPaywallView(productIDs: productIDs) {
-      hosting?.dismiss(animated: true)
-    }
-    let controller = UIHostingController(rootView: view)
+    weak var hosting: PaywallHostingController?
+    let view = SubscriptionPaywallView(
+      productIDs: productIDs,
+      feature: feature,
+      onReport: { hosting?.report = $0 },
+      onClose: { hosting?.dismiss(animated: true) }
+    )
+    let controller = PaywallHostingController(rootView: view)
     controller.modalPresentationStyle = .pageSheet
+    // Réponse à la fermeture seulement : Flutter reçoit l'issue (achat, essai,
+    // annulation, simple fermeture).
+    controller.onDismissed = { result($0.asDictionary) }
     hosting = controller
 
-    top.present(controller, animated: true) {
-      result(true)
-    }
+    top.present(controller, animated: true)
   }
 
   // MARK: - Live Activity MethodChannel

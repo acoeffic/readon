@@ -15,6 +15,7 @@ import '../../features/wrapped/share/story_share_service.dart';
 import '../../theme/app_theme.dart';
 import 'session_share_card.dart';
 import '../../services/referral_service.dart';
+import 'package:lexday/utils/device_l10n.dart';
 
 // ==========================================================================
 // Service
@@ -242,7 +243,7 @@ class _SessionShareSheetState extends State<_SessionShareSheet> {
     } catch (e) {
       if (mounted) {
         setState(() => _loadingDestination = null);
-        _showSnackBar('Erreur : $e');
+        _showSnackBar(deviceL10n().errorGeneric(e.toString()));
       }
     }
   }

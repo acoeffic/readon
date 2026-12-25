@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:lexday/l10n/app_localizations.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -281,8 +282,8 @@ class _SplashScreenState extends State<SplashScreen>
               position: _subtitleSlide,
               child: FadeTransition(
                 opacity: _subtitleFade,
-                child: const Text(
-                  'UNE PAGE. CHAQUE JOUR.',
+                child: Text(
+                  AppLocalizations.of(context).splashTagline,
                   style: TextStyle(
                     fontFamily: 'DM Sans',
                     fontWeight: FontWeight.w300,

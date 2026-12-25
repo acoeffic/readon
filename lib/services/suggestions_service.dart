@@ -10,6 +10,7 @@ import '../models/book_suggestion.dart';
 import 'google_books_service.dart';
 import 'books_service.dart';
 import 'reco_events_service.dart';
+import '../utils/device_l10n.dart';
 
 class SuggestionsService {
   /// Vrai quand le quota gratuit de recos IA est atteint et que le serveur
@@ -248,11 +249,11 @@ class SuggestionsService {
 
         String reason;
         if (friendCount == 1 && friendNames.isNotEmpty) {
-          reason = '${friendNames.first} lit ce livre';
+          reason = deviceL10n().suggReasonFriendReads(friendNames.first);
         } else if (friendCount > 1) {
-          reason = '$friendCount de tes amis lisent ce livre';
+          reason = deviceL10n().suggReasonFriendsReading(friendCount);
         } else {
-          reason = 'Populaire chez tes amis';
+          reason = deviceL10n().suggReasonPopularFriends;
         }
 
         return BookSuggestion(
@@ -293,7 +294,7 @@ class SuggestionsService {
         return BookSuggestion(
           book: book,
           type: SuggestionType.sameAuthor,
-          reason: 'Du même auteur que ton dernier livre',
+          reason: deviceL10n().suggReasonSameAuthor,
           score: 0.8,
         );
       }).toList();
@@ -329,7 +330,7 @@ class SuggestionsService {
         return BookSuggestion(
           book: Book.fromGoogleBook(googleBook),
           type: SuggestionType.googleBooks,
-          reason: 'Suggéré car tu as aimé "${basedOnBook.title}"',
+          reason: deviceL10n().suggReasonLiked(basedOnBook.title),
           score: 0.7,
           metadata: {
             'based_on_book_id': basedOnBook.id,
@@ -407,7 +408,7 @@ class SuggestionsService {
         return BookSuggestion(
           book: book,
           type: SuggestionType.trending,
-          reason: '$userCount lecteurs ont ajouté ce livre',
+          reason: deviceL10n().suggReasonUsersAdded(userCount),
           score: userCount / 100.0,
         );
       }).toList();
@@ -476,7 +477,7 @@ class SuggestionsService {
             .map((googleBook) => BookSuggestion(
                   book: Book.fromGoogleBook(googleBook),
                   type: SuggestionType.similarGenre,
-                  reason: 'Parce que tu aimes le genre $genre',
+                  reason: deviceL10n().suggReasonGenre(genre),
                   score: 0.75,
                   metadata: {'genre': genre, 'subject': subject},
                 ))
@@ -548,7 +549,7 @@ class SuggestionsService {
           results.add(BookSuggestion(
             book: Book.fromGoogleBook(match.first),
             type: SuggestionType.aiRecommended,
-            reason: reason.isNotEmpty ? reason : 'Recommandé par l\'IA',
+            reason: reason.isNotEmpty ? reason : deviceL10n().suggReasonAI,
             score: 0.85,
             metadata: {'source': 'ai', 'ai_title': title, 'ai_author': author},
           ));

@@ -525,6 +525,7 @@ class _AiChatPageState extends State<AiChatPage> {
               child: ElevatedButton(
                 onPressed: () => NativePaywallService.present(
                   context,
+                  trigger: 'muse_limit',
                   highlightedFeature: Feature.aiChat,
                 ),
                 style: ElevatedButton.styleFrom(
@@ -606,6 +607,7 @@ class _AiChatPageState extends State<AiChatPage> {
             child: ElevatedButton(
               onPressed: () => NativePaywallService.present(
                 context,
+                trigger: 'muse_limit',
                 highlightedFeature: Feature.aiChat,
               ),
               style: ElevatedButton.styleFrom(
@@ -781,7 +783,7 @@ class _AiChatPageState extends State<AiChatPage> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              rec.pageCount != null
+                              (rec.pageCount ?? 0) > 0
                                   ? '${rec.author} · ${rec.pageCount} p.'
                                   : rec.author,
                               style: TextStyle(fontSize: 12, color: muted),
@@ -1281,7 +1283,7 @@ class _AiChatPageState extends State<AiChatPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur : $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString())), backgroundColor: Colors.red),
         );
       }
     }
@@ -1561,7 +1563,7 @@ class _ChatAddToListSheetState extends State<_ChatAddToListSheet> {
           }
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur : $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString())), backgroundColor: Colors.red),
         );
       }
     }

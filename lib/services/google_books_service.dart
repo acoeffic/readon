@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,6 +11,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../config/env.dart';
 
 class GoogleBooksService {
+  /// Langue préférée pour restreindre/classer les résultats : langue de
+  /// l'appareil si LexDay la gère, sinon anglais.
+  static String get preferredLanguage {
+    final code = PlatformDispatcher.instance.locale.languageCode;
+    const supported = {'fr', 'en', 'es', 'de', 'it', 'pt'};
+    return supported.contains(code) ? code : 'en';
+  }
+
   static const String _baseUrl = 'https://www.googleapis.com/books/v1/volumes';
   static String get _apiKey => Env.googleBooksApiKey;
 
@@ -196,7 +205,7 @@ class GoogleBooksService {
   Future<List<GoogleBook>> searchBooks(String query,
       {bool langRestrict = false, bool fast = false, int maxResults = 10}) async {
     try {
-      final langParam = langRestrict ? '&langRestrict=fr' : '';
+      final langParam = langRestrict ? '&langRestrict=$preferredLanguage' : '';
       final uri = Uri.parse(
           '$_baseUrl?q=${Uri.encodeComponent(query)}&maxResults=$maxResults$langParam'
           // printType=books : exclut les magazines/revues que Google Books
@@ -483,7 +492,7 @@ class GoogleBooksService {
       score -= 2;
     }
 
-    if (book.language == 'fr') {
+    if (book.language == preferredLanguage) {
       score += 5;
     }
     if (book.coverUrl != null && !book.coverUrl!.contains('openlibrary')) {
@@ -706,10 +715,13 @@ String? mapGoogleBooksCategory(String raw) {
   if (lower.contains('science fiction') || lower.contains('science-fiction')) return 'Science-Fiction';
   if (lower.contains('fantasy')) return 'Fantasy';
   if (lower.contains('dystopi')) return 'Science-Fiction'; // dystopia, dystopian
+  if (lower.contains('space opera') || lower.contains('cyberpunk') || lower.contains('steampunk') ||
+      lower.contains('post-apocalyptic') || lower.contains('postapocalyptic')) return 'Science-Fiction';
 
   // --- Policier / Thriller / Suspense ---
   if (lower.contains('thriller')) return 'Thriller';
   if (lower.contains('suspense')) return 'Thriller';
+  if (lower.contains('espionage') || lower.contains('espionnage')) return 'Thriller';
   if (lower.contains('mystery') || lower.contains('mystère')) return 'Policier';
   if (lower.contains('detective') || lower.contains('détective')) return 'Policier';
   if (lower.contains('crime')) return 'Policier';
@@ -717,18 +729,22 @@ String? mapGoogleBooksCategory(String raw) {
   if (lower.contains('polar')) return 'Policier';
   if (lower.contains('policier')) return 'Policier';
   if (lower.contains('enquête')) return 'Policier';
+  if (lower.contains('whodunit')) return 'Policier';
 
   // --- Horreur ---
   if (lower.contains('horror') || lower.contains('horreur')) return 'Horreur';
   if (lower.contains('ghost') || lower.contains('fantôme')) return 'Horreur';
   if (lower.contains('occult') || lower.contains('occulte')) return 'Horreur';
   if (lower.contains('épouvante')) return 'Horreur';
+  if (lower.contains('vampire') || lower.contains('zombie') || lower.contains('werewolf') ||
+      lower.contains('loup-garou')) return 'Horreur';
 
   // --- Romance ---
   if (lower.contains('romance')) return 'Romance';
   if (lower.contains('erotica') || lower.contains('érotique')) return 'Romance';
   if (lower.contains('love') || lower.contains('amour')) return 'Romance';
   if (lower.contains('sentimental')) return 'Romance';
+  if (lower.contains('chick lit')) return 'Romance';
 
   // --- Biographie & Autobiographie ---
   if (lower.contains('biograph') || lower.contains('biograph')) return 'Biographie'; // biography, biographical, biographie

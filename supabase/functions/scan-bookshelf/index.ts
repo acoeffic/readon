@@ -11,6 +11,7 @@
 
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.44.4";
+import { AI_MODEL, openaiChat } from "../_shared/openai.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
@@ -38,9 +39,10 @@ const MAX_BOOKS_PER_SCAN = 60;
 // des Edge Functions).
 const OPENAI_TIMEOUT_MS = 45_000;
 
-// Modèle vision : les tranches (petits caractères, texte vertical) sont bien
-// mieux lues par gpt-4o que par gpt-4o-mini. Coût ≈ 1 cent par photo.
-const VISION_MODEL = "gpt-4o";
+// Modèle vision pour les tranches (petits caractères, texte vertical).
+// Ex-gpt-4o (retiré le 14/01/2027). Modèle réglable via le secret
+// SCAN_SHELF_MODEL, sinon le modèle courant partagé (AI_MODEL).
+const VISION_MODEL = Deno.env.get("SCAN_SHELF_MODEL") ?? AI_MODEL;
 
 // ~8 Mo de base64 (le client réduit la photo à ~2200 px avant envoi).
 const MAX_IMAGE_BASE64_LENGTH = 8_000_000;
@@ -73,16 +75,7 @@ async function readShelf(imageBase64: string): Promise<DetectedBook[] | null> {
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     try {
-      const response = await fetch(
-        "https://api.openai.com/v1/chat/completions",
-        {
-          method: "POST",
-          signal: AbortSignal.timeout(OPENAI_TIMEOUT_MS),
-          headers: {
-            Authorization: `Bearer ${OPENAI_API_KEY}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
+      const response = await openaiChat(OPENAI_API_KEY!, {
             model: VISION_MODEL,
             temperature: 0,
             max_tokens: 3000,
@@ -106,9 +99,7 @@ async function readShelf(imageBase64: string): Promise<DetectedBook[] | null> {
                 ],
               },
             ],
-          }),
-        },
-      );
+          }, { fn: "scan-bookshelf", signal: AbortSignal.timeout(OPENAI_TIMEOUT_MS) });
 
       if (!response.ok) {
         const errorText = await response.text();

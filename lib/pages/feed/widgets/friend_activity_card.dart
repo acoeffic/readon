@@ -212,7 +212,7 @@ class _FriendActivityCardState extends State<FriendActivityCard> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erreur: ${e.toString()}'),
+            content: Text(AppLocalizations.of(context).errorGeneric(e.toString())),
             backgroundColor: Colors.red,
           ),
         );
@@ -232,29 +232,29 @@ class _FriendActivityCardState extends State<FriendActivityCard> {
   }
 
   String _getTimeAgo(String? createdAt) {
-    if (createdAt == null) return 'Récemment';
+    if (createdAt == null) return AppLocalizations.of(context).timeAgoRecently;
     
     try {
       final DateTime activityTime = DateTime.parse(createdAt);
       final Duration difference = DateTime.now().difference(activityTime);
 
       if (difference.inSeconds < 60) {
-        return 'À l\'instant';
+        return AppLocalizations.of(context).justNow;
       } else if (difference.inMinutes < 60) {
         final minutes = difference.inMinutes;
-        return 'Il y a $minutes min';
+        return AppLocalizations.of(context).timeAgoMinutes(minutes);
       } else if (difference.inHours < 24) {
         final hours = difference.inHours;
-        return 'Il y a ${hours}h';
+        return AppLocalizations.of(context).timeAgoHours(hours);
       } else if (difference.inDays < 7) {
         final days = difference.inDays;
-        return 'Il y a ${days}j';
+        return AppLocalizations.of(context).timeAgoDays(days);
       } else {
         final weeks = (difference.inDays / 7).floor();
-        return 'Il y a ${weeks}sem';
+        return AppLocalizations.of(context).timeAgoWeeks(weeks);
       }
     } catch (e) {
-      return 'Récemment';
+      return AppLocalizations.of(context).timeAgoRecently;
     }
   }
 
@@ -271,7 +271,7 @@ class _FriendActivityCardState extends State<FriendActivityCard> {
     final payload = widget.activity['payload'] as Map<String, dynamic>?;
 
     if (_isBookFinished()) {
-      return 'a terminé un livre';
+      return AppLocalizations.of(context).activityBookFinished;
     }
 
     if (activityType == 'reading_session' && payload != null) {
@@ -286,27 +286,30 @@ class _FriendActivityCardState extends State<FriendActivityCard> {
         endPage: endPage,
         bookPageCount: _bookPageCount,
       )) {
-        return 'a ajouté un livre déjà lu';
+        return AppLocalizations.of(context).activityPreviousBookAdded;
       }
       final pagesRead = payload['pages_read'] as int?;
       if (pagesRead != null) {
-        return 'a lu $pagesRead page${pagesRead > 1 ? 's' : ''}';
+        return pagesRead == 1
+            ? AppLocalizations.of(context).activityReadOnePage
+            : AppLocalizations.of(context).activityReadPages(pagesRead);
       }
     }
 
-    return 'a terminé une session de lecture';
+    return AppLocalizations.of(context).activitySessionFinished;
   }
 
   String _getShareText(String? bookTitle, String? bookAuthor) {
-    final title = bookTitle ?? 'un livre';
-    final author = bookAuthor != null ? ' de $bookAuthor' : '';
+    final l10n = AppLocalizations.of(context);
+    final title = bookTitle ?? l10n.shareDefaultBook;
+    final author = bookAuthor != null ? l10n.shareByAuthor(bookAuthor) : '';
     if (_isBookFinished()) {
-      return "Je viens de terminer \"$title\"$author ! 📚✨\n\n#Lecture #LexDay\n${ReferralService.shareUrl}";
+      return l10n.shareFinishedText(title, author, ReferralService.shareUrl);
     }
     final payload = widget.activity['payload'] as Map<String, dynamic>?;
     final pagesRead = payload?['pages_read'] as int?;
-    final pages = pagesRead != null ? '$pagesRead pages de ' : '';
-    return "Je viens de lire $pages\"$title\"$author 📖\n\n#Lecture #LexDay\n${ReferralService.shareUrl}";
+    final pages = pagesRead != null ? l10n.shareReadPagesPrefix(pagesRead) : '';
+    return l10n.shareReadText(pages, title, author, ReferralService.shareUrl);
   }
 
   Future<void> _showShareSheet(String? bookTitle, String? bookAuthor) async {
@@ -496,7 +499,7 @@ class _FriendActivityCardState extends State<FriendActivityCard> {
     final displayName = widget.activity['author_name'] as String?;
     final userName = displayName ??
                      widget.activity['author_email'] as String? ??
-                     'Un ami';
+                     AppLocalizations.of(context).friendDefaultName;
     final userAvatar = widget.activity['author_avatar'] as String?;
     final authorId = widget.activity['author_id'] as String?;
     final payload = widget.activity['payload'] as Map<String, dynamic>?;
@@ -858,7 +861,7 @@ class _StatsBar extends StatelessWidget {
       stats.add(_StatCell(
         icon: Icons.timer_outlined,
         value: durationText,
-        label: 'durée',
+        label: AppLocalizations.of(context).durationStatLabel,
         valueColor: statColor,
         labelColor: muted,
       ));
@@ -962,7 +965,7 @@ class _PreviousReadBadge extends StatelessWidget {
           Icon(Icons.history_edu_rounded, size: 16, color: accent),
           const SizedBox(width: 8),
           Text(
-            'Lecture précédente',
+            AppLocalizations.of(context).previousReadTitle,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -972,7 +975,7 @@ class _PreviousReadBadge extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Text(
-            '· ajoutée à la bibliothèque',
+            AppLocalizations.of(context).previousReadAddedToLibrary,
             style: TextStyle(
               fontSize: 12,
               color: accent.withValues(alpha: 0.75),
@@ -1082,11 +1085,14 @@ class _ActivityDetailsSheet extends StatelessWidget {
 
   const _ActivityDetailsSheet({required this.activity});
 
-  String _formatDateTime(String? dateStr) {
+  String _formatDateTime(BuildContext context, String? dateStr) {
     if (dateStr == null) return '-';
     try {
       final date = DateTime.parse(dateStr);
-      return '${date.day}/${date.month}/${date.year} à ${date.hour}:${date.minute.toString().padLeft(2, '0')}';
+      return AppLocalizations.of(context).dateAtTime(
+        '${date.day}/${date.month}/${date.year}',
+        '${date.hour}:${date.minute.toString().padLeft(2, '0')}',
+      );
     } catch (e) {
       return '-';
     }
@@ -1095,7 +1101,7 @@ class _ActivityDetailsSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final displayName = activity['author_name'] as String?;
-    final userName = displayName ?? activity['author_email'] as String? ?? 'Un ami';
+    final userName = displayName ?? activity['author_email'] as String? ?? AppLocalizations.of(context).friendDefaultName;
     final payload = activity['payload'] as Map<String, dynamic>?;
     final pagesRead = payload?['pages_read'] as int?;
     final durationMinutes = (payload?['duration_minutes'] as num?)?.toDouble();
@@ -1113,8 +1119,8 @@ class _ActivityDetailsSheet extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Text(
-                'Détails de la session',
+              Text(
+                AppLocalizations.of(context).sessionDetailsTitle,
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
@@ -1148,7 +1154,7 @@ class _ActivityDetailsSheet extends StatelessWidget {
                   value: durationMinutes != null 
                       ? '${durationMinutes.round()}min' 
                       : '-',
-                  label: 'durée',
+                  label: AppLocalizations.of(context).durationStatLabel,
                   color: Colors.orange,
                 ),
               ),
@@ -1178,7 +1184,7 @@ class _ActivityDetailsSheet extends StatelessWidget {
           _InfoRow(
             icon: Icons.calendar_today,
             label: 'Date',
-            value: _formatDateTime(createdAt),
+            value: _formatDateTime(context, createdAt),
           ),
           
           const SizedBox(height: 24),
@@ -1373,7 +1379,7 @@ class _ShareBottomSheet extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Partager cette réussite',
+                      AppLocalizations.of(context).shareAchievement,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,

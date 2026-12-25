@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'subscription_service.dart';
 import '../models/feature_flags.dart';
 import '../models/reading_sheet.dart';
+import '../models/story_recall.dart';
 
 /// Exception levée quand l'utilisateur gratuit a atteint sa limite mensuelle de résumés.
 class AiSummaryLimitReachedException implements Exception {
@@ -229,6 +230,103 @@ class AiService {
         } catch (_) {}
       }
       throw Exception('Erreur du serveur');
+    }
+  }
+
+  /// Fiche de fin de livre à partir des réponses du lecteur (Edge Function
+  /// `book-recap`). Premium, première fiche offerte : le serveur tranche et
+  /// lève [AiPremiumRequiredException] au-delà.
+  Future<ReadingSheet> generateBookRecap(
+    int bookId,
+    List<ReaderAnswer> answers,
+  ) async {
+    final data = await _invokeBookRecap({
+      'book_id': bookId,
+      'answers': [for (final a in answers) a.toJson()],
+    });
+    return ReadingSheet.fromJson(
+      data['reading_sheet'] as Map<String, dynamic>,
+      generatedAt: DateTime.now(),
+    );
+  }
+
+  /// Transcrit une réponse dictée. L'audio n'est pas conservé.
+  Future<String> transcribeRecapAnswer(List<int> audio) async {
+    final data = await _invokeBookRecap({
+      'action': 'transcribe',
+      'audio_base64': base64Encode(audio),
+    });
+    return data['text'] as String? ?? '';
+  }
+
+  /// `true` si le compte a déjà utilisé sa fiche de fin de livre offerte.
+  Future<bool> hasUsedFreeBookRecap() async {
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId == null) return false;
+    final rows = await _supabase
+        .from('ai_usage')
+        .select('id')
+        .eq('user_id', userId)
+        .eq('feature', 'book_recap')
+        .limit(1);
+    return rows.isNotEmpty;
+  }
+
+  Future<Map<String, dynamic>> _invokeBookRecap(Map<String, dynamic> body) =>
+      _invoke('book-recap', body, const Duration(seconds: 60));
+
+  /// « Où j'en étais ? » (Edge Function `story-recall`). Le serveur filtre la
+  /// suite de l'histoire et tient les comptes : il lève
+  /// [AiPremiumRequiredException] une fois les rappels offerts utilisés.
+  /// [totalPages] ne sert que si le livre n'a pas de nombre de pages en base.
+  /// Le premier rappel d'un livre demande une recherche web (jusqu'à une minute).
+  Future<StoryRecall> recallStory(
+    int bookId, {
+    required int page,
+    required String lang,
+    int? totalPages,
+  }) async {
+    final data = await _invoke(
+      'story-recall',
+      {
+        'book_id': bookId,
+        'page': page,
+        'lang': lang,
+        if (totalPages != null) 'total_pages': totalPages,
+      },
+      const Duration(seconds: 130),
+    );
+    return StoryRecall.fromJson(data);
+  }
+
+  /// Nombre de rappels déjà obtenus par le compte, tous livres confondus.
+  Future<int> countStoryRecalls() async {
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId == null) return 0;
+    final rows = await _supabase
+        .from('story_recalls')
+        .select('page')
+        .eq('user_id', userId)
+        .limit(FeatureFlags.maxFreeStoryRecalls);
+    return rows.length;
+  }
+
+  Future<Map<String, dynamic>> _invoke(
+    String function,
+    Map<String, dynamic> body,
+    Duration timeout,
+  ) async {
+    try {
+      final response = await _supabase.functions
+          .invoke(function, body: body)
+          .timeout(timeout);
+      final data = _parseResponse(response.data);
+      if (data.containsKey('error')) _throwFromErrorData(data);
+      return data;
+    } on FunctionException catch (e) {
+      final details = e.details;
+      if (details is Map<String, dynamic>) _throwFromErrorData(details);
+      throw Exception('$function: ${e.status}');
     }
   }
 

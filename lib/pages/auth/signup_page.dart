@@ -15,6 +15,7 @@ import '../../widgets/terms_acceptance_checkbox.dart';
 import '../auth/legal_notice_page.dart';
 import '../../widgets/constrained_content.dart';
 import '../../widgets/social_sign_in_buttons.dart';
+import 'package:lexday/utils/device_l10n.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -170,7 +171,7 @@ class _SignUpPageState extends State<SignUpPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erreur: ${e.message}'),
+          content: Text(deviceL10n().errorGeneric(e.message)),
           backgroundColor: Colors.red,
         ),
       );

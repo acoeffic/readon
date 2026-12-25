@@ -14,6 +14,7 @@ import '../../features/badges/widgets/anniversary_debug_page.dart';
 import '../../features/badges/widgets/books_badge_debug_page.dart';
 import '../../services/lexday_sync_service.dart';
 import '../../services/wrapped_banner_service.dart';
+import 'package:lexday/l10n/app_localizations.dart';
 
 class ProfileDetailPage extends StatefulWidget {
   const ProfileDetailPage({super.key});
@@ -26,7 +27,7 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
   final supabase = Supabase.instance.client;
   String _userName = 'Utilisateur';
   String? _avatarUrl;
-  String _motivatedSince = 'Lecteur motivé';
+  String _motivatedSince = '';
 
   @override
   void initState() {
@@ -62,21 +63,25 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
     final now = DateTime.now();
     final difference = now.difference(createdAt);
 
+    final l = AppLocalizations.of(context);
     if (difference.inDays < 7) {
-      return 'Lecteur motivé depuis ${difference.inDays} jour${difference.inDays > 1 ? 's' : ''}';
+      final d = difference.inDays;
+      return l.motivatedSince(d == 1 ? l.durDaysOne : l.durDaysMany(d));
     } else if (difference.inDays < 30) {
       final weeks = (difference.inDays / 7).floor();
-      return 'Lecteur motivé depuis $weeks semaine${weeks > 1 ? 's' : ''}';
+      return l.motivatedSince(
+          weeks == 1 ? l.durWeeksOne : l.durWeeksMany(weeks));
     } else if (difference.inDays < 365) {
       final months = (difference.inDays / 30).floor();
-      return 'Lecteur motivé depuis $months mois';
+      return l.motivatedSince(l.durMonths(months));
     } else {
       final years = (difference.inDays / 365).floor();
       final months = ((difference.inDays % 365) / 30).floor();
+      final yearsText = years == 1 ? l.durYearsOne : l.durYearsMany(years);
       if (months > 0) {
-        return 'Lecteur motivé depuis $years an${years > 1 ? 's' : ''} et $months mois';
+        return l.motivatedSince(l.durAnd(yearsText, l.durMonths(months)));
       }
-      return 'Lecteur motivé depuis $years an${years > 1 ? 's' : ''}';
+      return l.motivatedSince(yearsText);
     }
   }
 
@@ -130,7 +135,9 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
 
             // Motivated since
             Text(
-              _motivatedSince,
+              _motivatedSince.isEmpty
+                  ? AppLocalizations.of(context).motivatedReader
+                  : _motivatedSince,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context)
                         .colorScheme
@@ -145,7 +152,7 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
             // Navigation buttons
             _navButton(
               context,
-              label: 'Mes amis',
+              label: AppLocalizations.of(context).myFriends,
               icon: Icons.people_outline,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const FriendsPage()),
@@ -156,7 +163,7 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
 
             _navButton(
               context,
-              label: 'Ma bibliothèque',
+              label: AppLocalizations.of(context).myLibraryTab,
               icon: Icons.library_books_outlined,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const UserBooksPage()),
@@ -265,7 +272,7 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
                   } catch (e) {
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Erreur: $e')),
+                      SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString()))),
                     );
                   }
                 },

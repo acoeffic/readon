@@ -289,13 +289,13 @@ class _PeopleYouMayKnowPageState extends State<PeopleYouMayKnowPage> {
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
-              'Aucune suggestion pour l\'instant',
+            Text(
+              AppLocalizations.of(context).pymkEmptyTitle,
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
             Text(
-              'Lis quelques livres, rejoins un club ou ajoute des amis pour qu\'on puisse te suggérer des lecteurs avec des affinités.',
+              AppLocalizations.of(context).pymkEmptyBody,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,

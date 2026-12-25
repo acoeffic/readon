@@ -24,6 +24,7 @@ import 'theme_picker_page.dart';
 import '../../services/native_paywall_service.dart';
 import '../../services/kindle_webview_service.dart';
 import '../../services/kindle_auto_sync_service.dart';
+import '../../services/premium_offer_service.dart';
 import '../../services/referral_service.dart';
 import '../../models/feature_flags.dart';
 import '../auth/auth_gate.dart';
@@ -63,6 +64,7 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _loadingAutoSync = true;
   bool _isProfilePrivate = false;
   bool _hideReadingHours = false;
+  bool _soloMode = false;
   bool _loadingPrivacy = true;
   bool _notionConnected = false;
   String? _notionWorkspaceName;
@@ -113,7 +115,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
       final profile = await supabase
           .from('profiles')
-          .select('is_profile_private, hide_reading_hours')
+          .select('is_profile_private, hide_reading_hours, solo_mode')
           .eq('id', user.id)
           .maybeSingle();
 
@@ -121,6 +123,7 @@ class _SettingsPageState extends State<SettingsPage> {
         setState(() {
           _isProfilePrivate = profile?['is_profile_private'] as bool? ?? false;
           _hideReadingHours = profile?['hide_reading_hours'] as bool? ?? false;
+          _soloMode = profile?['solo_mode'] as bool? ?? false;
           _loadingPrivacy = false;
         });
       }
@@ -160,7 +163,54 @@ class _SettingsPageState extends State<SettingsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erreur: $e'),
+            content: Text(AppLocalizations.of(context).errorGeneric(e.toString())),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  /// Mode solo : profil privé + introuvable + rien publié dans le feed.
+  /// Le trigger serveur force `is_profile_private` ; on met aussi l'état local
+  /// à jour pour que le switch « profil privé » reste cohérent.
+  Future<void> _toggleSoloMode(bool value) async {
+    try {
+      final user = supabase.auth.currentUser;
+      if (user == null) return;
+
+      await supabase
+          .from('profiles')
+          .update({
+            'solo_mode': value,
+            if (value) 'is_profile_private': true,
+          })
+          .eq('id', user.id);
+
+      setState(() {
+        _soloMode = value;
+        if (value) _isProfilePrivate = true;
+      });
+      AnalyticsService().track(AnalyticsEvent.soloModeToggled,
+          properties: {'enabled': value});
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              value
+                  ? AppLocalizations.of(context).soloModeEnabledSnack
+                  : AppLocalizations.of(context).soloModeDisabledSnack,
+            ),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).errorGeneric(e.toString())),
             backgroundColor: Colors.red,
           ),
         );
@@ -196,7 +246,7 @@ class _SettingsPageState extends State<SettingsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erreur: $e'),
+            content: Text(AppLocalizations.of(context).errorGeneric(e.toString())),
             backgroundColor: Colors.red,
           ),
         );
@@ -233,6 +283,7 @@ class _SettingsPageState extends State<SettingsPage> {
           backgroundColor: Colors.green,
         ),
       );
+      await PremiumOfferService.maybeOfferAfterKindleConnect(context);
     }
   }
 
@@ -290,7 +341,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _connectNotion() async {
     final sub = context.read<SubscriptionProvider>();
     if (!sub.isPremium) {
-      NativePaywallService.present(context);
+      NativePaywallService.present(context, trigger: 'settings_notion');
       return;
     }
 
@@ -314,7 +365,7 @@ class _SettingsPageState extends State<SettingsPage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Erreur: $e'),
+              content: Text(AppLocalizations.of(context).errorGeneric(e.toString())),
               backgroundColor: Colors.red,
             ),
           );
@@ -371,7 +422,7 @@ class _SettingsPageState extends State<SettingsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erreur: $e'),
+            content: Text(AppLocalizations.of(context).errorGeneric(e.toString())),
             backgroundColor: Colors.red,
           ),
         );
@@ -397,7 +448,7 @@ class _SettingsPageState extends State<SettingsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erreur: $e'),
+            content: Text(AppLocalizations.of(context).errorGeneric(e.toString())),
             backgroundColor: Colors.red,
           ),
         );
@@ -673,7 +724,7 @@ if (!allowedExtensions.contains(fileExtension)) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erreur: $e'),
+            content: Text(AppLocalizations.of(context).errorGeneric(e.toString())),
             backgroundColor: Colors.red,
           ),
         );
@@ -976,7 +1027,7 @@ if (!allowedExtensions.contains(fileExtension)) {
                   items: [
                     _SettingsItem(
                       label: sub.isPremium ? subLabel : l10n.upgradeToPremium,
-                      onTap: () => NativePaywallService.present(context),
+                      onTap: () => NativePaywallService.present(context, trigger: 'settings_upgrade'),
                     ),
                     if (sub.isPremium)
                       _SettingsItem(
@@ -1044,7 +1095,7 @@ if (!allowedExtensions.contains(fileExtension)) {
                             else
                               Switch(
                                 value: _isProfilePrivate,
-                                onChanged: _toggleProfilePrivacy,
+                                onChanged: _soloMode ? null : _toggleProfilePrivacy,
                                 activeTrackColor: AppColors.primary,
                               ),
                           ],
@@ -1135,6 +1186,54 @@ if (!allowedExtensions.contains(fileExtension)) {
                             ],
                           ),
                         ),
+                        const SizedBox(height: AppSpace.m),
+                        // Mode solo : réglage sobre, jamais mis en avant ailleurs
+                        // (ni carte, ni onboarding, ni notification).
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.soloMode,
+                                    style: Theme.of(context).textTheme.titleMedium,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    _soloMode ? l10n.soloModeOn : l10n.soloModeOff,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (_loadingPrivacy)
+                              const SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            else
+                              Switch(
+                                value: _soloMode,
+                                onChanged: _toggleSoloMode,
+                                activeTrackColor: AppColors.primary,
+                              ),
+                          ],
+                        ),
+                        if (_soloMode) ...[
+                          const SizedBox(height: AppSpace.s),
+                          Text(
+                            l10n.soloModeInfo,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: AppSpace.m),
                         // Accès à la liste des utilisateurs bloqués (UGC §1.2)
                         InkWell(
@@ -1308,7 +1407,11 @@ if (!allowedExtensions.contains(fileExtension)) {
                                             const SizedBox(width: 8),
                                             GestureDetector(
                                               onTap: () =>
-                                                  NativePaywallService.present(context),
+                                                  NativePaywallService.present(
+                                                context,
+                                                trigger: 'settings_kindle_auto_sync',
+                                                highlightedFeature: Feature.kindleAutoSync,
+                                              ),
                                               child: Container(
                                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                                 decoration: BoxDecoration(
@@ -1474,7 +1577,7 @@ if (!allowedExtensions.contains(fileExtension)) {
                                         if (isPremium) return const SizedBox.shrink();
                                         return GestureDetector(
                                           onTap: () =>
-                                              NativePaywallService.present(context),
+                                              NativePaywallService.present(context, trigger: 'settings_notion_badge'),
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                             decoration: BoxDecoration(

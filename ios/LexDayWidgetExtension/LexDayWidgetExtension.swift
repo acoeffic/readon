@@ -52,7 +52,7 @@ struct Provider: TimelineProvider {
             coverImage: image,
             todayMinutes: defaults?.integer(forKey: "todayMinutes") ?? 0,
             streak: defaults?.integer(forKey: "streak") ?? 0,
-            progressPercent: defaults?.double(forKey: "progressPercent") ?? 0.0
+            progressPercent: defaults?.object(forKey: "progressPercent") as? Double ?? -1.0
         )
     }
 }
@@ -145,7 +145,7 @@ struct SmallWidgetView: View {
                         .frame(height: 3)
                     RoundedRectangle(cornerRadius: 2)
                         .fill(Color.lexstaGreen)
-                        .frame(width: geo.size.width * entry.progressPercent, height: 3)
+                        .frame(width: geo.size.width * max(0, entry.progressPercent), height: 3)
                 }
             }
             .frame(height: 3)
@@ -182,7 +182,7 @@ struct MediumWidgetView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 0) {
-                    Text("EN COURS")
+                    Text(LXL10n.t("w.inProgress"))
                         .font(.system(size: 8, weight: .bold))
                         .foregroundColor(.lexstaGreen.opacity(0.7))
                         .tracking(1.2)
@@ -198,9 +198,11 @@ struct MediumWidgetView: View {
                     .foregroundColor(.lexstaGreen)
                     .lineLimit(1)
                 Spacer(minLength: 0)
-                Text("\(Int(entry.progressPercent * 100))%")
-                    .font(.system(size: 9, weight: .medium))
-                    .foregroundColor(.lexstaGreen)
+                if entry.progressPercent >= 0 {
+                    Text("\(Int(entry.progressPercent * 100))%")
+                        .font(.system(size: 9, weight: .medium))
+                        .foregroundColor(.lexstaGreen)
+                }
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         RoundedRectangle(cornerRadius: 2)
@@ -208,7 +210,7 @@ struct MediumWidgetView: View {
                             .frame(height: 4)
                         RoundedRectangle(cornerRadius: 2)
                             .fill(Color.lexstaGreen)
-                            .frame(width: geo.size.width * entry.progressPercent, height: 4)
+                            .frame(width: geo.size.width * max(0, entry.progressPercent), height: 4)
                     }
                 }
                 .frame(height: 4)
@@ -222,7 +224,7 @@ struct MediumWidgetView: View {
                     Text("\(entry.todayMinutes)")
                         .font(.system(size: 17, weight: .bold, design: .serif))
                         .foregroundColor(.lexstaGreenDark)
-                    Text("min aujourd'hui")
+                    Text(LXL10n.t("w.minToday"))
                         .font(.system(size: 8))
                         .foregroundColor(.lexstaGreen.opacity(0.8))
                         .lineLimit(1)
@@ -235,7 +237,7 @@ struct MediumWidgetView: View {
                     Text("\(entry.streak)")
                         .font(.system(size: 17, weight: .bold, design: .serif))
                         .foregroundColor(.lexstaGreenDark)
-                    Text("jours de flow")
+                    Text(LXL10n.t("w.flowDays"))
                         .font(.system(size: 8))
                         .foregroundColor(.lexstaGreen.opacity(0.8))
                         .lineLimit(1)
@@ -275,7 +277,37 @@ struct LexDayWidget: Widget {
                 .containerBackground(Color.lexstaCream, for: .widget)
         }
         .configurationDisplayName("LexDay")
-        .description("Votre lecture en cours et vos stats du jour.")
+        .description(LXL10n.t("w.desc"))
         .supportedFamilies([.systemSmall, .systemMedium])
     }
+}
+
+
+// MARK: - Localisation native
+/// Textes du widget et de la Live Activity (cible LexDayWidgetExtension).
+/// Langue de l'appareil (fr, en, es, de, it, pt) ; repli sur l'anglais.
+enum LXL10n {
+    private static let supported = ["fr", "en", "es", "de", "it", "pt"]
+
+    static var lang: String {
+        let code = String((Locale.preferredLanguages.first ?? "en").prefix(2))
+        return supported.contains(code) ? code : "en"
+    }
+
+    static func t(_ key: String) -> String {
+        guard let row = table[key] else { return key }
+        return row[lang] ?? row["en"] ?? key
+    }
+
+    private static let table: [String: [String: String]] = [
+        "w.inProgress": ["fr": "EN COURS", "en": "READING", "es": "LEYENDO", "de": "LIEST GERADE", "it": "IN LETTURA", "pt": "LENDO"],
+        "w.minToday": ["fr": "min aujourd'hui", "en": "min today", "es": "min hoy", "de": "Min. heute", "it": "min oggi", "pt": "min hoje"],
+        "w.flowDays": ["fr": "jours de flow", "en": "flow days", "es": "días de flow", "de": "Flow-Tage", "it": "giorni di flow", "pt": "dias de flow"],
+        "w.desc": ["fr": "Votre lecture en cours et vos stats du jour.", "en": "Your current read and today's stats.", "es": "Tu lectura en curso y tus estadísticas del día.", "de": "Dein aktuelles Buch und deine Tagesstatistiken.", "it": "La tua lettura in corso e le statistiche di oggi.", "pt": "Sua leitura atual e as estatísticas de hoje."],
+        "la.reading": ["fr": "Lecture", "en": "Reading", "es": "Lectura", "de": "Lesen", "it": "Lettura", "pt": "Leitura"],
+        "la.pausedCaps": ["fr": "LECTURE EN PAUSE", "en": "READING PAUSED", "es": "LECTURA EN PAUSA", "de": "LESEN PAUSIERT", "it": "LETTURA IN PAUSA", "pt": "LEITURA EM PAUSA"],
+        "la.runningCaps": ["fr": "LECTURE EN COURS", "en": "READING IN PROGRESS", "es": "LECTURA EN CURSO", "de": "LESEN LÄUFT", "it": "LETTURA IN CORSO", "pt": "LEITURA EM ANDAMENTO"],
+        "la.paused": ["fr": "En pause", "en": "Paused", "es": "En pausa", "de": "Pausiert", "it": "In pausa", "pt": "Em pausa"],
+        "la.running": ["fr": "En cours", "en": "In progress", "es": "En curso", "de": "Läuft", "it": "In corso", "pt": "Em andamento"],
+    ]
 }

@@ -30,7 +30,7 @@ struct ReadingLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text("Lecture")
+                        Text(LXL10n.t("la.reading"))
                             .font(.system(size: 10, weight: .bold))
                             .foregroundColor(.lexstaGreen.opacity(0.8))
                             .tracking(1.0)
@@ -91,7 +91,7 @@ struct LockScreenReadingView: View {
                     Image(systemName: context.state.isPaused ? "pause.circle.fill" : "book.fill")
                         .font(.system(size: 10))
                         .foregroundColor(.lexstaGreen)
-                    Text(context.state.isPaused ? "LECTURE EN PAUSE" : "LECTURE EN COURS")
+                    Text(context.state.isPaused ? LXL10n.t("la.pausedCaps") : LXL10n.t("la.runningCaps"))
                         .font(.system(size: 9, weight: .bold))
                         .foregroundColor(.lexstaGreen.opacity(0.85))
                         .tracking(1.1)
@@ -242,7 +242,7 @@ struct PauseResumeButton: View {
             // iOS 16.1–16.4 : pas de boutons interactifs. On affiche juste un indicateur.
             HStack(spacing: 4) {
                 Image(systemName: context.state.isPaused ? "pause.fill" : "book.fill")
-                Text(context.state.isPaused ? "En pause" : "En cours")
+                Text(context.state.isPaused ? LXL10n.t("la.paused") : LXL10n.t("la.running"))
                     .font(.system(size: 11, weight: .semibold))
             }
             .foregroundColor(.lexstaGreen)

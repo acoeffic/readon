@@ -79,13 +79,17 @@ class PushNotificationService {
   /// Retourne `true` si la permission est accordée à l'issue de l'appel.
   /// Ne fait rien (et retourne le statut courant) si la popup a déjà été
   /// présentée par le passé : iOS ne la réaffiche pas.
-  Future<bool> promptPermissionAndRegister() async {
+  ///
+  /// [source] identifie le point d'entrée dans les événements analytics
+  /// (ex. `deferred_unactivated`), pour mesurer d'où viennent les opt-ins.
+  Future<bool> promptPermissionAndRegister({String? source}) async {
     if (kIsWeb) return false;
 
     await _setupListeners();
 
     unawaited(AnalyticsService().track(
       AnalyticsEvent.pushPermissionRequested,
+      properties: {if (source != null) 'source': source},
     ));
 
     // Marqué avant l'appel : la popup est réputée consommée dès qu'on la
@@ -113,7 +117,10 @@ class PushNotificationService {
       granted
           ? AnalyticsEvent.pushPermissionGranted
           : AnalyticsEvent.pushPermissionDenied,
-      properties: {'status': settings.authorizationStatus.name},
+      properties: {
+        'status': settings.authorizationStatus.name,
+        if (source != null) 'source': source,
+      },
     ));
 
     if (!granted) {

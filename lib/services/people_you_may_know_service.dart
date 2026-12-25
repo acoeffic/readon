@@ -6,6 +6,7 @@
 // pour explicabilité côté UI.
 
 import 'package:flutter/foundation.dart';
+import 'package:lexday/utils/device_l10n.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'mutual_friends_service.dart';
@@ -57,13 +58,13 @@ class PymkReason {
   String label() {
     switch (type) {
       case PymkReasonType.mutualFriends:
-        return count == 1 ? '1 ami en commun' : '$count amis en commun';
+        return count == 1 ? deviceL10n().pymkMutualFriendsOne : deviceL10n().pymkMutualFriendsMany(count);
       case PymkReasonType.commonBooks:
-        return count == 1 ? '1 livre en commun' : '$count livres en commun';
+        return count == 1 ? deviceL10n().pymkCommonBooksOne : deviceL10n().pymkCommonBooksMany(count);
       case PymkReasonType.commonGroups:
-        return count == 1 ? 'Membre du même club' : '$count clubs en commun';
+        return count == 1 ? deviceL10n().pymkSameClub : deviceL10n().pymkCommonClubs(count);
       case PymkReasonType.commonGenres:
-        return count == 1 ? 'Même genre préféré' : '$count genres en commun';
+        return count == 1 ? deviceL10n().pymkSameGenre : deviceL10n().pymkCommonGenres(count);
     }
   }
 }

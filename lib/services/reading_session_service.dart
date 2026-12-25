@@ -668,6 +668,11 @@ class ReadingSessionService {
         sessionsCount: completedSessions.length,
         avgPagesPerSession: avgPagesPerSession,
         avgMinutesPerPage: avgMinutesPerPage,
+        lastReadAt: completedSessions
+            .map((s) => s.endTime)
+            .nonNulls
+            .fold<DateTime?>(
+                null, (a, b) => a == null || b.isAfter(a) ? b : a),
       );
     } catch (e) {
       debugPrint('Erreur getBookStats: $e');
@@ -734,6 +739,53 @@ class ReadingSessionService {
       return sessionsList;
     } catch (e) {
       debugPrint('Erreur getSessionsPaginated: $e');
+      return [];
+    }
+  }
+
+  /// Sessions de l'utilisateur dont le début tombe dans [from, to[ (heure
+  /// locale), avec leur livre dans `books` — même forme que
+  /// [getSessionsPaginated]. Sert au calendrier de l'onglet « Mes sessions ».
+  Future<List<Map<String, dynamic>>> getSessionsInRange(
+    DateTime from,
+    DateTime to,
+  ) async {
+    try {
+      final sessions = await _supabase
+          .from('reading_sessions')
+          .select()
+          .eq('user_id', _supabase.auth.currentUser!.id)
+          .gte('start_time', from.toUtc().toIso8601String())
+          .lt('start_time', to.toUtc().toIso8601String())
+          .order('start_time', ascending: false)
+          .limit(500);
+
+      final sessionsList = List<Map<String, dynamic>>.from(sessions as List);
+      if (sessionsList.isEmpty) return [];
+
+      final bookIds = sessionsList
+          .map((s) => int.tryParse(s['book_id'].toString()))
+          .whereType<int>()
+          .toSet()
+          .toList();
+
+      final booksMap = <int, Map<String, dynamic>>{};
+      if (bookIds.isNotEmpty) {
+        final booksResponse =
+            await _supabase.from('books').select().inFilter('id', bookIds);
+        for (final book in (booksResponse as List)) {
+          final bookData = Map<String, dynamic>.from(book);
+          booksMap[bookData['id'] as int] = bookData;
+        }
+      }
+
+      for (final session in sessionsList) {
+        final bookId = int.tryParse(session['book_id'].toString());
+        session['books'] = bookId != null ? booksMap[bookId] : null;
+      }
+      return sessionsList;
+    } catch (e) {
+      debugPrint('Erreur getSessionsInRange: $e');
       return [];
     }
   }

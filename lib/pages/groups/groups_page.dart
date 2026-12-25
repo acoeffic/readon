@@ -64,8 +64,8 @@ class _GroupsPageState extends State<GroupsPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content: Text(e.toString().contains('SocketException')
-                ? 'Connexion instable, réessaie dans un instant.'
-                : 'Erreur: $e')),
+                ? AppLocalizations.of(context).unstableConnectionRetry
+                : AppLocalizations.of(context).errorGeneric(e.toString()))),
       );
     }
   }
@@ -85,8 +85,8 @@ class _GroupsPageState extends State<GroupsPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content: Text(e.toString().contains('SocketException')
-                ? 'Connexion instable, réessaie dans un instant.'
-                : 'Erreur: $e')),
+                ? AppLocalizations.of(context).unstableConnectionRetry
+                : AppLocalizations.of(context).errorGeneric(e.toString()))),
       );
     }
   }
@@ -132,7 +132,7 @@ class _GroupsPageState extends State<GroupsPage> {
           ElevatedButton(
             onPressed: () {
               Navigator.of(context).pop();
-              NativePaywallService.present(context);
+              NativePaywallService.present(context, trigger: 'group_limit');
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,

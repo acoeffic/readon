@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -9,8 +10,10 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 
 import '../features/wrapped/monthly/monthly_wrapped_screen.dart';
 import 'deep_link_service.dart';
+import '../utils/device_l10n.dart';
 import 'first_session_reminder_service.dart';
 import 'notification_permission.dart';
+import 'book_recap_reminder_service.dart';
 import 'series_reminder_service.dart';
 import 'wrapped_banner_service.dart';
 
@@ -29,29 +32,28 @@ class MonthlyNotificationService {
 
   static const int _notificationId = 1001;
   static const String _channelId = 'monthly_wrapped';
-  static const String _channelName = 'Résumé mensuel';
-  static const String _channelDescription =
-      'Notification mensuelle pour consulter ton résumé de lecture';
+  static String get _channelName => deviceL10n().notifChannelMonthly;
+  static String get _channelDescription => deviceL10n().notifChannelMonthlyDesc;
 
   static const String _challengeChannelId = 'challenge_start';
-  static const String _challengeChannelName = 'Début de défi';
-  static const String _challengeChannelDescription =
-      'Notification quand un défi de club commence';
+  static String get _challengeChannelName => deviceL10n().notifChannelChallenge;
+  static String get _challengeChannelDescription =>
+      deviceL10n().notifChannelChallengeDesc;
 
   // Stale session reminder — fired 4h after app goes to background with active session
   static const int _staleSessionNotifId = 2001;
   static const String _staleSessionChannelId = 'session_reminder';
-  static const String _staleSessionChannelName = 'Session en cours';
-  static const String _staleSessionChannelDescription =
-      'Rappel quand une session de lecture est oubliée en arrière-plan';
+  static String get _staleSessionChannelName => deviceL10n().notifChannelStale;
+  static String get _staleSessionChannelDescription =>
+      deviceL10n().notifChannelStaleDesc;
   static const String _staleSessionPayload = 'stale_session';
 
   // Reading reminders — IDs 3000–3006 (one per day of week, Mon=0 → Sun=6)
   static const int _readingReminderBaseId = 3000;
   static const String _readingReminderChannelId = 'reading_reminder';
-  static const String _readingReminderChannelName = 'Rappels de lecture';
-  static const String _readingReminderChannelDescription =
-      'Rappels quotidiens pour lire';
+  static String get _readingReminderChannelName => deviceL10n().notifChannelReading;
+  static String get _readingReminderChannelDescription =>
+      deviceL10n().notifChannelReadingDesc;
 
   bool _initialized = false;
 
@@ -168,10 +170,19 @@ class MonthlyNotificationService {
         nextFirst.month == 1 ? nextFirst.year - 1 : nextFirst.year;
     final payload = '$prevMonth:$prevYear';
 
-    const monthNames = [
-      '', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
-      'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre',
-    ];
+    String monthName;
+    try {
+      // Peut lever si les données de date de la langue ne sont pas encore
+      // initialisées (démarrage) → repli sur l'anglais.
+      monthName = DateFormat.MMMM(
+              Platform.localeName.split(RegExp('[_-]')).first)
+          .format(DateTime(2000, prevMonth))
+          .toLowerCase();
+    } catch (_) {
+      monthName = DateFormat.MMMM('en')
+          .format(DateTime(2000, prevMonth))
+          .toLowerCase();
+    }
 
     final notificationDetails = NotificationDetails(
       android: AndroidNotificationDetails(
@@ -191,8 +202,8 @@ class MonthlyNotificationService {
 
     await _plugin.zonedSchedule(
       _notificationId,
-      'Ton résumé de ${monthNames[prevMonth]} est prêt !',
-      'Découvre tes stats de lecture du mois dernier',
+      deviceL10n().monthlyReadyTitle(monthName),
+      deviceL10n().monthlyReadyBody,
       nextFirst,
       notificationDetails,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
@@ -373,8 +384,8 @@ class MonthlyNotificationService {
       try {
         await _plugin.zonedSchedule(
           notifId,
-          '📚 C\'est l\'heure de lire !',
-          'Prends quelques minutes pour avancer dans ton livre',
+          deviceL10n().readingReminderTitle,
+          deviceL10n().readingReminderBody,
           scheduledDate,
           notificationDetails,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
@@ -493,6 +504,13 @@ class MonthlyNotificationService {
     // ouvre l'écran de reconnexion.
     if (payload == 'kindle_reconnect') {
       DeepLinkService.openRoute('kindle_reconnect');
+      return;
+    }
+
+    // Rappel d'une fiche de fin de livre. À traiter avant le Wrapped, dont le
+    // payload « mois:année » contient lui aussi un « : ».
+    if (BookRecapReminderService.bookIdFromPayload(payload) != null) {
+      DeepLinkService.openRoute(payload);
       return;
     }
 

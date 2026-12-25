@@ -11,6 +11,7 @@ import '../pages/chat/ai_conversations_page.dart';
 import '../pages/profile/profile_page.dart';
 import '../pages/groups/groups_page.dart';
 import '../pages/reading/active_reading_session_page.dart';
+import '../pages/reading/book_recap_page.dart';
 import '../pages/reading/start_reading_session_page_unified.dart';
 import '../models/reading_session.dart';
 import '../models/book.dart';
@@ -24,6 +25,9 @@ import '../widgets/require_account_sheet.dart';
 import '../features/badges/services/anniversary_service.dart';
 import '../features/badges/widgets/anniversary_unlock_overlay.dart';
 import '../pages/notifications/notifications_page.dart';
+import '../services/ai_service.dart';
+import '../services/analytics_service.dart';
+import '../services/book_recap_reminder_service.dart';
 import '../services/books_service.dart';
 import '../services/contacts_service.dart';
 import '../services/deep_link_service.dart';
@@ -251,7 +255,19 @@ class _MainNavigationState extends State<MainNavigation>
       debugPrint('Erreur lecture has_completed_first_session: $e');
       return;
     }
-    if (!firstSessionDone || !mounted) return;
+    if (!mounted) return;
+
+    // Inscrit qui n'a pas (encore) lu : la popup « après la 1re session » ne
+    // viendra jamais pour lui, et c'est justement lui qu'il faut pouvoir
+    // relancer. Diagnostic du 13/12 (PostHog) : 54 des 125 inscrits de
+    // novembre ont vu la popup, 62 des 79 écrans de rappel de l'onboarding ont
+    // été passés sans choisir de moment → ~70 comptes « livre, 0 session »
+    // sans jeton FCM, donc injoignables. On la présente au retour suivant.
+    if (!firstSessionDone) {
+      await _maybeAskPushPermissionForUnactivated();
+      return;
+    }
+    if (!mounted) return;
 
     // Laisse les premiers frames se poser (banners, header).
     await Future.delayed(const Duration(milliseconds: 600));
@@ -273,6 +289,40 @@ class _MainNavigationState extends State<MainNavigation>
     //    qui ne l'ont pas déjà connectée. Sortie de l'onboarding le 15/08 :
     //    proposée ici, une seule fois, plutôt qu'imposée à la 60e seconde.
     await maybeShowKindleConnectSheet(context);
+  }
+
+  /// Délai minimum après la création du compte avant de présenter la popup à
+  /// un inscrit sans première session : on évite de la déclencher dans la
+  /// foulée de l'onboarding, juste après qu'il a choisi « pas de rappel ».
+  static const Duration _unactivatedPushMinAccountAge = Duration(hours: 12);
+
+  /// Retour d'un inscrit qui n'a pas encore terminé de session : présente la
+  /// popup système une seule fois (le drapeau `notification_prompt_shown`
+  /// l'empêche de revenir), au lieu d'attendre une première session qui
+  /// n'arrivera peut-être jamais. Sans effet si la permission a déjà été
+  /// demandée ou accordée, ou si le compte est trop récent.
+  Future<void> _maybeAskPushPermissionForUnactivated() async {
+    try {
+      final createdAtRaw = Supabase.instance.client.auth.currentUser?.createdAt;
+      final createdAt =
+          createdAtRaw == null ? null : DateTime.tryParse(createdAtRaw);
+      // Date inconnue → on ne sollicite rien (même logique que plus haut).
+      if (createdAt == null) return;
+      if (DateTime.now().toUtc().difference(createdAt.toUtc()) <
+          _unactivatedPushMinAccountAge) {
+        return;
+      }
+
+      final push = PushNotificationService();
+      if (!await push.canStillAskPermission() || !mounted) return;
+
+      // Laisse les premiers frames se poser (banners, header).
+      await Future.delayed(const Duration(milliseconds: 600));
+      if (!mounted) return;
+      await push.promptPermissionAndRegister(source: 'deferred_unactivated');
+    } catch (e) {
+      debugPrint('Erreur _maybeAskPushPermissionForUnactivated: $e');
+    }
   }
 
   /// Présente la popup système de notifications si elle ne l'a jamais été.
@@ -312,13 +362,11 @@ class _MainNavigationState extends State<MainNavigation>
     final ctx = _showcaseContext;
     if (ctx == null || !ctx.mounted) return;
 
-    ShowCaseWidget.of(ctx).startShowCase([
-      _feedShowcaseKey,
-      _feedContentShowcaseKey,
-      _museShowcaseKey,
-      _fabShowcaseKey,
-      _profileShowcaseKey,
-    ]);
+    // 05/12/2026 : recentrage « un livre, un timer, c'est tout ». Le tutoriel
+    // ne montre plus que le bouton de lecture (au lieu de 5 bulles sur le fil,
+    // Muse, le profil…). Les autres Showcase restent câblés mais ne sont plus
+    // démarrés.
+    ShowCaseWidget.of(ctx).startShowCase([_fabShowcaseKey]);
   }
 
   void _setupSyncListener() {
@@ -346,10 +394,10 @@ class _MainNavigationState extends State<MainNavigation>
       DeepLinkService.onRoute = null;
     }
     _activeSessionTimer?.cancel();
-    ReadingSessionService.pauseStateVersion
-        .removeListener(_refreshActiveSessionElapsed);
     ReadingSessionService.activeSessionsVersion
         .removeListener(_onActiveSessionsChanged);
+    ReadingSessionService.pauseStateVersion
+        .removeListener(_refreshActiveSessionElapsed);
     WatchSessionDraftService.draftVersion.removeListener(_onWatchDraftSaved);
     KindleAutoSyncService.connectedVersion.removeListener(_onKindleConnected);
     WidgetsBinding.instance.removeObserver(this);
@@ -497,6 +545,10 @@ class _MainNavigationState extends State<MainNavigation>
       await service.reEnrichSuspiciousBooks();
       // One-time Amazon cover backfill (version-gated). Quota-free.
       await service.enrichCoversWithAmazon();
+      // Livres sans nombre de pages (page_count 0/null) : nécessaire au % de
+      // progression (widget, fiche livre). Plafonné et retenté après 7 jours.
+      final filled = await service.enrichMissingPageCounts();
+      if (filled > 0) _updateHomeWidget();
     } catch (_) {}
   }
 
@@ -552,6 +604,11 @@ class _MainNavigationState extends State<MainNavigation>
 
   void _handleDeepLinkRoute(String route) {
     if (!mounted) return;
+    final recapBookId = BookRecapReminderService.bookIdFromPayload(route);
+    if (recapBookId != null) {
+      _openBookRecap(recapBookId);
+      return;
+    }
     switch (route) {
       case 'notifications':
         Navigator.of(context).push(
@@ -566,6 +623,26 @@ class _MainNavigationState extends State<MainNavigation>
             builder: (_) => const KindleLoginPage(source: 'notification'),
           ),
         );
+    }
+  }
+
+  /// Tap sur le rappel d'une fiche de fin de livre. Livre retiré ou fiche
+  /// d'un autre compte : on reste sur le feed.
+  Future<void> _openBookRecap(int bookId) async {
+    try {
+      final sheet = await AiService().getCachedReadingSheet(bookId);
+      if (sheet == null) return;
+      final book = await BooksService().getBookById(bookId);
+      if (!mounted) return;
+      unawaited(
+          AnalyticsService().track(AnalyticsEvent.bookRecapReminderOpened));
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => BookRecapPage(book: book, initialSheet: sheet),
+        ),
+      );
+    } catch (e) {
+      debugPrint('Erreur route book_recap: $e');
     }
   }
 
@@ -609,10 +686,10 @@ class _MainNavigationState extends State<MainNavigation>
             .single();
         final book = Book.fromJson(bookData);
 
-        final elapsed = await _pauseService.effectiveElapsed(session.startTime);
-        if (!mounted) return;
         if (!mounted) return;
 
+        final elapsed = await _pauseService.effectiveElapsed(session.startTime);
+        if (!mounted) return;
         setState(() {
           _activeSession = session;
           _activeSessionBook = book;
@@ -632,14 +709,14 @@ class _MainNavigationState extends State<MainNavigation>
     } catch (e) {
       debugPrint('Erreur _checkActiveSession: $e');
     }
+  }
+
   Future<void> _refreshActiveSessionElapsed() async {
     if (!mounted || _activeSession == null) return;
     final elapsed =
         await _pauseService.effectiveElapsed(_activeSession!.startTime);
     if (!mounted || _activeSession == null) return;
     setState(() => _activeSessionElapsed = elapsed);
-  }
-
   }
 
   void _startActiveSessionTimer() {

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Legal Notice - LexDay</title>
+  <meta name="description" content="Legal Notice for the LexDay app." />
+  <link rel="alternate" hreflang="en-GB" href="https://www.lexday.fr/en/legal-notice.html" />
+  <link rel="alternate" hreflang="fr" href="https://www.lexday.fr/mentions-legales.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..800&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --bg: #FAF3E8;
+      --ink: #191919;
+      --muted: rgba(25,25,25,.62);
+      --line: rgba(25,25,25,.10);
+      --sage: #6B988D;
+      --sageDeep: #517E73;
+      --max: 740px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:"DM Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--ink);
+      background:var(--bg);
+      line-height:1.7;
+      -webkit-font-smoothing:antialiased;
+    }
+    .wrap{width:min(var(--max), calc(100% - 48px));margin:0 auto;padding:60px 0 80px;}
+    h1{font-size:28px;font-weight:700;margin-bottom:8px;color:var(--sageDeep);}
+    .subtitle{font-size:14px;color:var(--muted);margin-bottom:40px;}
+    h2{font-size:20px;font-weight:700;margin-top:36px;margin-bottom:12px;color:var(--sageDeep);}
+    h3{font-size:16px;font-weight:600;margin-top:16px;margin-bottom:8px;color:var(--ink);}
+    p{font-size:15px;color:var(--muted);margin-bottom:12px;}
+    ul{padding-left:20px;margin-bottom:12px;}
+    li{font-size:15px;color:var(--muted);margin-bottom:6px;}
+    a{color:var(--sageDeep);text-decoration:underline;}
+    .back{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);text-decoration:none;margin-bottom:24px;}
+    .back:hover{color:var(--ink);}
+    footer{border-top:1px solid var(--line);padding:24px 0;margin-top:60px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+    footer a{text-decoration:none;color:var(--muted);}
+    footer a:hover{color:var(--ink);}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="/">&larr; Back</a>
+
+    <h1>Legal Notice</h1>
+    <p class="subtitle">Last updated: 13 December 2026</p>
+
+    <h2>App publisher</h2>
+    <ul>
+      <li>Company name: LexDay SAS</li>
+      <li>Legal form: SAS (société par actions simplifiée)</li>
+      <li>Share capital: €1,000</li>
+      <li>Registered office: 60 rue François 1er, 75008 Paris, France</li>
+      <li>Company registration: RCS Paris – 101 652 329</li>
+      <li>Contact email: <a href="mailto:hello@lexday.fr">hello@lexday.fr</a></li>
+    </ul>
+    <h2>Hosting</h2>
+    <p>Website host: Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, United States — <a href="mailto:privacy@vercel.com">privacy@vercel.com</a></p>
+    <p>App data host: Supabase Inc. (data hosted in the European Union, Frankfurt region) — <a href="mailto:support@supabase.io">support@supabase.io</a></p>
+    <p>The full list of providers that process personal data is in our <a href="privacy.html">Privacy Policy</a>.</p>
+    <h2>Intellectual property</h2>
+    <p>The whole LexDay app, including text, graphics, logos, interfaces, features and source code, is protected by intellectual property law.</p>
+    <p>Any reproduction, representation, modification or use, in whole or in part, without prior permission is strictly prohibited.</p>
+    <h2>Personal data</h2>
+    <p>Users' personal data is processed in accordance with applicable law, including the UK GDPR and the GDPR.</p>
+    <p>How we collect and process data is explained in our <a href="privacy.html">Privacy Policy</a>, available in the app.</p>
+    <h2>Liability</h2>
+    <p>We take reasonable care to keep the information published through the LexDay app accurate and up to date. We are not liable for errors, omissions or temporary unavailability of the service, except where liability cannot be excluded by law.</p>
+    <h2>Governing law</h2>
+    <p>This legal notice is governed by French law, without affecting the mandatory consumer-protection rights of the country where you live.</p>
+
+    <!-- TODO (juriste) : si un représentant UK est nommé (art. 27 UK GDPR), l'ajouter ici et dans la section « Data controller ». -->
+
+    <footer>
+      <div>&copy; <span id="y"></span> LexDay</div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;">
+        <a href="/">Home</a><a href="terms.html">Terms of Use</a><a href="privacy.html">Privacy Policy</a>
+        <a href="../mentions-legales.html" hreflang="fr">Français</a>
+      </div>
+    </footer>
+  </div>
+  <script>document.getElementById('y').textContent=new Date().getFullYear();</script>
+</body>
+</html>

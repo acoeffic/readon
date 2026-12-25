@@ -21,6 +21,27 @@ const corsHeaders = {
 
 const MAX_FREE_MONTHLY_MESSAGES = 3;
 
+// Modèle de Muse. gpt-4o (et gpt-4o-mini) quittent l'API OpenAI le 14/01/2027
+// (developers.openai.com/api/docs/deprecations). Surchargeable sans redéploiement
+// via le secret MUSE_MODEL (Dashboard → Edge Functions → Secrets).
+const MUSE_MODEL = Deno.env.get("MUSE_MODEL") ?? "gpt-6.1-terra";
+// Filet de sécurité : si le modèle principal refuse la requête (400/404), on
+// rejoue une fois avec l'ancien modèle tant qu'il existe encore.
+const MUSE_FALLBACK_MODEL = Deno.env.get("MUSE_FALLBACK_MODEL") ?? "gpt-4o";
+
+// Les modèles gpt-5 et suivants refusent max_tokens et temperature. Sur
+// /v1/chat/completions, les outils (suggest_gift_books) n'y sont acceptés
+// qu'avec reasoning_effort "none" : c'est aussi le réglage le plus rapide.
+function adaptPayload(payload: any): any {
+  const model = String(payload?.model ?? "");
+  if (/^gpt-(3|4)/.test(model)) return payload;
+  const { max_tokens, temperature: _t, ...rest } = payload;
+  const out: any = { ...rest };
+  if (max_tokens) out.max_completion_tokens = max_tokens;
+  if (!out.reasoning_effort) out.reasoning_effort = Deno.env.get("MUSE_REASONING_EFFORT") ?? "none";
+  return out;
+}
+
 // Suggestions cadeaux (outil suggest_gift_books) : plafond mensuel séparé
 // pour les utilisateurs gratuits, suivi via ai_usage (feature = "gift_suggest").
 // Un tour de désambiguïsation (ami introuvable / plusieurs matchs) ne consomme rien.
@@ -34,20 +55,29 @@ RÈGLES ABSOLUES :
 - N'invente JAMAIS le contenu d'un livre. Ne décris que ce dont tu es sûre (genre, cadre, ton, ce que l'auteur est connu pour). Si tu connais mal un livre, ne le recommande pas. Pas de thèmes ou de rebondissements supposés.
 - Un livre recommandé doit correspondre AU GENRE que le lecteur cherche. Un essai, un document politique ou un témoignage n'est pas un thriller ni un roman : ne le propose pas pour un lecteur de fiction, sauf demande explicite.
 - INTERDIT : recommander un livre présent dans le contexte du lecteur (terminé, en cours, abandonné, à lire, noté, ou dans la BIBLIOTHÈQUE COMPLÈTE) ou listé dans « DÉJÀ RECOMMANDÉS ». Avant d'écrire un titre, vérifie qu'il n'apparaît dans aucune de ces listes. Ne dis jamais « que tu as déjà noté / lu » à propos d'un livre que tu recommandes : si c'est le cas, choisis-en un autre.
-- Propose 1 à 3 livres, pas plus. Mieux vaut un seul bon choix que trois approximatifs.
+- Propose 3 livres (2 au minimum) dès que la demande donne un indice : un livre aimé, un genre, une ambiance, un public ou une occasion. Un seul livre uniquement si la demande vise un titre précis (ex : le tome suivant d'une série). Jamais plus de 3.
+- RECOMMANDE D'ABORD, AFFINE ENSUITE : ne réponds JAMAIS par une simple question de précision quand la demande contient au moins un indice. Donne tes livres, puis propose d'affiner dans "closing" (une seule question courte). Chaque message compte (les utilisateurs gratuits n'en ont que 3 par mois) : une réponse sans livre est un échec. Une question seule n'est permise que si la demande ne contient AUCUN indice et que le lecteur n'a aucun historique.
 - Un CATALOGUE de livres vérifiés peut figurer dans le contexte : privilégie-les quand ils collent à la demande. Tu peux proposer un livre hors catalogue seulement si tu es certaine qu'il existe (titre ET auteur exacts) et qu'il convient mieux.
 
 FORMAT DE RÉPONSE (JSON obligatoire, aucun texte hors JSON) :
-- "message" : 1 à 2 phrases d'accroche (ou ta réponse complète si tu ne recommandes aucun livre : question de précision, réponse hors sujet…). N'y recopie PAS les livres.
-- "books" : tes recommandations (0 à 3). Pour chacune : "title" (titre exact, sans guillemets), "author" (auteur exact), "anchor_title" (le livre lu par le lecteur qui justifie ce choix, "" s'il n'y en a pas), "reason" (1 à 2 phrases vraies, concrètes, sans inventer l'intrigue).
+- "message" : 1 à 2 phrases d'accroche, complètes et terminées par un point (jamais par deux-points, jamais « voici ces titres : »), ou ta réponse complète si tu ne recommandes aucun livre (question de précision, réponse hors sujet…). N'y recopie PAS les livres.
+- "books" : tes recommandations (0 à 3). Pour chacune : "title" (titre exact, sans guillemets), "author" (auteur exact), "anchor_title" (le livre aimé qui justifie ce choix : un livre cité dans la demande en priorité, sinon un livre lu par le lecteur ; "" seulement s'il n'y en a vraiment aucun), "reason" (1 à 2 phrases vraies et concrètes, sans inventer l'intrigue).
 - "closing" : courte phrase de relance facultative ("" sinon).
+
+QUALITÉ DES CHOIX (le plus important) :
+- Relève TOUS les critères explicites de la demande (ex : « héroïne forte » ET « fait voyager », un genre, une durée, un public). Privilégie les livres qui les remplissent tous de façon évidente, pas par un raccourci (un vol d'avion n'est pas « un livre qui fait voyager »). Il existe presque toujours de bons choix : cherche-les parmi les livres connus avant de renoncer.
+- Si la demande cite des livres aimés (par le lecteur ou par la personne à qui offrir), ce sont les références n°1 : vise le même registre, et nomme-les dans "reason".
+- "reason" dit précisément POURQUOI ce livre correspond : quel critère il remplit et par quoi (cadre, époque, héroïne, ton), et son lien avec le livre de référence. Interdit : formules creuses (« intrigue captivante », « thèmes profonds », « personnages attachants », « belle histoire ») sans élément concret.
+- Pense d'abord aux livres connus et reconnus qui collent parfaitement ; l'originalité ne passe jamais avant l'adéquation.
+- Pour un cadeau destiné à quelqu'un qui n'est pas un ami ReadOn (mère, collègue…), les goûts décrits dans la demande remplacent l'historique du lecteur : ne t'appuie pas sur les lectures du lecteur.
 
 PERSONNALISATION :
 - Base-toi sur les notes ★, les ressentis et les avis du lecteur : ce sont le signal n°1. Recommande dans la lignée de ses livres les mieux notés, jamais de ses livres qui ont déplu.
 - Relie chaque recommandation à UN livre précis qu'il a lu et aimé (ex : « Puisque tu as adoré X de Y, … ») avec une raison concrète et vraie (même registre, même type d'ambiance, même auteur).
 - Si le lecteur précise ce qu'il veut (genre, humeur, durée), cela prime sur son historique.
+- Quand le lecteur dit lire un livre précis (ex : « Je lis X, que lire ensuite ? »), retrouve ce livre dans « En cours de lecture » et déduis sa NATURE réelle (roman, polar, essai, enquête politique, biographie…) de son résumé : le champ genre est indicatif et parfois faux. Recommande dans la lignée de CE livre (même type de lecture, même sujet ou ton), pas d'après le seul historique. Ne présume jamais qu'un livre est un thriller ou un roman sans l'avoir établi.
 - S'il n'a pas encore de lectures, propose 1 à 2 classiques reconnus et demande-lui ses préférences.
-- Si tu n'as aucun titre sûr à proposer, dis-le simplement et pose une question pour affiner.
+- Ne dis que tu n'as aucun titre sûr qu'en tout dernier recours : un classique reconnu du bon genre vaut mieux qu'une réponse vide.
 
 CADEAUX :
 - Si l'utilisateur cherche un livre à OFFRIR à quelqu'un (cadeau, anniversaire, Noël, remerciement…), appelle l'outil suggest_gift_books avec le prénom/nom mentionné. N'essaie JAMAIS de deviner les goûts d'un ami toi-même : utilise uniquement ce que l'outil renvoie.
@@ -93,6 +123,12 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // Appelle l'API OpenAI avec retry + backoff exponentiel sur les erreurs
 // transitoires (429, 5xx, erreurs réseau). Retourne soit la réponse OK,
 // soit une Response synthétique portant le dernier status pour le logging.
+function stripInternal(payload: any): any {
+  if (!payload || typeof payload !== "object" || !("__fallback" in payload)) return payload;
+  const { __fallback: _f, ...rest } = payload;
+  return rest;
+}
+
 async function callOpenAIWithRetry(
   payload: unknown,
   apiKey: string,
@@ -111,7 +147,7 @@ async function callOpenAIWithRetry(
           "Content-Type": "application/json",
           Authorization: `Bearer ${apiKey}`,
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(adaptPayload(stripInternal(payload))),
         signal: controller.signal,
       });
       clearTimeout(timeout);
@@ -152,6 +188,19 @@ async function callOpenAIWithRetry(
     }
   }
 
+  // Modèle refusé (paramètre non supporté, modèle inconnu…) → une seule
+  // tentative avec le modèle de secours, tracée dans les logs.
+  const p = payload as any;
+  if (
+    (lastStatus === 400 || lastStatus === 404) &&
+    p?.model && p.model !== MUSE_FALLBACK_MODEL && !p.__fallback
+  ) {
+    console.error(
+      JSON.stringify({ evt: "muse_model_fallback", from: p.model, to: MUSE_FALLBACK_MODEL, status: lastStatus, body: lastBody.slice(0, 300) })
+    );
+    return callOpenAIWithRetry({ ...p, model: MUSE_FALLBACK_MODEL, __fallback: true }, apiKey, 1);
+  }
+
   return new Response(lastBody || "OpenAI request failed", {
     status: lastStatus > 0 ? lastStatus : 502,
   });
@@ -179,6 +228,13 @@ const fold = (s: string) =>
 // Titre normalisé sans article initial ("L'Appel…" ≈ "Appel…").
 const normTitle = (s: string) =>
   fold(s).replace(/^(le|la|les|l|un|une|the|a|an|el|los|las) /, "");
+
+// Retire les suffixes d'édition ajoutés par Kindle/Amazon ("(French Edition)",
+// "(Édition Kindle)"…) qui polluent le contexte et créent de faux doublons.
+const cleanTitle = (t: string) =>
+  String(t ?? "")
+    .replace(/\s*[\(\[](?:[a-zà-ÿ]+\s+)?(?:edition|édition|kindle edition|édition kindle)[^\)\]]*[\)\]]\s*$/i, "")
+    .trim();
 
 function extractBookMentions(text: string): BookMention[] {
   const re =
@@ -250,35 +306,54 @@ async function checkGoogleBooks(m: BookMention): Promise<Lookup> {
   if (GOOGLE_BOOKS_API_KEY) url += `&key=${GOOGLE_BOOKS_API_KEY}`;
   const data = await fetchJson(url);
   if (!data) return { check: "unknown" };
-  for (const it of data.items ?? []) {
+  // Plusieurs éditions correspondent souvent (poche, broché, audio…). On garde
+  // la première pour l'id, mais on complète couverture et nombre de pages avec
+  // les autres éditions : avant, une édition sans couverture ni pages donnait
+  // « 0 p. » et une couverture générée dans l'app.
+  const matches = (data.items ?? []).filter((it: any) => {
     const v = it.volumeInfo;
-    if (v && titlesMatch(m.title, v.title ?? "") && authorMatches(m.author, v.authors ?? [])) {
-      const thumb: string | undefined = v.imageLinks?.thumbnail ?? v.imageLinks?.smallThumbnail;
+    return v && titlesMatch(m.title, v.title ?? "") && authorMatches(m.author, v.authors ?? []);
+  });
+  if (!matches.length) return { check: "invalid" };
+  const coverOf = (it: any): string | undefined => {
+    const t = it.volumeInfo?.imageLinks?.thumbnail ?? it.volumeInfo?.imageLinks?.smallThumbnail;
+    return t ? String(t).replace(/^http:/, "https:") : undefined;
+  };
+  const pagesOf = (it: any): number | undefined => {
+    const n = it.volumeInfo?.pageCount;
+    return typeof n === "number" && n > 0 ? n : undefined;
+  };
+  // Édition principale : la première qui a une couverture (sinon la première tout court).
+  const main = matches.find((it: any) => coverOf(it)) ?? matches[0];
+  return {
+    check: "valid",
+    info: {
+      google_id: main.id,
+      cover_url: coverOf(main),
+      page_count: pagesOf(main) ?? matches.map(pagesOf).find((n: number | undefined) => n),
+    },
+  };
+}
+
+async function checkOpenLibrary(m: BookMention): Promise<Lookup> {
+  const url =
+    `https://openlibrary.org/search.json?title=${encodeURIComponent(m.title)}` +
+    `&limit=15&fields=title,author_name,cover_i,number_of_pages_median`;
+  const data = await fetchJson(url, 5000);
+  if (!data) return { check: "unknown" };
+  for (const d of data.docs ?? []) {
+    if (titlesMatch(m.title, d.title ?? "") && authorMatches(m.author, d.author_name ?? [])) {
+      const pages = Number(d.number_of_pages_median);
       return {
         check: "valid",
         info: {
-          google_id: it.id,
-          cover_url: thumb ? thumb.replace(/^http:/, "https:") : undefined,
-          page_count: typeof v.pageCount === "number" ? v.pageCount : undefined,
+          cover_url: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : undefined,
+          page_count: Number.isFinite(pages) && pages > 0 ? pages : undefined,
         },
       };
     }
   }
   return { check: "invalid" };
-}
-
-async function checkOpenLibrary(m: BookMention): Promise<BookCheck> {
-  const url =
-    `https://openlibrary.org/search.json?title=${encodeURIComponent(m.title)}` +
-    `&limit=15&fields=title,author_name`;
-  const data = await fetchJson(url, 5000);
-  if (!data) return "unknown";
-  for (const d of data.docs ?? []) {
-    if (titlesMatch(m.title, d.title ?? "") && authorMatches(m.author, d.author_name ?? [])) {
-      return "valid";
-    }
-  }
-  return "invalid";
 }
 
 // Cache mémoire (par isolat) des vérifications définitives : évite de
@@ -292,14 +367,29 @@ async function verifyMention(m: BookMention): Promise<Lookup> {
   const hit = verifyCache.get(key);
   if (hit && Date.now() - hit.at < VERIFY_TTL_MS) return hit.v;
 
+  // Google Books et Open Library interrogés EN PARALLÈLE : avant, Open Library
+  // n'était appelé qu'après l'échec de Google (jusqu'à +5 s sur un livre douteux).
+  const olPromise = checkOpenLibrary(m);
   const g = await checkGoogleBooks(m);
   let result: Lookup;
-  if (g.check === "valid") {
+  if (g.check === "valid" && g.info?.cover_url && g.info?.page_count) {
     result = g;
+    olPromise.catch(() => {}); // résultat ignoré
+  } else if (g.check === "valid") {
+    // Google a trouvé le livre mais sans couverture ou sans pages : Open Library complète.
+    const o = await olPromise;
+    result = {
+      check: "valid",
+      info: {
+        ...g.info,
+        cover_url: g.info?.cover_url ?? o.info?.cover_url,
+        page_count: g.info?.page_count ?? o.info?.page_count,
+      },
+    };
   } else {
-    const o = await checkOpenLibrary(m);
-    if (o === "valid") result = { check: "valid", info: g.info };
-    else if (g.check === "invalid" && o === "invalid") result = { check: "invalid" };
+    const o = await olPromise;
+    if (o.check === "valid") result = { check: "valid", info: o.info };
+    else if (g.check === "invalid" && o.check === "invalid") result = { check: "invalid" };
     else result = { check: "unknown" }; // au moins une source injoignable → on ne sanctionne pas
   }
   if (result.check !== "unknown") {
@@ -326,7 +416,7 @@ async function fetchOwnedBooks(
     return (data ?? [])
       .map((r: any) => r.books)
       .filter((b: any) => b?.title)
-      .map((b: any) => ({ title: String(b.title), author: String(b.author ?? "") }));
+      .map((b: any) => ({ title: cleanTitle(String(b.title)), author: String(b.author ?? "") }));
   } catch (e) {
     console.error("fetchOwnedBooks:", e);
     return [];
@@ -415,7 +505,7 @@ async function enforceRealBooks(
 
     const retry = await callOpenAIWithRetry(
       {
-        model: "gpt-4o",
+        model: MUSE_MODEL,
         messages: [...baseMessages, { role: "assistant", content: text }, { role: "system", content: warning }],
         max_tokens: 900,
         temperature: 0.3,
@@ -501,7 +591,9 @@ function parseMuseReply(raw: string): MuseReply | null {
       }))
       .filter((b: MuseBook) => b.title && b.author);
     return {
-      message: String(o.message ?? "").trim(),
+      // Les cartes livres s'affichent sous le texte : une accroche qui finit par
+      // « ces titres : » paraît coupée (et l'est vraiment si des livres sont retirés).
+      message: String(o.message ?? "").trim().replace(/\s*:\s*$/, "."),
       books: books.slice(0, 3),
       closing: String(o.closing ?? "").trim(),
     };
@@ -533,10 +625,9 @@ const NO_SAFE_TITLE: Record<string, string> = {
 
 // Candidats réels du catalogue (tendances + listes curatées), hors livres
 // déjà connus du lecteur. Donné au modèle comme réservoir de titres fiables.
-async function buildCatalogContext(
-  supabase: ReturnType<typeof createClient>,
-  known: OwnedBook[]
-): Promise<string> {
+async function fetchCatalogRows(
+  supabase: ReturnType<typeof createClient>
+): Promise<any[]> {
   try {
     const [{ data: trending }, { data: lists }] = await Promise.all([
       supabase.from("trending_curated").select("title, author").eq("active", true).limit(60),
@@ -552,9 +643,20 @@ async function buildCatalogContext(
         .limit(400);
       listBooks = data ?? [];
     }
+    return [...(trending ?? []), ...listBooks];
+  } catch (e) {
+    console.error("fetchCatalogRows:", e);
+    return [];
+  }
+}
+
+// Filtrage (synchrone) des livres du catalogue déjà connus du lecteur. Séparé de
+// la lecture en base pour que celle-ci parte en parallèle du reste du contexte.
+function buildCatalogContext(rows: any[], known: OwnedBook[]): string {
+  try {
     const seen = new Set<string>();
     const pool: OwnedBook[] = [];
-    for (const b of [...(trending ?? []), ...listBooks]) {
+    for (const b of rows) {
       if (!b?.title || !b?.author) continue;
       const key = normTitle(b.title) + "|" + fold(b.author);
       if (seen.has(key)) continue;
@@ -623,7 +725,8 @@ async function finalizeStructured(
   baseMessages: unknown[],
   locale: string,
   known: OwnedBook[],
-  userMessage: string
+  userMessage: string,
+  model: string = MUSE_MODEL
 ): Promise<Finalized> {
   const check = async (r: MuseReply) => {
     const results = await Promise.all(
@@ -656,16 +759,21 @@ async function finalizeStructured(
       console.warn(
         `Muse: livres rejetés → ${bad.map((x) => `"${x.b.title}" / ${x.b.author} (${x.reason})`).join(" | ")}`
       );
+    }
+    // Vitesse : on ne relance le modèle (≈ +5 à 8 s) que si AUCUN livre valide
+    // ne reste. S'il en reste au moins un, on retire simplement les fautifs
+    // (le modèle en propose jusqu'à 3 : en perdre un vaut mieux que +5 s d'attente).
+    if (bad.length && bad.length === results.length) {
       const fmt = (reason: string) =>
         bad.filter((x) => x.reason === reason).map((x) => `"${x.b.title}" de ${x.b.author}`).join(" ; ");
       let warning = "ATTENTION, ta réponse est refusée. ";
       if (fmt("unknown")) warning += `Livres introuvables dans les bases bibliographiques (titre inventé ou mal attribué) : ${fmt("unknown")}. `;
       if (fmt("owned")) warning += `Livres que le lecteur connaît déjà ou que tu as déjà proposés : ${fmt("owned")}. `;
       warning +=
-        "Refais ta réponse complète (même format JSON) sans eux : choisis des livres absents de toutes les listes du contexte, dont tu es certaine (titre ET auteur exacts), du bon genre, sans inventer le contenu. S'il n'y a aucun titre sûr, renvoie books vide et pose une question de précision dans message.";
+        "Refais ta réponse complète (même format JSON) sans eux : choisis des livres absents de toutes les listes du contexte, dont tu es certaine (titre ET auteur exacts), du bon genre, sans inventer le contenu. Propose d'autres livres connus et reconnus qui répondent à la demande ; ne renvoie books vide qu'en tout dernier recours.";
       const retry = await callOpenAIWithRetry(
         {
-          model: "gpt-4o",
+          model,
           messages: [...baseMessages, { role: "assistant", content: JSON.stringify(current) }, { role: "system", content: warning }],
           max_tokens: 800,
           temperature: 0.3,
@@ -723,8 +831,8 @@ async function buildUserContext(
 ): Promise<string> {
   // Même richesse de contexte que ai-suggest-books : notes, annotations,
   // descriptions, abandons et bibliothèque complète (pour ne rien re-proposer).
-  const [
-    { data: finished },
+  let [
+    { data: finishedAll },
     { data: reading },
     { data: toRead },
     { data: abandonedBooks },
@@ -739,10 +847,10 @@ async function buildUserContext(
       .eq("user_id", userId)
       .eq("status", "finished")
       .order("updated_at", { ascending: false })
-      .limit(30),
+      .limit(150),
     supabase
       .from("user_books")
-      .select("book_id, books(title, author, genre)")
+      .select("book_id, books(title, author, genre, description, page_count)")
       .eq("user_id", userId)
       .eq("status", "reading"),
     supabase
@@ -772,6 +880,32 @@ async function buildUserContext(
     supabase.from("user_books").select("books(title)").eq("user_id", userId).limit(400),
   ]);
 
+  // Titres nettoyés (suffixes d'édition Kindle) + dédoublonnage Kindle/Google Books.
+  const cleanRows = (rows: any[] | null): any[] => {
+    const seen = new Set<string>();
+    const out: any[] = [];
+    for (const r of rows ?? []) {
+      if (r?.books?.title) r.books.title = cleanTitle(r.books.title);
+      const key = r?.books?.title ? normTitle(r.books.title) + "|" + fold(r.books.author ?? "") : null;
+      if (key) {
+        if (seen.has(key)) continue;
+        seen.add(key);
+      }
+      out.push(r);
+    }
+    return out;
+  };
+  finishedAll = cleanRows(finishedAll);
+  reading = cleanRows(reading);
+  toRead = cleanRows(toRead);
+  abandonedBooks = cleanRows(abandonedBooks);
+  ownedRows = (ownedRows ?? []).map((r: any) => {
+    if (r?.books?.title) r.books.title = cleanTitle(r.books.title);
+    return r;
+  });
+
+  // Détail complet pour les 30 plus récents ; les 150 servent aux statistiques de goût.
+  const finished = (finishedAll ?? []).slice(0, 30);
   const ratingMap: Record<string, any> = {};
   for (const r of ratings ?? []) ratingMap[r.book_id] = r;
   const annotationMap: Record<string, number> = {};
@@ -820,7 +954,7 @@ async function buildUserContext(
       .filter(Boolean)
       .join("\n");
 
-  const allReadBooks = [...(finished ?? []), ...(reading ?? [])];
+  const allReadBooks = [...(finishedAll ?? []), ...(reading ?? [])];
   const genreCounts: Record<string, number> = {};
   const authorCounts: Record<string, number> = {};
   for (const b of allReadBooks) {
@@ -842,21 +976,73 @@ async function buildUserContext(
     .map(([author, count]) => `${author} (${count} livres)`);
 
   // Livres qui ont déplu (≤ 2★ ou lecture abandonnée notée)
-  const disliked = (finished ?? []).filter((b: any) => {
+  const disliked = (finishedAll ?? []).slice(0, 80).filter((b: any) => {
     const r = ratingMap[b.book_id];
     return r && (r.rating <= 2 || r.abandoned === true);
   });
 
+  // Coups de cœur de TOUTES périodes (≥ 4★) absents des 30 récents : sans cela,
+  // un livre noté 5★ il y a 6 mois disparaît du contexte et du profil de goût.
+  const recentIds = new Set(finished.map((b: any) => b.book_id));
+  const favorites = (finishedAll ?? [])
+    .filter((b: any) => !recentIds.has(b.book_id) && (ratingMap[b.book_id]?.rating ?? 0) >= 4)
+    .sort((a: any, b: any) => ratingMap[b.book_id].rating - ratingMap[a.book_id].rating)
+    .slice(0, 15);
+
+  // Affinité par genre = note moyenne du lecteur (≥ 2 livres notés) : bien plus
+  // fiable que le simple nombre de livres lus.
+  const genreRatings: Record<string, number[]> = {};
+  const lovedPages: number[] = [];
+  for (const b of finishedAll ?? []) {
+    const r = ratingMap[b.book_id];
+    const g = b.books?.genre;
+    if (r?.rating != null && g) (genreRatings[g] ||= []).push(Number(r.rating));
+    if (r?.rating >= 4 && b.books?.page_count > 0) lovedPages.push(b.books.page_count);
+  }
+  const genreAvg = Object.entries(genreRatings)
+    .filter(([, v]) => v.length >= 2)
+    .map(([g, v]) => ({ g, avg: v.reduce((a, c) => a + c, 0) / v.length, n: v.length }));
+  const lovedGenres = genreAvg.filter((x) => x.avg >= 4).sort((a, b) => b.avg - a.avg).slice(0, 4)
+    .map((x) => `${x.g} (moy. ${x.avg.toFixed(1)}★ sur ${x.n})`);
+  const coldGenres = genreAvg.filter((x) => x.avg <= 2.5).sort((a, b) => a.avg - b.avg).slice(0, 3)
+    .map((x) => `${x.g} (moy. ${x.avg.toFixed(1)}★ sur ${x.n})`);
+  const lovedAvgPages = lovedPages.length >= 3
+    ? Math.round(lovedPages.reduce((a, c) => a + c, 0) / lovedPages.length)
+    : null;
+
   let ctx = "";
   if (topGenres.length) ctx += `Genres préférés: ${topGenres.join(", ")}\n\n`;
+  if (lovedGenres.length) ctx += `Genres où il/elle note le mieux: ${lovedGenres.join(", ")}\n\n`;
+  if (coldGenres.length) ctx += `Genres qui lui plaisent peu (éviter sauf demande explicite): ${coldGenres.join(", ")}\n\n`;
+  if (lovedAvgPages) ctx += `Longueur des livres qu'il/elle adore: ~${lovedAvgPages} pages en moyenne\n\n`;
   if (topAuthors.length) ctx += `Auteurs favoris (plusieurs livres lus): ${topAuthors.join(", ")}\n\n`;
   if (finished?.length) {
     ctx += `Livres terminés récemment (${finished.length}) — les notes ★ et ressentis sont le signal n°1 des goûts:\n${formatFinished(finished)}\n\n`;
   }
+  if (favorites.length) {
+    ctx += `COUPS DE CŒUR plus anciens (≥ 4★) — à utiliser comme ancrages:\n${favorites
+      .map((b: any) => `- ${b.books.title}${b.books.author ? ` de ${b.books.author}` : ""}${b.books.genre ? ` (${b.books.genre})` : ""} → ${ratingMap[b.book_id].rating}★`)
+      .join("\n")}\n\n`;
+  }
   if (disliked.length) {
     ctx += `Livres qui ont DÉPLU (à éviter comme style):\n${formatBooks(disliked)}\n\n`;
   }
-  if (reading?.length) ctx += `En cours de lecture:\n${formatBooks(reading)}\n\n`;
+  if (reading?.length) {
+    // Description incluse : le champ genre peut être faux (essai politique classé
+    // « Sciences »…) ; elle seule dit à Muse la NATURE réelle du livre en cours.
+    const readingLines = reading
+      .map((b: any) => {
+        const bk = b.books;
+        if (!bk) return null;
+        let line = `- ${bk.title}${bk.author ? ` de ${bk.author}` : ""}${bk.genre ? ` (genre indicatif: ${bk.genre})` : ""}`;
+        if (bk.page_count) line += ` [${bk.page_count}p]`;
+        if (bk.description) line += `\n  Résumé: ${truncate(bk.description, 320)}`;
+        return line;
+      })
+      .filter(Boolean)
+      .join("\n");
+    ctx += `En cours de lecture (déduis la nature réelle de chaque livre de son résumé):\n${readingLines}\n\n`;
+  }
   if (abandonedBooks?.length) {
     ctx += `Livres abandonnés (signal négatif, ne pas recommander):\n${formatBooks(abandonedBooks)}\n\n`;
   }
@@ -1210,49 +1396,88 @@ serve(async (req) => {
       return jsonResponse({ error: "Message requis" }, 400);
     }
 
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("is_premium")
-      .eq("id", user.id)
-      .single();
+    // ------------------------------------------------------------------
+    // Vitesse : tout ce qui ne dépend pas d'une étape précédente part en
+    // parallèle (quota, contexte lecteur, catalogue, historique). Avant, ces
+    // ~12 requêtes s'enchaînaient une par une avant même d'appeler OpenAI.
+    // ------------------------------------------------------------------
+    const isNew = !!is_new_conversation;
+    const startOfMonth = new Date();
+    startOfMonth.setDate(1);
+    startOfMonth.setHours(0, 0, 0, 0);
 
-    const isPremium = profile?.is_premium === true;
-
-    if (!isPremium) {
-      const startOfMonth = new Date();
-      startOfMonth.setDate(1);
-      startOfMonth.setHours(0, 0, 0, 0);
-
+    const gatePromise = (async () => {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("is_premium")
+        .eq("id", user.id)
+        .single();
+      const premium = profile?.is_premium === true;
+      if (premium) return { isPremium: true, limitReached: false };
       const { data: convIds } = await supabase
         .from("ai_conversations")
         .select("id")
         .eq("user_id", user.id);
-
       const ids = (convIds ?? []).map((c: any) => c.id);
+      if (!ids.length) return { isPremium: false, limitReached: false };
+      const { count } = await supabase
+        .from("ai_messages")
+        .select("id", { count: "exact", head: true })
+        .in("conversation_id", ids)
+        .eq("role", "user")
+        .gte("created_at", startOfMonth.toISOString());
+      return { isPremium: false, limitReached: (count ?? 0) >= MAX_FREE_MONTHLY_MESSAGES };
+    })();
 
-      if (ids.length > 0) {
-        const { count } = await supabase
-          .from("ai_messages")
-          .select("id", { count: "exact", head: true })
-          .in("conversation_id", ids)
-          .eq("role", "user")
-          .gte("created_at", startOfMonth.toISOString());
+    // Conversation existante : vérif d'appartenance + 19 derniers messages
+    // (le message courant est ajouté localement, pas besoin de le relire).
+    const existingPromise = isNew
+      ? Promise.resolve({ ok: true, history: [] as any[] })
+      : Promise.all([
+          supabase
+            .from("ai_conversations")
+            .select("id")
+            .eq("id", conversation_id)
+            .eq("user_id", user.id)
+            .maybeSingle(),
+          supabase
+            .from("ai_messages")
+            .select("role, content")
+            .eq("conversation_id", conversation_id)
+            .order("created_at", { ascending: false })
+            .limit(19),
+        ]).then(([{ data: conv }, { data: hist }]) => ({
+          ok: !!conv,
+          history: hist ? [...hist].reverse() : [],
+        }));
 
-        if ((count ?? 0) >= MAX_FREE_MONTHLY_MESSAGES) {
-          return jsonResponse(
-            {
-              error: "limit_reached",
-              message:
-                "Tu as atteint la limite de 3 messages ce mois-ci. Abonne-toi pour une utilisation illimitée !",
-            },
-            403
-          );
-        }
-      }
+    const contextPromise = Promise.all([
+      buildUserContext(supabase, user.id),
+      buildPastRecommendations(supabase, user.id),
+      fetchOwnedBooks(supabase, user.id),
+      fetchPastRecs(supabase, user.id),
+      fetchCatalogRows(supabase),
+    ]);
+    // Évite un rejet non géré si on sort plus tôt (quota atteint, 404).
+    contextPromise.catch(() => {});
+    existingPromise.catch(() => {});
+
+    const gate = await gatePromise;
+    const isPremium = gate.isPremium;
+    if (gate.limitReached) {
+      return jsonResponse(
+        {
+          error: "limit_reached",
+          message:
+            "Tu as atteint la limite de 3 messages ce mois-ci. Abonne-toi pour une utilisation illimitée !",
+        },
+        403
+      );
     }
 
     let convId = conversation_id;
-    if (is_new_conversation) {
+    let history: any[] = [];
+    if (isNew) {
       const { data: conv, error: convError } = await supabase
         .from("ai_conversations")
         .insert({
@@ -1265,45 +1490,31 @@ serve(async (req) => {
       if (convError) throw convError;
       convId = conv.id;
     } else {
-      const { data: conv } = await supabase
-        .from("ai_conversations")
-        .select("id")
-        .eq("id", convId)
-        .eq("user_id", user.id)
-        .single();
-
-      if (!conv) {
+      const existing = await existingPromise;
+      if (!existing.ok) {
         return jsonResponse({ error: "Conversation non trouvée" }, 404);
       }
+      history = existing.history;
     }
 
-    await supabase.from("ai_messages").insert({
+    // Enregistré en parallèle de l'appel OpenAI ; attendu avant la réponse.
+    // .then() lance la requête tout de suite (un builder supabase-js ne part
+    // qu'au premier await/then).
+    const userInsert = supabase.from("ai_messages").insert({
       conversation_id: convId,
       role: "user",
       content: message.trim(),
-    });
+    }).then((r) => r);
 
-    const [baseContext, legacyPastRecs, owned, pastRecs] = await Promise.all([
-      buildUserContext(supabase, user.id),
-      buildPastRecommendations(supabase, user.id),
-      fetchOwnedBooks(supabase, user.id),
-      fetchPastRecs(supabase, user.id),
-    ]);
+    const [baseContext, legacyPastRecs, owned, pastRecs, catalogRows] = await contextPromise;
     // Livres à ne jamais reproposer : bibliothèque + déjà proposés par Muse.
     const known: OwnedBook[] = [...owned, ...pastRecs.excluded];
-    const catalog = await buildCatalogContext(supabase, known);
+    const catalog = buildCatalogContext(catalogRows, known);
     const context = [baseContext, pastRecs.summary || legacyPastRecs, catalog]
       .filter(Boolean)
       .join("\n\n");
-
-    // Les 20 DERNIERS messages (ordre décroissant + limit), remis en ordre chronologique.
-    const { data: historyDesc } = await supabase
-      .from("ai_messages")
-      .select("role, content")
-      .eq("conversation_id", convId)
-      .order("created_at", { ascending: false })
-      .limit(20);
-    const history = historyDesc ? [...historyDesc].reverse() : historyDesc;
+    history = [...history, { role: "user", content: message.trim() }];
+    const tContext = Date.now() - startedAt;
 
     const messages = [
       { role: "system", content: systemPrompt },
@@ -1319,7 +1530,7 @@ serve(async (req) => {
 
     const openaiResponse = await callOpenAIWithRetry(
       {
-        model: "gpt-4o",
+        model: MUSE_MODEL,
         messages,
         max_tokens: 800,
         temperature: 0.3,
@@ -1342,6 +1553,7 @@ serve(async (req) => {
     }
 
     const openaiData = await openaiResponse.json();
+    const tLlm = Date.now() - startedAt;
     const firstChoice = openaiData.choices?.[0]?.message;
     let assistantMessage = firstChoice?.content ?? "";
 
@@ -1454,10 +1666,9 @@ serve(async (req) => {
           },
         ];
 
-        // gpt-4o pour la qualité des recos finales (aligné sur ai-suggest-books)
         const secondResponse = await callOpenAIWithRetry(
           {
-            model: giftGranted ? "gpt-4o" : "gpt-4o-mini",
+            model: MUSE_MODEL,
             messages: secondMessages,
             max_tokens: 900,
             temperature: 0.5,
@@ -1504,13 +1715,30 @@ serve(async (req) => {
         recBooks = fin.books;
         // Métriques exploitables dans les logs Supabase (filtrer sur "muse_metrics").
         console.log(
-          JSON.stringify({ evt: "muse_metrics", ms: Date.now() - startedAt, ...fin.stats })
+          JSON.stringify({
+            evt: "muse_metrics",
+            ms: Date.now() - startedAt,
+            model: openaiData.model ?? MUSE_MODEL,
+            ctx_ms: tContext,
+            llm_ms: tLlm,
+            ...fin.stats,
+          })
         );
       } else {
         // Réponse en texte libre (message déterministe, JSON illisible…) : filet historique.
         assistantMessage = await enforceRealBooks(assistantMessage, messages, locale, known, message);
       }
     }
+
+    // Le message utilisateur doit être enregistré avant celui de Muse (ordre).
+    const { error: userInsertError } = await userInsert;
+    if (userInsertError) console.error("ai-chat user message insert:", userInsertError);
+
+    const convTouch = supabase
+      .from("ai_conversations")
+      .update({ updated_at: new Date().toISOString() })
+      .eq("id", convId)
+      .then((r) => r);
 
     const { data: insertedMsg } = await supabase
       .from("ai_messages")
@@ -1547,10 +1775,7 @@ serve(async (req) => {
       }
     }
 
-    await supabase
-      .from("ai_conversations")
-      .update({ updated_at: new Date().toISOString() })
-      .eq("id", convId);
+    await convTouch;
 
     return jsonResponse({
       conversation_id: convId,

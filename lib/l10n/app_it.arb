@@ -1171,6 +1171,8 @@
   "statsPageHeading": "Statistiche di lettura",
   "statsPageComingSoon": "Funzionalità in arrivo",
   "allBadgesPageTitle": "I miei badge",
+  "badgesFilterAll": "Tutti",
+  "badgeUnlockWhy": "Perché l'hai ottenuto",
   "peopleYouMayKnowPageTitle": "Da scoprire",
   "addBookPageTitle": "Aggiungi un libro",
   "addBookSearchHeading": "Ricerca su Google Libri",
@@ -1445,6 +1447,14 @@
   "onboardingReminderTomorrowMorning": "Domani mattina · 8:00",
   "onboardingReminderTomorrowEvening": "Domani sera · 21:00",
   "onboardingReminderNone": "Senza promemoria",
+  "onboardingBookInHandQuestion": "Hai il tuo libro a portata di mano?",
+  "onboardingBookInHandHint": "Bastano 5 minuti per iniziare. Altrimenti te lo ricordiamo al momento giusto.",
+  "onboardingBookInHandYes": "Sì, leggo 5 minuti",
+  "onboardingBookInHandNo": "No, ricordamelo ({slot})",
+  "onboardingRemindMeAt": "Ricordamelo: {slot}",
+  "firstSessionRetryTitle": "Non hai il libro a portata di mano?",
+  "firstSessionRetryBody": "Nessun problema. Scegli quando leggerai e te lo ricorderemo.",
+  "firstSessionRetryNotifBody": "5 minuti di lettura? Il tuo libro ti aspetta.",
   "onboardingReminderNotifTitle": "È ora di leggere 📖",
   "onboardingReminderNotifBody": "5 minuti con «{title}»? Il tuo libro ti aspetta.",
   "firstSessionGoalTitle": "Fissa un piccolo obiettivo",
@@ -1513,7 +1523,7 @@
   "ffDescCustomLists": "Crea le tue liste di lettura personalizzate",
   "ffDescAiChat": "Chatta con Muse per ricevere consigli di lettura personalizzati",
   "ffDescAiSummary": "Riassumi i tuoi passaggi annotati con un tocco grazie all'IA",
-  "ffDescReadingSheet": "Genera una scheda di lettura strutturata a partire da tutte le tue annotazioni",
+  "ffDescReadingSheet": "Una scheda per ogni libro finito, da 3 domande o dai tuoi passaggi",
   "ffFreeBasic": "Di base",
   "ffFreeLocked": "Bloccati",
   "ffFreeAiChat": "3 msg/mese",
@@ -1533,6 +1543,12 @@
   "ffPremFreezeHistory": "Freeze + cronologia",
   "ffPremAdvancedReactions": "Emoji personalizzate",
   "ffPremReadingSheet": "Illimitata",
+  "ffTitleShelfScan": "Scansione dello scaffale",
+  "ffDescShelfScan": "Fotografa i tuoi scaffali per riempire la tua libreria",
+  "ffFreeShelfScan": "2/mese",
+  "ffPremShelfScan": "60/mese",
+  "kindlePremiumOffer": "Il tuo Kindle è collegato. Con Premium si sincronizza da solo a ogni apertura dell'app.",
+  "shelfScanLastFree": "Era la tua ultima scansione gratuita del mese. Con Premium puoi scansionare fino a 60 scaffali al mese.",
   "priceSlashYear": "{price}/anno",
   "priceSlashMonth": "{price}/mese",
   "listSuggestionSummer": "Da leggere quest'estate",
@@ -1651,6 +1667,1198 @@
   "bookSeriesReminderBody": "Pronto per il volume {n} di {name}?",
   "bookSeriesInvalidVolume": "Numero di volume non valido",
   "bookSeriesNameRequired": "Dai un nome alla serie",
+  "readingCalendarTitle": "Calendario di lettura",
+  "readingCalendarEntrySubtitle": "Il tuo mese in copertine",
+  "readingCalendarToday": "Oggi",
+  "readingCalendarDaysRead": "{count, plural, =1{1 giorno letto} other{{count} giorni letti}}",
+  "readingCalendarBooksCount": "{count, plural, =1{1 libro} other{{count} libri}}",
+  "readingCalendarPages": "{count, plural, =1{1 pagina} other{{count} pagine}}",
+  "readingCalendarShelfTitle": "Lo scaffale del mese",
+  "readingCalendarEmptyMonth": "Nessuna lettura questo mese",
+  "readingCalendarLoadError": "Impossibile caricare il calendario",
+  "soloMode": "🧘 Modalità solo",
+  "soloModeOn": "Leggi per te: non viene pubblicato nulla",
+  "soloModeOff": "Le tue letture possono comparire nel feed dei tuoi amici",
+  "soloModeInfo": "Il tuo profilo resta privato, non compari nella ricerca né nei suggerimenti, e le tue letture non vengono più pubblicate nel feed. La tua serie e le tue statistiche restano invariate. I tuoi amici attuali mantengono l'accesso alle tue statistiche.",
+  "soloModeEnabledSnack": "Modalità solo attivata.",
+  "soloModeDisabledSnack": "Modalità solo disattivata. Il tuo profilo resta privato: puoi cambiarlo nelle impostazioni.",
+  "badgeCatReadingTime": "Tempo di lettura",
+  "badgeCatHabit": "Abitudine di lettura",
+  "badgeCatGoals": "Obiettivi",
+  "badgeCatSocial": "Social",
+  "badgeCatGenres": "Esplorazione e generi",
+  "badgeCatEngagement": "Coinvolgimento",
+  "badgeCatAnimated": "Badge animati",
+  "badgeCatSecret": "Badge segreti",
+  "badgeCatStyle": "Stile e personalità",
+  "badgeCatMonthly": "Sfide mensili",
+  "badgeCatYearly": "Anno e riepilogo",
+  "badgeCatAnniversary": "Anniversario",
+  "badgeCatAnnualBooks": "Libri dell'anno",
+  "badgeCatOccasion": "Occasioni speciali",
+  "badgesHelpTitle": "Come funziona?",
+  "badgesHelpRead": "Leggi libri e completa le sessioni per sbloccare i badge",
+  "badgesHelpLocked": "I badge bloccati mostrano i tuoi progressi",
+  "badgesHelpPremium": "I badge Premium sono esclusivi per gli abbonati",
+  "badgesHelpSecret": "I badge segreti hanno condizioni nascoste",
+  "badgesUnlockedCount": "{count} badge sbloccati",
+  "@badgesUnlockedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badgesOutOfTotal": " su {total}",
+  "@badgesOutOfTotal": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "badgesPremiumTeaserTitle": "Sblocca badge esclusivi",
+  "badgesPremiumTeaserSubtitle": "Badge Premium + sfide segrete",
+  "seePremium": "Scopri Premium",
+  "badgesFilterUnlocked": "Sbloccati",
+  "badgesEmptyUnlocked": "Nessun badge sbloccato per ora.\nContinua a leggere per sbloccarne!",
+  "badgesEmptyAllUnlocked": "Tutti i badge sono sbloccati.\nComplimenti!",
+  "badgesEmptyNone": "Nessun badge disponibile.",
+  "badgeSecretHint": "Condizione nascosta... Continua a leggere per scoprirla!",
+  "badgeUnlockedLabel": "Sbloccato",
+  "badgeUnlockedOn": "Il {date}",
+  "@badgeUnlockedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeUpgradeToUnlock": "Passa a Premium per sbloccarlo",
+  "pagesPerSessionValue": "{count} pagine/sessione",
+  "@pagesPerSessionValue": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "secPerPageValue": "{count} sec/pagina",
+  "@secPerPageValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minPerPageValue": "{count} min/pagina",
+  "@minPerPageValue": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "timeAgoWeeks": "{weeks} sett. fa",
+  "@timeAgoWeeks": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "activityBookFinished": "ha finito un libro",
+  "activityPreviousBookAdded": "ha aggiunto un libro già letto",
+  "activityReadOnePage": "ha letto 1 pagina",
+  "activityReadPages": "ha letto {count} pagine",
+  "@activityReadPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activitySessionFinished": "ha concluso una sessione di lettura",
+  "shareDefaultBook": "un libro",
+  "shareByAuthor": " di {author}",
+  "@shareByAuthor": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "shareFinishedText": "Ho appena finito \"{title}\"{author}! 📚✨\n\n#Lettura #LexDay\n{url}",
+  "@shareFinishedText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "author": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "shareReadPagesPrefix": "{count} pagine di ",
+  "@shareReadPagesPrefix": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareReadText": "Ho appena letto {pages}\"{title}\"{author} 📖\n\n#Lettura #LexDay\n{url}",
+  "@shareReadText": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      },
+      "author": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "friendDefaultName": "Un amico",
+  "previousReadTitle": "Lettura precedente",
+  "previousReadAddedToLibrary": "· aggiunta alla libreria",
+  "sessionDetailsTitle": "Dettagli della sessione",
+  "shareAchievement": "Condividi questo traguardo",
+  "dateAtTime": "{date} alle {time}",
+  "@dateAtTime": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "moreRewardsOne": "+1 altro premio sbloccato — lo trovi nel tuo profilo",
+  "moreRewardsMany": "+{count} altri premi sbloccati — li trovi nel tuo profilo",
+  "@moreRewardsMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "thisBookFallback": "questo libro",
+  "museFinishedPrompt": "Ho appena finito \"{title}\"{author}. Cosa mi consiglieresti di leggere dopo?",
+  "@museFinishedPrompt": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "startedAtPageDuration": "Iniziata a pagina {page} · {duration}",
+  "@startedAtPageDuration": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "iFinishedTheBook": "Ho finito il libro",
+  "congratsExclaim": "Complimenti!",
+  "consecutiveDaysOne": "{days} giorno consecutivo!",
+  "@consecutiveDaysOne": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "consecutiveDaysMany": "{days} giorni consecutivi!",
+  "@consecutiveDaysMany": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "statsKpiStreak": "SERIE",
+  "statsKpiFinished": "FINITI",
+  "statsKpiReading": "LETTURA",
+  "statsKpiPace": "RITMO",
+  "statsUnitDay": "g",
+  "statsUnitBook": "libro",
+  "statsUnitBooks": "libri",
+  "statsUnitPagesPerSession": "p./sessione",
+  "statsAuthorsHeadlineOne": "Un autore ti accompagna",
+  "statsAuthorsHeadlineTwo": "Due autori ti accompagnano",
+  "statsAuthorsHeadlineThree": "Tre autori ti accompagnano",
+  "statsEyebrowPagesPerMonth": "PAGINE AL MESE",
+  "statsEyebrowCurrentRhythm": "RITMO — LIBRO IN CORSO",
+  "statsEyebrowGenres": "DISTRIBUZIONE DEI GENERI",
+  "statsEyebrowWhen": "QUANDO LEGGI?",
+  "statsHeadlineWeeklySlots": "I tuoi appuntamenti preferiti della settimana",
+  "statsEyebrowAuthors": "I TUOI AUTORI",
+  "statsBooksReadOne": "{count} libro letto",
+  "@statsBooksReadOne": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsBooksReadMany": "{count} libri letti",
+  "@statsBooksReadMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detailsTitle": "Dettagli",
+  "goalsQtyTitle": "Obiettivo di quantità",
+  "goalsQtySubtitle": "Quanti libri vuoi leggere quest'anno?",
+  "goalsRegTitle": "Obiettivi di regolarità",
+  "goalsRegSubtitle": "La costanza è la chiave. Scegli ciò che ti motiva.",
+  "goalsQualTitle": "Obiettivi di qualità",
+  "goalsQualSubtitle": "Dai un'intenzione alle tue letture.",
+  "goalsPreset6": "6 libri all'anno",
+  "goalsPresetSoft": "Leggero / principiante",
+  "goalsBooksPerYear": "{count} libri/anno",
+  "@goalsBooksPerYear": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalsPresetMonthly1": "1 libro al mese",
+  "goalsPresetMonthly2": "2 libri al mese",
+  "goalsPresetWeekly": "1 libro a settimana",
+  "goalsTimeMinPerDay": "~{minutes} min/giorno",
+  "@goalsTimeMinPerDay": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "goalsTimeHourPerDay": "~1 h/giorno",
+  "goalsDaysPerWeekHeader": "Giorni di lettura a settimana",
+  "goalsDaysCount": "{count} giorni",
+  "@goalsDaysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalsFlowHeader": "Mantenere un flow di",
+  "goalsMinutesHeader": "Minuti di lettura al giorno",
+  "goalsMinutesCount": "{count} min",
+  "@goalsMinutesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalsSummaryDaysPerWeek": "Leggere {count} giorni/settimana",
+  "@goalsSummaryDaysPerWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalsSummaryFlow": "Flow di {count} giorni",
+  "@goalsSummaryFlow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalsSummaryMinutes": "{count} min/giorno",
+  "@goalsSummaryMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalNonfiction": "Libri di saggistica",
+  "goalFiction": "Romanzi",
+  "goalFinishStarted": "Finire i libri iniziati",
+  "goalDifferentGenres": "Esplorare generi diversi",
+  "readingSessionTitle": "Sessione di lettura",
+  "readingInProgressEllipsis": "Lettura in corso...",
+  "startAReading": "Inizia una lettura",
+  "myReadingSheet": "La mia scheda di lettura",
+  "aiAnalyzingAnnotations": "L'IA sta analizzando le tue {count} annotazioni...",
+  "@aiAnalyzingAnnotations": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetMainThemes": "Temi principali",
+  "sheetThoughtProgression": "Evoluzione del pensiero",
+  "sheetPersonalSynthesis": "Sintesi personale",
+  "deleteAnnotationQuestion": "Eliminare questa annotazione?",
+  "fasterThanAverage": "+{percent}% più veloce",
+  "@fasterThanAverage": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "slowerThanAverage": "{percent}% più lento",
+  "@slowerThanAverage": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "pageAbbrev": "p.{page}",
+  "@pageAbbrev": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionShareText": "Ho appena letto {pages} pagine di \"{title}\"{author} in {duration}! 📚\n\n#LexDay #Lettura\n{url}",
+  "@sessionShareText": {
+    "placeholders": {
+      "pages": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      },
+      "author": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "groupCommentFallback": "ha lasciato un commento",
+  "flowAutoProtectPremium": "Il tuo flow sarà protetto automaticamente, oppure usa il freeze manuale.",
+  "flowAutoProtectFree": "Il tuo flow sarà protetto automaticamente se oggi non leggi.",
+  "flowLimitReachedPremium": "Limite di giorni consecutivi raggiunto. Leggi oggi per proteggere il tuo flow!",
+  "flowLimitReachedFree": "Auto-freeze esauriti questo mese. Leggi oggi per proteggere il tuo flow!",
+  "flowFreezeInfoPremium": "Il tuo flow è protetto automaticamente se non leggi. Max {max} giorni consecutivi senza leggere.",
+  "@flowFreezeInfoPremium": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "flowFreezeInfoFree": "2 auto-freeze/mese. Max {max} giorno/i consecutivo/i senza leggere.",
+  "@flowFreezeInfoFree": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "notifChannelMonthly": "Riepilogo mensile",
+  "notifChannelMonthlyDesc": "Notifica mensile per consultare il tuo riepilogo di lettura",
+  "notifChannelChallenge": "Inizio sfida",
+  "notifChannelChallengeDesc": "Notifica quando inizia una sfida del club",
+  "notifChannelStale": "Sessione in corso",
+  "notifChannelStaleDesc": "Promemoria quando una sessione di lettura resta aperta in background",
+  "notifChannelReading": "Promemoria di lettura",
+  "notifChannelReadingDesc": "Promemoria giornalieri per leggere",
+  "monthlyReadyTitle": "Il tuo riepilogo di {month} è pronto!",
+  "@monthlyReadyTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyReadyBody": "Scopri le tue statistiche di lettura del mese scorso",
+  "readingReminderTitle": "📚 È l'ora di leggere!",
+  "readingReminderBody": "Prenditi qualche minuto per avanzare nel tuo libro",
+  "goalLabelBooksPerYear": "Libri all'anno",
+  "goalLabelDaysPerWeek": "Giorni di lettura / settimana",
+  "goalLabelStreakTarget": "Flow obiettivo",
+  "goalLabelMinutesPerDay": "Minuti di lettura / giorno",
+  "goalLabelDifferentGenres": "Generi diversi",
+  "goalUnitBooks": "{count} libri",
+  "@goalUnitBooks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalUnitDaysPerWeek": "{count} giorni/sett.",
+  "@goalUnitDaysPerWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalUnitNovels": "{count} romanzi",
+  "@goalUnitNovels": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalUnitGenres": "{count} generi",
+  "@goalUnitGenres": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalUnitAll": "Tutti",
+  "suggReasonFriendReads": "{name} sta leggendo questo libro",
+  "@suggReasonFriendReads": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "suggReasonFriendsReading": "{count} dei tuoi amici stanno leggendo questo libro",
+  "@suggReasonFriendsReading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "suggReasonPopularFriends": "Popolare tra i tuoi amici",
+  "suggReasonSameAuthor": "Dello stesso autore del tuo ultimo libro",
+  "suggReasonLiked": "Suggerito perché ti è piaciuto \"{title}\"",
+  "@suggReasonLiked": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "suggReasonUsersAdded": "{count} lettori hanno aggiunto questo libro",
+  "@suggReasonUsersAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "suggReasonGenre": "Perché ti piace il genere {genre}",
+  "@suggReasonGenre": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "suggReasonAI": "Consigliato dall'IA",
+  "wrpFinalSummary": "Un anno eccezionale.\n{books} libri. {hours} ore. {sessions} sessioni.",
+  "@wrpFinalSummary": {
+    "placeholders": {
+      "books": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      },
+      "sessions": {
+        "type": "int"
+      }
+    }
+  },
+  "wrpLabelFlow": "flow",
+  "wrpShareMyWrapped": "Condividi il mio Wrapped {year}",
+  "@wrpShareMyWrapped": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "wrpShareText": "Il mio Wrapped {year} su LexDay:\n{time} di lettura\n{books} libri finiti\n{flow} giorni di flow!\nTop {rank}% dei lettori",
+  "@wrpShareText": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      },
+      "books": {
+        "type": "int"
+      },
+      "flow": {
+        "type": "int"
+      },
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "wrpCopied": "Copiato negli appunti!",
+  "wrpBravo": "Bravo {name}",
+  "@wrpBravo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wrpReaderProfile": "Il tuo profilo di lettore",
+  "wrpNightPeak": "{percent}% delle tue sessioni dopo le 21\nLa tua ora di punta: {hour}",
+  "@wrpNightPeak": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "wrpActiveDays": "Giorni attivi",
+  "wrpOutOf365": "su 365",
+  "wrpBestFlow": "Miglior flow",
+  "wrpSessionRecord": "Record sessione",
+  "wrpSessionsLabel": "Sessioni",
+  "wrpAvgMinutes": "{minutes} min in media",
+  "@wrpAvgMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "wrpAmongCommunity": "Nella community di LexDay",
+  "wrpMostDevoted": "dei lettori più assidui",
+  "wrpMetricReadingTime": "Tempo di lettura",
+  "wrpMetricBooksFinished": "Libri finiti",
+  "wrpMetricLongestFlow": "Flow più lungo",
+  "wrpMetricNightSessions": "Sessioni notturne",
+  "wrpHumanizedHours": "Ovvero {hours} ore di pura lettura",
+  "@wrpHumanizedHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "wrpHumanizedDays": "Ovvero {days} giorni e {hours} ore di pura lettura",
+  "@wrpHumanizedDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "annivNewBadge": "Hai un nuovo badge!",
+  "annivTapToDiscover": "Tocca per scoprirlo",
+  "annivDiscover": "Scopri ✨",
+  "annivBookRead": "libro letto",
+  "annivBooksRead": "libri letti",
+  "annivHoursReading": "h di lettura",
+  "annivConsecutiveDay": "giorno consecutivo",
+  "annivConsecutiveDaysMax": "giorni consecutivi max",
+  "annivComment": "commento",
+  "annivComments": "commenti",
+  "annivYearsOneShare": "1 anno su LexDay! {icon} #LexDay\n{url}",
+  "@annivYearsOneShare": {
+    "placeholders": {
+      "icon": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "annivYearsManyShare": "{years} anni su LexDay! {icon} #LexDay\n{url}",
+  "@annivYearsManyShare": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      },
+      "icon": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "wrpShareMonthly": "Condividi il mio Wrapped di {month}",
+  "@wrpShareMonthly": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "wrpMonthWas": "{month} è stato\n",
+  "@wrpMonthWas": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "wrpGreatMonth": "un ottimo mese",
+  "wrpQuietMonth": "un mese tranquillo",
+  "notifYourReading": "la tua lettura",
+  "notifYourClub": "il tuo club",
+  "notifLiked": "A {name} è piaciuta la tua lettura di {title}",
+  "@notifLiked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifCommented": "{name} ha commentato la tua lettura di {title}",
+  "@notifCommented": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifReplied": "{name} ha risposto al tuo commento su {title}",
+  "@notifReplied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifFriendRequest": "{name} ti ha inviato una richiesta di amicizia",
+  "@notifFriendRequest": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifGroupJoin": "{name} vuole unirsi a {group}",
+  "@notifGroupJoin": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "wrpPeriodSameMonth": "Dal {start} al {end} {month}",
+  "@wrpPeriodSameMonth": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "wrpPeriodTwoMonths": "Dal {startDay} {startMonth} al {endDay} {endMonth}",
+  "@wrpPeriodTwoMonths": {
+    "placeholders": {
+      "startDay": {
+        "type": "int"
+      },
+      "startMonth": {
+        "type": "String"
+      },
+      "endDay": {
+        "type": "int"
+      },
+      "endMonth": {
+        "type": "String"
+      }
+    }
+  },
+  "wrpMilestoneFlow": "Flow di {days} giorni consecutivi",
+  "@wrpMilestoneFlow": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "wrpMilestoneMarathon": "Sessione maratona di {duration}",
+  "@wrpMilestoneMarathon": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "wrpMilestoneBestMonth": "Mese più produttivo — {count} libri",
+  "@wrpMilestoneBestMonth": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unstableConnectionRetry": "Connessione instabile, riprova tra un attimo.",
+  "loadingErrorWithMessage": "Errore durante il caricamento: {message}",
+  "@loadingErrorWithMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "pymkEmptyTitle": "Nessun suggerimento per ora",
+  "pymkEmptyBody": "Leggi qualche libro, unisciti a un club o aggiungi amici così potremo suggerirti lettori con interessi affini.",
+  "pymkMutualFriendsOne": "1 amico in comune",
+  "pymkMutualFriendsMany": "{count} amici in comune",
+  "@pymkMutualFriendsMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pymkCommonBooksOne": "1 libro in comune",
+  "pymkCommonBooksMany": "{count} libri in comune",
+  "@pymkCommonBooksMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pymkSameClub": "Membro dello stesso club",
+  "pymkCommonClubs": "{count} club in comune",
+  "@pymkCommonClubs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pymkSameGenre": "Stesso genere preferito",
+  "pymkCommonGenres": "{count} generi in comune",
+  "@pymkCommonGenres": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "splashTagline": "UNA PAGINA. OGNI GIORNO.",
+  "motivatedReader": "Lettore motivato",
+  "motivatedSince": "Lettore motivato da {duration}",
+  "@motivatedSince": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "durDaysOne": "1 giorno",
+  "durDaysMany": "{count} giorni",
+  "@durDaysMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durWeeksOne": "1 settimana",
+  "durWeeksMany": "{count} settimane",
+  "@durWeeksMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durMonths": "{count} mesi",
+  "@durMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durYearsOne": "1 anno",
+  "durYearsMany": "{count} anni",
+  "@durYearsMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durAnd": "{a} e {b}",
+  "@durAnd": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "flowStatusUnlimited": "Auto-freeze illimitato",
+  "flowStatusLimitDays": "Limite di {max} giorni consecutivi raggiunto",
+  "@flowStatusLimitDays": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "flowStatusRemaining": "{count} auto-freeze rimasto/i questo mese",
+  "@flowStatusRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "flowStatusExhausted": "Auto-freeze esauriti (rinnovo tra {days} g)",
+  "@flowStatusExhausted": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "flowStatusLimitReached": "Limite di giorni consecutivi raggiunto",
+  "suggTypeSameAuthor": "Dello stesso autore",
+  "suggTypeSimilarGenre": "Genere simile",
+  "suggTypeRecommended": "Consigliato",
+  "suggTypeTrending": "Di tendenza",
+  "oneDay": "1 giorno",
+  "sharePagesMinutes": "{pages} pagine · {minutes} min",
+  "@sharePagesMinutes": {
+    "placeholders": {
+      "pages": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "communityCatFlow": "Flow di lettura",
+  "badgeShareFollow": "Segui la mia lettura su lexday.app",
+  "badgeUnlockedBanner": "BADGE SBLOCCATO",
+  "badgeRemainingOne": "Manca solo 1 {unit}",
+  "@badgeRemainingOne": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeRemainingMany": "Mancano solo {count} {unit}",
+  "@badgeRemainingMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeNearHoursMinutes": "Ancora {hours}h{minutes}",
+  "@badgeNearHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeNearHours": "Ancora {hours}h",
+  "@badgeNearHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeNearMinutes": "Ancora {minutes} min",
+  "@badgeNearMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeShareText": "Ho appena sbloccato il badge \"{name}\" 🏆 #LexDay\n{url}",
+  "@badgeShareText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "shareOn": "Condividi su",
+  "flowCannotFreezeFuture": "Impossibile congelare una data futura",
+  "genericErrorOccurred": "Si è verificato un errore: {message}",
+  "@genericErrorOccurred": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderChannelFirstSession": "Promemoria della prima lettura",
+  "reminderChannelFirstSessionDesc": "Un solo promemoria per iniziare la tua prima sessione di lettura",
+  "reminderChannelNextVolume": "Prossimo volume",
+  "reminderChannelNextVolumeDesc": "Promemoria per proseguire con il prossimo volume di una serie",
+  "pageRange": "p. {start} → {end}",
+  "@pageRange": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
+  "saveError": "Errore durante il salvataggio",
+  "anniv1Name": "Prima Candelina 🌱",
+  "anniv2Name": "Lettore Fedele 📖",
+  "anniv3Name": "Saggio delle Pagine 🦉",
+  "anniv4Name": "Stella Letteraria ✨",
+  "anniv5Name": "Leggenda Vivente 👑",
+  "anniv1Desc": "Hai piantato il seme. Un anno di letture condivise, sessioni ispiranti e scoperte.",
+  "anniv2Desc": "Già due anni! La tua passione per la lettura non si spegne. Sei uno dei pilastri della community.",
+  "anniv3Desc": "Tre anni di saggezza letteraria. Il tuo percorso ispira i nuovi lettori che si uniscono all'avventura.",
+  "anniv4Desc": "Quattro anni con le stelle negli occhi. La tua costanza è notevole, brilli nella galassia LexDay.",
+  "anniv5Desc": "Cinque anni. Sei una leggenda. I libri ti hanno trasformato e tu hai trasformato questa community.",
+  "anniversaryYearSingular": "ANNO",
+  "anniversaryYearPlural": "ANNI",
+  "themeSageName": "Salvia",
+  "themeInkName": "Inchiostro",
+  "themeTerraName": "Terra",
+  "themeLavenderName": "Lavanda",
+  "themeForestName": "Foresta",
+  "themeDawnName": "Alba",
+  "themeSageDesc": "Lettura accogliente, predefinito LexDay",
+  "themeInkDesc": "Biblioteca classica",
+  "themeTerraDesc": "Lettura al caffè, autunnale",
+  "themeLavenderDesc": "Dolce, romanzesco",
+  "themeForestDesc": "Natura, contemplativo",
+  "themeDawnDesc": "Vivace, moderno",
+  "rsTitleByAuthor": "{title} di {author}",
+  "@rsTitleByAuthor": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "rsShareHeader": "📖 La mia scheda di lettura di {book}",
+  "@rsShareHeader": {
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "rsAnnotationsAnalyzed": "{count} annotazioni analizzate dall'IA",
+  "@rsAnnotationsAnalyzed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rsThemesLine": "Temi: {themes}",
+  "@rsThemesLine": {
+    "placeholders": {
+      "themes": {
+        "type": "String"
+      }
+    }
+  },
+  "rsSheetHeading": "SCHEDA DI LETTURA — {book}",
+  "@rsSheetHeading": {
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "rsTakeaways": "IDEE DA RICORDARE",
+  "rsMainThemes": "TEMI PRINCIPALI",
+  "rsQuotes": "CITAZIONI NOTEVOLI",
+  "rsQuestions": "DOMANDE APERTE",
+  "rsProgression": "EVOLUZIONE DEL PENSIERO",
+  "rsSynthesis": "SINTESI PERSONALE",
+  "rsGeneratedBy": "Generato da LexDay — {url}",
+  "@rsGeneratedBy": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "rsCopied": "Scheda copiata negli appunti",
+  "recapCardTitle": "Conserva una traccia di questo libro",
+  "recapCardBody": "Rispondi a 3 domande, per iscritto o a voce. Muse crea la tua scheda e più avanti ti ricorda l'essenziale.",
+  "recapFirstFree": "Prima scheda gratuita",
+  "recapStart": "Crea la mia scheda",
+  "recapView": "Vedi la mia scheda",
+  "recapQuestion1": "Se raccontassi questo libro a un amico, cosa diresti?",
+  "recapQuestion2": "Quale momento o idea ti ha colpito di più?",
+  "recapQuestion3": "Che cosa vorresti non dimenticare?",
+  "recapAnswerHint": "Bastano poche frasi",
+  "recapDictate": "Rispondi a voce",
+  "recapStopDictation": "Ferma",
+  "recapNext": "Avanti",
+  "recapSkip": "Salta",
+  "recapBack": "Indietro",
+  "recapGenerating": "Muse sta scrivendo la tua scheda…",
+  "recapTooShort": "Racconta un po' di più: bastano una o due frasi.",
+  "recapError": "Non è stato possibile creare la scheda. Le tue risposte sono salvate, riprova.",
+  "recapVoiceError": "La dettatura non ha funzionato. Riprova o scrivi la risposta.",
+  "recapEditAnswers": "Modifica le mie risposte",
+  "recapReminderToggle": "Ricordami l'essenziale",
+  "recapReminderDetail": "Tra una settimana e poi tra un mese",
+  "recapReminderDenied": "Consenti le notifiche di LexDay nelle impostazioni del telefono.",
+  "recapReminderTitle": "Ti ricordi di «{title}»?",
+  "@recapReminderTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderChannelBookRecap": "Promemoria delle schede",
+  "reminderChannelBookRecapDesc": "L'essenziale di un libro finito, dopo una settimana e un mese",
+  "sheetQuotes": "Citazioni significative",
+  "ffFreeReadingSheet": "1 gratuita",
+  "storyRecallCardTitle": "Dov'ero rimasto?",
+  "storyRecallCardBody": "Muse ti ricorda la storia e i personaggi fino alla tua pagina, senza spoiler.",
+  "storyRecallFreeLeft": "{count, plural, =1{1 riepilogo gratis} other{{count} riepiloghi gratis}}",
+  "@storyRecallFreeLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storyRecallStart": "Rinfrescami la memoria",
+  "storyRecallPageLabel": "A che pagina sei?",
+  "storyRecallTotalLabel": "Numero di pagine del libro",
+  "storyRecallPageInvalid": "Controlla il numero di pagina.",
+  "storyRecallLoading": "Muse ripercorre la storia fino alla tua pagina…",
+  "storyRecallLoadingDetail": "La prima volta per un libro può servire fino a un minuto.",
+  "storyRecallLatest": "Ultimamente",
+  "storyRecallEarlier": "Prima di questo",
+  "storyRecallCharacters": "Chi era, già?",
+  "storyRecallSearch": "Cerca un personaggio",
+  "storyRecallNoCharacter": "Non trovo questo nome in quello che hai letto finora.",
+  "storyRecallUnknownTitle": "Non conosco abbastanza questo libro",
+  "storyRecallUnknownBody": "Piuttosto che inventare o rovinarti il seguito, preferisco non dirti nulla. Questo riepilogo non conta.",
+  "storyRecallEarlyTitle": "Sei ancora all'inizio",
+  "storyRecallEarlyBody": "Torna dopo qualche capitolo e potrò rinfrescarti la memoria. Questo riepilogo non conta.",
+  "storyRecallError": "Non è stato possibile preparare il riepilogo. Riprova tra poco.",
+  "storyRecallLimit": "Oggi hai chiesto di molti libri nuovi. Riprova domani.",
+  "storyRecallDisclaimer": "Muse si basa su riassunti trovati online e può sbagliare. Si ferma un po' prima della tua pagina.",
+  "storyRecallChangePage": "Cambia pagina",
+  "storyRecallUpToPage": "Fino a pagina {page}",
+  "@storyRecallUpToPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "ffTitleStoryRecall": "Dov'ero rimasto?",
+  "ffDescStoryRecall": "Riprendi un libro con un riepilogo della storia fino alla tua pagina, senza spoiler",
+  "ffFreeStoryRecall": "2 gratis",
+  "ffPremStoryRecall": "Illimitato",
+  "ambienceTitle": "Atmosfera di lettura",
+  "ambienceNone": "Nessun suono",
+  "ambienceRain": "Pioggia",
+  "ambienceFireplace": "Camino",
+  "ambienceCafe": "Caffetteria",
+  "ambienceStream": "Ruscello",
+  "ambienceSummerNight": "Notte d'estate",
+  "ambiencePreviewHint": "Anteprima di 20 secondi",
+  "ambienceUnlock": "Sblocca",
+  "ambienceSleepTitle": "Si spegne dolcemente",
+  "ambienceSleepSession": "Fine sessione",
+  "ambienceSleepMinutes": "{minutes} min",
+  "@ambienceSleepMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "ambienceCredit": "Pioggia: «rain ambience» di alex36917 (freesound.org), CC BY 4.0, suono modificato.",
+  "ffTitleAmbience": "Atmosfere di lettura",
+  "ffDescAmbience": "Leggi con un camino, una caffetteria, un ruscello o una notte d'estate in sottofondo",
+  "ffFreeAmbience": "Pioggia",
+  "ffPremAmbience": "5 atmosfere",
   "onboardingSearchByTitleOrAuthor": "Oppure cerca per titolo o autore",
   "onboardingNoResultHint": "Controlla l'ortografia, o prova con il titolo del libro.",
   "bookNotFoundAddManually": "Non lo trovi? Aggiungilo a mano",

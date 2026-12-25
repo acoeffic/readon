@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../models/feature_flags.dart';
+import '../../models/paywall_result.dart';
 import '../../providers/subscription_provider.dart';
 import '../../services/subscription_service.dart';
 import '../../widgets/constrained_content.dart';
@@ -21,15 +22,29 @@ import '../../theme/app_theme.dart';
 /// On exclut flowHistory car il est fusionné avec flowManualFreeze.
 const _displayFeatures = [
   // advancedStats retiré : les statistiques sont gratuites depuis le 19/08/2026.
-  Feature.premiumBadges,
-  Feature.aiChat,
-  Feature.customLists,
+  // Ordre du 23/12/2026 : d'abord ce qui déclenche réellement des essais.
   Feature.kindleAutoSync,
+  Feature.shelfScan,
+  Feature.storyRecall,
+  Feature.ambience,
+  Feature.aiChat,
+  Feature.aiSummary,
+  Feature.readingSheet,
+  Feature.customLists,
+  Feature.premiumBadges,
   Feature.flowManualFreeze,
   Feature.advancedReactions,
   Feature.customThemes,
-  Feature.aiSummary,
 ];
+
+/// [_displayFeatures] avec la fonction que la personne vient de toucher en tête.
+List<Feature> _orderedFeatures(Feature? highlighted) {
+  if (!_displayFeatures.contains(highlighted)) return _displayFeatures;
+  return [
+    highlighted!,
+    ..._displayFeatures.where((f) => f != highlighted),
+  ];
+}
 
 List<String> _freeIncluded(AppLocalizations l) => [
   l.freeIncludedSessions,
@@ -59,6 +74,15 @@ class _UpgradePageState extends State<UpgradePage> {
   String? _error;
   bool _annualSelected = true;
   bool _showAllFeatures = false;
+
+  /// Dernière issue non aboutie, rendue à la fermeture pour la mesure.
+  PaywallResult _result = PaywallResult.dismissed;
+
+  /// flowHistory est fusionné avec flowManualFreeze dans le tableau.
+  Feature? get _highlighted =>
+      widget.highlightedFeature == Feature.flowHistory
+          ? Feature.flowManualFreeze
+          : widget.highlightedFeature;
 
   @override
   void initState() {
@@ -129,12 +153,18 @@ class _UpgradePageState extends State<UpgradePage> {
                 backgroundColor: Colors.green,
               ),
             );
-            Navigator.of(context).pop();
+            Navigator.of(context).pop(PaywallResult(
+              PaywallOutcome.purchased,
+              productId: package.storeProduct.identifier,
+              isTrial: context.read<SubscriptionProvider>().isTrial,
+            ));
           }
           break;
         case PurchaseOutcome.cancelled:
+          _result = const PaywallResult(PaywallOutcome.cancelled);
           break;
         case PurchaseOutcome.pending:
+          _result = const PaywallResult(PaywallOutcome.pending);
           // L'utilisateur a peut-être été débité : on relit le statut au cas où
           // il serait déjà passé, et on explique la suite.
           unawaited(context.read<SubscriptionProvider>().onPurchaseCompleted());
@@ -146,6 +176,7 @@ class _UpgradePageState extends State<UpgradePage> {
           );
           break;
         case PurchaseOutcome.failed:
+          _result = const PaywallResult(PaywallOutcome.failed);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(AppLocalizations.of(context).purchaseFailed),
@@ -186,7 +217,8 @@ class _UpgradePageState extends State<UpgradePage> {
               backgroundColor: Colors.green,
             ),
           );
-          Navigator.of(context).pop();
+          Navigator.of(context)
+              .pop(const PaywallResult(PaywallOutcome.restored));
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -199,7 +231,7 @@ class _UpgradePageState extends State<UpgradePage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erreur: $e'),
+            content: Text(AppLocalizations.of(context).errorGeneric(e.toString())),
             backgroundColor: Colors.red,
           ),
         );
@@ -215,7 +247,14 @@ class _UpgradePageState extends State<UpgradePage> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final onSurface = Theme.of(context).colorScheme.onSurface;
 
-    return Scaffold(
+    return PopScope<PaywallResult>(
+      // Tant qu'aucun achat n'a été tenté, retour système normal (geste inclus).
+      canPop: _result.outcome == PaywallOutcome.dismissed,
+      onPopInvokedWithResult: (didPop, _) {
+        // Sinon on rend la même issue que le bouton fermer.
+        if (!didPop) Navigator.of(context).pop(_result);
+      },
+      child: Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: ConstrainedContent(
@@ -230,7 +269,7 @@ class _UpgradePageState extends State<UpgradePage> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: GestureDetector(
-                    onTap: () => Navigator.of(context).pop(),
+                    onTap: () => Navigator.of(context).pop(_result),
                     child: Container(
                       width: 34,
                       height: 34,
@@ -532,13 +571,15 @@ class _UpgradePageState extends State<UpgradePage> {
           ),
         ),
       ),
+      ),
     );
   }
 
   Widget _buildComparisonTable(bool isDark, Color onSurface) {
     final l = AppLocalizations.of(context);
+    final ordered = _orderedFeatures(_highlighted);
     final features =
-        _showAllFeatures ? _displayFeatures : _displayFeatures.take(5).toList();
+        _showAllFeatures ? ordered : ordered.take(5).toList();
     final cardColor = isDark ? AppColors.surfaceDark : Colors.white;
     final altRowColor = isDark
         ? Colors.white.withValues(alpha: 0.02)
@@ -611,7 +652,7 @@ class _UpgradePageState extends State<UpgradePage> {
           ...features.asMap().entries.map((entry) {
             final i = entry.key;
             final feature = entry.value;
-            final isHighlighted = feature == widget.highlightedFeature;
+            final isHighlighted = feature == _highlighted;
 
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
@@ -1005,7 +1046,11 @@ class _UpgradePageState extends State<UpgradePage> {
             ),
             GestureDetector(
               onTap: () => launchUrl(
-                Uri.parse('https://www.lexday.fr/privacy.html'),
+                Uri.parse(
+                  Localizations.localeOf(context).languageCode == 'fr'
+                      ? 'https://www.lexday.fr/privacy.html'
+                      : 'https://www.lexday.fr/en/privacy.html',
+                ),
                 mode: LaunchMode.externalApplication,
               ),
               child: Text(l.privacyPolicy, style: linkStyle),

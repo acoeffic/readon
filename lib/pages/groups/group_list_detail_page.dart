@@ -61,7 +61,7 @@ class _GroupListDetailPageState extends State<GroupListDetailPage> {
       if (!mounted) return;
       setState(() => _loading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur: $e')),
+        SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString()))),
       );
     }
   }
@@ -111,7 +111,7 @@ class _GroupListDetailPageState extends State<GroupListDetailPage> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur: $e')),
+        SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString()))),
       );
     }
   }
@@ -356,7 +356,7 @@ class _AddBookSheetState extends State<_AddBookSheet> {
       if (!mounted) return;
       setState(() => _searching = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur: $e')),
+        SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString()))),
       );
     }
   }
@@ -388,7 +388,7 @@ class _AddBookSheetState extends State<_AddBookSheet> {
       if (!mounted) return;
       setState(() => _addingIndex = null);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur: $e')),
+        SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString()))),
       );
     }
   }

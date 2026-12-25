@@ -3,6 +3,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:lexday/services/access_guard.dart';
+import 'package:lexday/utils/device_l10n.dart';
 
 class UserBadge {
   final String id;
@@ -109,10 +110,10 @@ class UserBadge {
       final hours = remaining ~/ 60;
       final minutes = remaining % 60;
       if (hours > 0 && minutes > 0) {
-        return 'Encore ${hours}h${minutes.toString().padLeft(2, '0')}';
+        return deviceL10n().badgeNearHoursMinutes(hours, minutes.toString().padLeft(2, '0'));
       }
-      if (hours > 0) return 'Encore ${hours}h';
-      return 'Encore $minutes min';
+      if (hours > 0) return deviceL10n().badgeNearHours(hours);
+      return deviceL10n().badgeNearMinutes(minutes);
     }
 
     if (progressUnit.isEmpty) return '';
@@ -123,9 +124,9 @@ class UserBadge {
           : (progressUnit.endsWith('s')
               ? progressUnit.substring(0, progressUnit.length - 1)
               : progressUnit);
-      return 'Plus qu\'1 $unit';
+      return deviceL10n().badgeRemainingOne(unit);
     }
-    return 'Plus que $remaining $progressUnit';
+    return deviceL10n().badgeRemainingMany(remaining, progressUnit);
   }
 }
 

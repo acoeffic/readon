@@ -1,12 +1,13 @@
 // extract-book-from-cover
 // Fallback IA du scan couverture : reçoit le texte OCR brut d'une photo
 // (couverture, photo d'écran, page produit…) et en extrait le titre et
-// l'auteur du livre principal via gpt-4o-mini.
+// l'auteur du livre principal via l'IA (AI_MODEL).
 // Appelée par l'app uniquement quand l'heuristique locale (taille de police
 // + Google Books) n'a donné aucun résultat pertinent.
 
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.44.4";
+import { AI_MODEL, openaiChat } from "../_shared/openai.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
@@ -83,16 +84,8 @@ serve(async (req) => {
     // peut être très verbeux)
     const truncated = ocrText.slice(0, 3000);
 
-    const openaiResponse = await fetch(
-      "https://api.openai.com/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${OPENAI_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model: "gpt-4o-mini",
+    const openaiResponse = await openaiChat(OPENAI_API_KEY!, {
+          model: AI_MODEL,
           messages: [
             { role: "system", content: SYSTEM_PROMPT },
             { role: "user", content: truncated },
@@ -100,9 +93,7 @@ serve(async (req) => {
           max_tokens: 120,
           temperature: 0,
           response_format: { type: "json_object" },
-        }),
-      },
-    );
+        }, { fn: "extract-book-from-cover" });
 
     if (!openaiResponse.ok) {
       const error = await openaiResponse.text();
@@ -110,7 +101,7 @@ serve(async (req) => {
       return jsonResponse({ error: "Erreur du service IA" }, 502);
     }
 
-    // Trace l'usage (pas de plafond : gpt-4o-mini, coût négligeable)
+    // Trace l'usage (pas de plafond : modèle léger, coût négligeable)
     await supabase.from("ai_usage").insert({
       user_id: user.id,
       feature: "scan_extract",

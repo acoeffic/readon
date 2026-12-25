@@ -13,6 +13,7 @@ import 'share_format.dart';
 import 'story_share_service.dart';
 import 'wrapped_share_card.dart';
 import '../../../services/referral_service.dart';
+import 'package:lexday/utils/device_l10n.dart';
 
 // ==========================================================================
 // Service
@@ -171,7 +172,7 @@ class _WrappedShareSheetState extends State<_WrappedShareSheet> {
     } catch (e) {
       if (mounted) {
         setState(() => _loadingDestination = null);
-        _showSnackBar('Erreur : $e');
+        _showSnackBar(deviceL10n().errorGeneric(e.toString()));
       }
     }
   }

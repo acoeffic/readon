@@ -22,6 +22,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.44.4";
 // retenté à la prochaine session terminée du filleul. Si seul le PARRAIN
 // échoue (après un retry), on ne revient PAS en arrière : le filleul a déjà
 // ses jours et un retry les cumulerait une 2e fois ; l'échec est loggué.
+//
+// 23/12/2026 : RevenueCat répond 404 si la personne n'y existe pas encore
+// (parrain qui n'a pas ouvert une version récente de l'app). On crée le client
+// avant le grant. `referrer_granted_at` trace le versement au parrain : tant
+// qu'il est vide, `{ "retry_referrer_referral_id": <id> }` peut le retenter.
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -58,12 +63,26 @@ function timingSafeEqual(a: string, b: string): boolean {
   return mismatch === 0;
 }
 
+/** Crée le client RevenueCat s'il n'existe pas (GET = « get or create »). */
+async function ensureCustomer(appUserId: string): Promise<void> {
+  const res = await fetch(
+    `https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(appUserId)}`,
+    { headers: { Authorization: `Bearer ${RC_SECRET}` } },
+  );
+  if (!res.ok) {
+    console.error(`RevenueCat get-or-create failed for ${appUserId}: ${res.status} ${await res.text()}`);
+  } else {
+    await res.body?.cancel();
+  }
+}
+
 /** Accorde un entitlement promo à `appUserId` jusqu'à `endTimeMs`. */
 async function grantPromo(appUserId: string, endTimeMs: number): Promise<boolean> {
   if (!RC_SECRET) {
     console.error("REVENUECAT_SECRET_API_KEY manquante");
     return false;
   }
+  await ensureCustomer(appUserId);
   const url =
     `https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(appUserId)}` +
     `/entitlements/${encodeURIComponent(RC_ENTITLEMENT)}/promotional`;
@@ -127,43 +146,8 @@ serve(async (req) => {
     return { ok, untilMs };
   }
 
-  // Parrainage réclamé, et indicateur « le filleul a déjà reçu ses jours »
-  // (dernier point où l'on peut encore annuler la réclamation sans risque).
-  let claimedId: number | null = null;
-  let referredGranted = false;
-
-  /** Rend le parrainage réclamable à nouveau (aucun jour n'a été accordé). */
-  async function releaseClaim() {
-    if (claimedId == null || referredGranted) return;
-    const { error } = await supabase
-      .from("referrals")
-      .update({ status: "pending", rewarded_at: null })
-      .eq("id", claimedId)
-      .eq("status", "rewarded");
-    if (error) console.error("releaseClaim error:", error);
-  }
-
-  try {
-    const { referred_id } = await req.json();
-    if (!referred_id) {
-      return jsonResponse({ error: "referred_id requis" }, 400);
-    }
-
-    // Réclamation atomique : seul l'appel qui fait passer pending → rewarded
-    // poursuit. Évite tout double octroi (les jours se cumulent désormais).
-    const { data: referral } = await supabase
-      .from("referrals")
-      .update({ status: "rewarded", rewarded_at: new Date().toISOString() })
-      .eq("referred_id", referred_id)
-      .eq("status", "pending")
-      .select("id, referrer_id, referred_id")
-      .maybeSingle();
-
-    if (!referral) {
-      return jsonResponse({ skipped: true, reason: "no_pending_referral" });
-    }
-    claimedId = referral.id;
-
+  /** Rang du parrainage chez son parrain, et bonus de palier associé. */
+  async function rankAndBonus(referral: { id: number; referrer_id: string }) {
     // Rang de CE parrainage parmi les récompensés du parrain, ordonnés par
     // (rewarded_at, id) : déterministe même si deux réclamations du même
     // parrain s'exécutent en parallèle (un simple count les verrait toutes
@@ -184,6 +168,96 @@ serve(async (req) => {
     let bonusDays = 0;
     if (rewardedCount === 3) bonusDays = BONUS_DAYS_AT_3;
     else if (rewardedCount === 5) bonusDays = BONUS_DAYS_AT_5;
+    return { rewardedCount, bonusDays };
+  }
+
+  /** Verse ses jours au parrain (un retry) et trace le versement. */
+  async function grantReferrer(referral: { id: number; referrer_id: string }, days: number) {
+    let result = await extendPremium(referral.referrer_id, days);
+    if (!result.ok) result = await extendPremium(referral.referrer_id, days);
+    if (result.ok) {
+      const { error } = await supabase
+        .from("referrals")
+        .update({ referrer_granted_at: new Date().toISOString() })
+        .eq("id", referral.id);
+      if (error) console.error("referrer_granted_at error:", error);
+    } else {
+      console.error(
+        `REFERRER GRANT FAILED — referral ${referral.id}, parrain ${referral.referrer_id}, ${days} j à accorder (retry_referrer_referral_id)`,
+      );
+    }
+    return result;
+  }
+
+  // Parrainage réclamé, et indicateur « le filleul a déjà reçu ses jours »
+  // (dernier point où l'on peut encore annuler la réclamation sans risque).
+  let claimedId: number | null = null;
+  let referredGranted = false;
+
+  /** Rend le parrainage réclamable à nouveau (aucun jour n'a été accordé). */
+  async function releaseClaim() {
+    if (claimedId == null || referredGranted) return;
+    const { error } = await supabase
+      .from("referrals")
+      .update({ status: "pending", rewarded_at: null })
+      .eq("id", claimedId)
+      .eq("status", "rewarded");
+    if (error) console.error("releaseClaim error:", error);
+  }
+
+  try {
+    const { referred_id, retry_referrer_referral_id } = await req.json();
+
+    // Rattrapage : parrain jamais servi alors que le filleul l'a été. La
+    // réclamation (NULL → maintenant) est atomique, donc un seul versement.
+    if (retry_referrer_referral_id) {
+      const { data: missed, error: missedError } = await supabase
+        .from("referrals")
+        .update({ referrer_granted_at: new Date().toISOString() })
+        .eq("id", retry_referrer_referral_id)
+        .eq("status", "rewarded")
+        .is("referrer_granted_at", null)
+        .select("id, referrer_id")
+        .maybeSingle();
+      if (missedError) throw missedError;
+      if (!missed) return jsonResponse({ skipped: true, reason: "nothing_to_retry" });
+
+      const { bonusDays } = await rankAndBonus(missed);
+      const result = await grantReferrer(missed, REWARD_DAYS + bonusDays);
+      if (!result.ok) {
+        await supabase
+          .from("referrals")
+          .update({ referrer_granted_at: null })
+          .eq("id", missed.id);
+        return jsonResponse({ success: false, reason: "referrer_grant_failed" }, 502);
+      }
+      return jsonResponse({
+        success: true,
+        referrer_days: REWARD_DAYS + bonusDays,
+        referrer_until: new Date(result.untilMs).toISOString(),
+      });
+    }
+
+    if (!referred_id) {
+      return jsonResponse({ error: "referred_id requis" }, 400);
+    }
+
+    // Réclamation atomique : seul l'appel qui fait passer pending → rewarded
+    // poursuit. Évite tout double octroi (les jours se cumulent désormais).
+    const { data: referral } = await supabase
+      .from("referrals")
+      .update({ status: "rewarded", rewarded_at: new Date().toISOString() })
+      .eq("referred_id", referred_id)
+      .eq("status", "pending")
+      .select("id, referrer_id, referred_id")
+      .maybeSingle();
+
+    if (!referral) {
+      return jsonResponse({ skipped: true, reason: "no_pending_referral" });
+    }
+    claimedId = referral.id;
+
+    const { rewardedCount, bonusDays } = await rankAndBonus(referral);
 
     // 1) Filleul d'abord : en cas d'échec, rien n'est accordé → on annule.
     const referredResult = await extendPremium(referral.referred_id, REWARD_DAYS);
@@ -198,15 +272,7 @@ serve(async (req) => {
 
     // 2) Parrain : un retry, mais jamais d'annulation (le filleul est servi).
     const referrerDays = REWARD_DAYS + bonusDays;
-    let referrerResult = await extendPremium(referral.referrer_id, referrerDays);
-    if (!referrerResult.ok) {
-      referrerResult = await extendPremium(referral.referrer_id, referrerDays);
-    }
-    if (!referrerResult.ok) {
-      console.error(
-        `REFERRER GRANT FAILED — referral ${referral.id}, parrain ${referral.referrer_id}, ${referrerDays} j à accorder manuellement`,
-      );
-    }
+    const referrerResult = await grantReferrer(referral, referrerDays);
 
     return jsonResponse({
       success: true,

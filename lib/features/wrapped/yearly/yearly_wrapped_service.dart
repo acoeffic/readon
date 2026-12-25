@@ -1,4 +1,7 @@
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
+import 'package:lexday/utils/device_l10n.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'yearly_wrapped_data.dart';
 
@@ -7,10 +10,16 @@ const _frenchMonths = [
   'Jul', 'Aou', 'Sep', 'Oct', 'Nov', 'Dec',
 ];
 
-const _frenchMonthsFull = [
-  '', 'janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin',
-  'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre',
-];
+/// Nom complet du mois (minuscules) dans la langue de l'appareil, anglais en repli.
+String _monthFull(int month) {
+  try {
+    return DateFormat.MMMM(Platform.localeName.split(RegExp('[_-]')).first)
+        .format(DateTime(2000, month))
+        .toLowerCase();
+  } catch (_) {
+    return DateFormat.MMMM('en').format(DateTime(2000, month)).toLowerCase();
+  }
+}
 
 class YearlyWrappedService {
   final SupabaseClient _supabase = Supabase.instance.client;
@@ -149,7 +158,7 @@ class YearlyWrappedService {
     String longestSessionDateLabel = '';
     if (longestSessionDate != null) {
       longestSessionDateLabel =
-          '${longestSessionDate.day} ${_frenchMonthsFull[longestSessionDate.month]}';
+          '${longestSessionDate.day} ${_monthFull(longestSessionDate.month)}';
     }
 
     // Books per month (with French labels)
@@ -187,7 +196,7 @@ class YearlyWrappedService {
     final topBooks = sortedBooks.take(5).map((e) {
       final info = bookInfos[e.key];
       return TopBookData(
-        title: info?['title'] as String? ?? 'Livre inconnu',
+        title: info?['title'] as String? ?? deviceL10n().unknownBook,
         author: info?['author'] as String? ?? '',
         totalMinutes: e.value,
         coverUrl: info?['cover_url'] as String?,
@@ -504,10 +513,19 @@ class YearlyWrappedService {
     if (bestStart != null && bestEnd != null) {
       if (bestStart.month == bestEnd.month) {
         period =
-            'Du ${bestStart.day} au ${bestEnd.day} ${_frenchMonthsFull[bestStart.month]}';
+            deviceL10n().wrpPeriodSameMonth(
+          bestStart.day,
+          bestEnd.day,
+          _monthFull(bestStart.month),
+        );
       } else {
         period =
-            'Du ${bestStart.day} ${_frenchMonthsFull[bestStart.month]} au ${bestEnd.day} ${_frenchMonthsFull[bestEnd.month]}';
+            deviceL10n().wrpPeriodTwoMonths(
+          bestStart.day,
+          _monthFull(bestStart.month),
+          bestEnd.day,
+          _monthFull(bestEnd.month),
+        );
       }
     }
 
@@ -563,7 +581,7 @@ class YearlyWrappedService {
           : null;
       milestones.add(MilestoneData(
         icon: '\uD83D\uDD25',
-        title: 'Flow de $bestFlow jours consecutifs',
+        title: deviceL10n().wrpMilestoneFlow(bestFlow),
         dateLabel: label,
       ));
     }
@@ -574,7 +592,8 @@ class YearlyWrappedService {
       final m = longestSessionMin % 60;
       milestones.add(MilestoneData(
         icon: '\u26A1',
-        title: 'Session marathon de ${h}h${m.toString().padLeft(2, '0')}',
+        title: deviceL10n().wrpMilestoneMarathon(
+            '${h}h${m.toString().padLeft(2, '0')}'),
         dateLabel: longestSessionDateLabel.isNotEmpty
             ? '${longestSessionDateLabel[0].toUpperCase()}${longestSessionDateLabel.substring(1)}'
             : null,
@@ -592,10 +611,10 @@ class YearlyWrappedService {
         }
       });
       if (bestCount > 0) {
-        final monthName = _frenchMonthsFull[bestMonth];
+        final monthName = _monthFull(bestMonth);
         milestones.add(MilestoneData(
           icon: '\uD83D\uDCDA',
-          title: 'Mois le plus productif \u2014 $bestCount livres',
+          title: deviceL10n().wrpMilestoneBestMonth(bestCount),
           dateLabel: '${monthName[0].toUpperCase()}${monthName.substring(1)}',
         ));
       }

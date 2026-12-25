@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/reading_flow.dart';
 import '../models/flow_freeze.dart';
 import 'access_guard.dart';
+import 'package:lexday/utils/device_l10n.dart';
 
 class FlowService {
   final SupabaseClient _supabase = Supabase.instance.client;
@@ -83,7 +84,7 @@ class FlowService {
           return FreezeResult(
             success: false,
             error: 'FUTURE_DATE',
-            message: 'Impossible de geler une date future',
+            message: deviceL10n().flowCannotFreezeFuture,
           );
         }
       }
@@ -102,7 +103,7 @@ class FlowService {
       return FreezeResult(
         success: false,
         error: 'UNKNOWN_ERROR',
-        message: 'Une erreur est survenue: $e',
+        message: deviceL10n().genericErrorOccurred(e.toString()),
       );
     }
   }

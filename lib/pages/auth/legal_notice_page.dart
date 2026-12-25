@@ -6,12 +6,26 @@ import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/back_header.dart';
 import '../../widgets/constrained_content.dart';
+import 'legal_content_en.dart';
+import 'legal_content_es.dart';
+import 'legal_content_it.dart';
+import 'legal_document_page.dart';
 
 class LegalNoticePage extends StatelessWidget {
   const LegalNoticePage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    if (Localizations.localeOf(context).languageCode != 'fr') {
+      return LegalDocumentPage(
+        title: AppLocalizations.of(context).legalNoticeTitle,
+        doc: switch (Localizations.localeOf(context).languageCode) {
+          'es' => kLegalNoticeEs,
+          'it' => kLegalNoticeIt,
+          _ => kLegalNoticeEn,
+        },
+      );
+    }
     return Scaffold(
       backgroundColor: AppColors.bgLight,
       body: ConstrainedContent(

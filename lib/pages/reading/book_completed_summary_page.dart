@@ -25,10 +25,12 @@ import '../../services/referral_prompt.dart';
 import '../../services/referral_service.dart';
 import '../../widgets/referral_invite_card.dart';
 import 'package:lexday/features/badges/services/badges_service.dart';
+import 'package:lexday/features/badges/widgets/remote_badge_image.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/cached_book_cover.dart';
 import '../../widgets/constrained_content.dart';
+import '../../widgets/book_recap_card.dart';
 import '../../widgets/book_series_card.dart';
 import 'book_finished_share_service.dart';
 
@@ -198,7 +200,7 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString())), backgroundColor: Colors.red),
         );
       }
     }
@@ -272,23 +274,28 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
 
   /// Preferred time slot based on session start hours.
   String _computePreferredSlot() {
-    if (_sessions.isEmpty) return 'Inconnu';
+    final l10n = AppLocalizations.of(context);
+    if (_sessions.isEmpty) return l10n.unknownSlot;
+    final morning = l10n.morningSlot;
+    final afternoon = l10n.afternoonSlot;
+    final evening = l10n.eveningSlot;
+    final night = l10n.nightSlot;
     final counts = <String, int>{
-      'Matin (6h–12h)': 0,
-      'Après-midi (12h–18h)': 0,
-      'Soir (18h–22h)': 0,
-      'Nuit (22h–6h)': 0,
+      morning: 0,
+      afternoon: 0,
+      evening: 0,
+      night: 0,
     };
     for (final s in _sessions) {
       final h = s.startTime.hour;
       if (h >= 6 && h < 12) {
-        counts['Matin (6h–12h)'] = counts['Matin (6h–12h)']! + 1;
+        counts[morning] = counts[morning]! + 1;
       } else if (h >= 12 && h < 18) {
-        counts['Après-midi (12h–18h)'] = counts['Après-midi (12h–18h)']! + 1;
+        counts[afternoon] = counts[afternoon]! + 1;
       } else if (h >= 18 && h < 22) {
-        counts['Soir (18h–22h)'] = counts['Soir (18h–22h)']! + 1;
+        counts[evening] = counts[evening]! + 1;
       } else {
-        counts['Nuit (22h–6h)'] = counts['Nuit (22h–6h)']! + 1;
+        counts[night] = counts[night]! + 1;
       }
     }
     return counts.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
@@ -300,7 +307,7 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
     final best = _sessions.reduce(
       (a, b) => a.pagesRead >= b.pagesRead ? a : b,
     );
-    return '${best.pagesRead} pages en ${_formatDuration(best.durationMinutes)}';
+    return AppLocalizations.of(context).pagesInDuration(best.pagesRead, _formatDuration(best.durationMinutes));
   }
 
   /// Reading regularity: average reading days per week.
@@ -309,9 +316,9 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
     if (period == null) return '—';
     final totalDays = period.lastDate.difference(period.firstDate).inDays + 1;
     final weeks = totalDays / 7;
-    if (weeks <= 0) return '${period.readingDays} j/sem';
+    if (weeks <= 0) return AppLocalizations.of(context).daysPerWeek('${period.readingDays}');
     final daysPerWeek = (period.readingDays / weeks).clamp(0, 7);
-    return '${daysPerWeek.toStringAsFixed(1)} j/sem';
+    return AppLocalizations.of(context).daysPerWeek(daysPerWeek.toStringAsFixed(1));
   }
 
   // ── Build ───────────────────────────────────────────────────────────
@@ -360,6 +367,7 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
                                   _buildMyRatingCard(isDark),
                                   const SizedBox(height: 16),
                                 ],
+                                BookRecapCard(book: widget.book, isDark: isDark),
                                 _buildFreeStatsCard(isDark),
                                 const SizedBox(height: 12),
                                 _buildReadingPeriodCard(isDark),
@@ -498,7 +506,7 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
         ),
         const Spacer(),
         Text(
-          'LIVRE TERMINÉ',
+          AppLocalizations.of(context).bookCompletedHeader,
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w800,
@@ -614,7 +622,7 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
         ),
         const SizedBox(height: 20),
         Text(
-          'Livre terminé !',
+          AppLocalizations.of(context).bookCompletedTitle,
           style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.bold,
@@ -623,7 +631,7 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
         ),
         const SizedBox(height: 6),
         Text(
-          'Félicitations, tu as terminé',
+          AppLocalizations.of(context).congratsFinished,
           style: TextStyle(
             fontSize: 15,
             color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
@@ -736,7 +744,7 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          'Terminé',
+                          AppLocalizations.of(context).completed,
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -864,7 +872,7 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
               child: _buildFreeStat(
                 emoji: '⏱',
                 value: _formatDuration(_stats!.totalMinutesRead),
-                label: 'de lecture',
+                label: AppLocalizations.of(context).ofReading,
                 isDark: isDark,
               ),
             ),
@@ -958,7 +966,7 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
               ),
               const SizedBox(height: 2),
               Text(
-                '${period.readingDays} jours de lecture',
+                AppLocalizations.of(context).readingDaysCount(period.readingDays),
                 style: TextStyle(
                   fontSize: 13,
                   color: isDark
@@ -987,22 +995,22 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
     // Compute premium metrics
     final avgMinPerPage = _stats?.avgMinutesPerPage ?? 0;
     final timePerPageValue = avgMinPerPage < 1
-        ? '${(avgMinPerPage * 60).round()} sec/page'
-        : '${avgMinPerPage.toStringAsFixed(1)} min/page';
+        ? AppLocalizations.of(context).secPerPageValue((avgMinPerPage * 60).round())
+        : AppLocalizations.of(context).minPerPageValue(avgMinPerPage.toStringAsFixed(1));
 
     final avgPagesPerSession = _stats?.avgPagesPerSession ?? 0;
-    final paceValue = '${avgPagesPerSession.toStringAsFixed(0)} pages/session';
+    final paceValue = AppLocalizations.of(context).pagesPerSessionValue(avgPagesPerSession.toStringAsFixed(0));
 
     final preferredSlot = _computePreferredSlot();
     final bestSession = _computeBestSession();
     final regularity = _computeRegularity();
 
     final insights = [
-      _InsightRow(emoji: '\u{231B}', label: 'Temps moyen par page', value: timePerPageValue),
-      _InsightRow(emoji: '\u{1F4C8}', label: 'Rythme moyen', value: paceValue),
-      _InsightRow(emoji: '\u{1F319}', label: 'Créneau préféré', value: preferredSlot),
-      _InsightRow(emoji: '\u{1F3C5}', label: 'Meilleure session', value: bestSession),
-      _InsightRow(emoji: '\u{1F4CA}', label: 'Régularité de lecture', value: regularity),
+      _InsightRow(emoji: '\u{231B}', label: AppLocalizations.of(context).avgTimePerPage, value: timePerPageValue),
+      _InsightRow(emoji: '\u{1F4C8}', label: AppLocalizations.of(context).avgPace, value: paceValue),
+      _InsightRow(emoji: '\u{1F319}', label: AppLocalizations.of(context).preferredSlot, value: preferredSlot),
+      _InsightRow(emoji: '\u{1F3C5}', label: AppLocalizations.of(context).bestSession, value: bestSession),
+      _InsightRow(emoji: '\u{1F4CA}', label: AppLocalizations.of(context).readingRegularity, value: regularity),
     ];
 
     return Container(
@@ -1047,7 +1055,7 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
                   const SizedBox(width: 10),
                 ],
                 Text(
-                  'Bilan du livre',
+                  AppLocalizations.of(context).bookReport,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -1081,6 +1089,7 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
             GestureDetector(
               onTap: () => NativePaywallService.present(
                 context,
+                trigger: 'book_completed_stats',
                 highlightedFeature: Feature.advancedStats,
               ),
               child: Container(
@@ -1101,7 +1110,7 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '\u{2728} Voir le bilan complet',
+                            AppLocalizations.of(context).viewFullReport,
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
@@ -1110,7 +1119,7 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Rythme, créneaux, régularité et plus',
+                            AppLocalizations.of(context).paceAndSlots,
                             style: TextStyle(
                               fontSize: 12,
                               color: Colors.brown.shade600,
@@ -1224,7 +1233,7 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Badges débloqués',
+            AppLocalizations.of(context).unlockedBadges,
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -1253,22 +1262,7 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
                 ),
                 child: Row(
                   children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.1)
-                            : Colors.white,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Center(
-                        child: Text(
-                          badge.icon,
-                          style: const TextStyle(fontSize: 20),
-                        ),
-                      ),
-                    ),
+                    RemoteBadgeImage.fromBadge(badge, size: 44),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -1366,8 +1360,8 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
             borderRadius: BorderRadius.circular(AppRadius.l),
           ),
         ),
-        child: const Text(
-          'Retour à l\'accueil',
+        child: Text(
+          AppLocalizations.of(context).backToHome,
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
         ),
       ),
