@@ -3343,6 +3343,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get buyOnAmazon => 'Buy on Amazon';
 
   @override
+  String get amazonAffiliateDisclosure =>
+      'As an Amazon Associate I earn from qualifying purchases.';
+
+  @override
   String get requestToJoin => 'Request to join';
 
   @override

@@ -16,6 +16,7 @@ import '../../widgets/cached_book_cover.dart';
 import 'create_custom_list_dialog.dart';
 import '../../widgets/constrained_content.dart';
 import '../../utils/amazon_affiliate.dart';
+import '../../widgets/amazon_disclosure.dart';
 
 class CuratedListDetailPage extends StatefulWidget {
   final CuratedList list;
@@ -605,6 +606,7 @@ class _CuratedListDetailPageState extends State<CuratedListDetailPage> {
                   ],
                 ),
               ),
+              const AmazonDisclosure(),
               const SizedBox(height: 12),
             ],
           ),

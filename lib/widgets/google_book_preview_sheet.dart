@@ -5,6 +5,7 @@ import '../services/google_books_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/amazon_affiliate.dart';
 import 'cached_book_cover.dart';
+import 'amazon_disclosure.dart';
 
 /// Fiche d'un livre Google Books en bottom sheet : couverture, métadonnées
 /// et résumé, avec un bouton d'ajout en bas.
@@ -213,6 +214,7 @@ Future<void> showGoogleBookPreviewSheet(
                             label: Text(l10n.buyOnAmazon),
                           ),
                         ),
+                        const AmazonDisclosure(),
                       ],
                     ),
                   ),

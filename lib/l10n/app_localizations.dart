@@ -6082,6 +6082,12 @@ abstract class AppLocalizations {
   /// **'Acheter sur Amazon'**
   String get buyOnAmazon;
 
+  /// No description provided for @amazonAffiliateDisclosure.
+  ///
+  /// In fr, this message translates to:
+  /// **'En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.'**
+  String get amazonAffiliateDisclosure;
+
   /// No description provided for @requestToJoin.
   ///
   /// In fr, this message translates to:

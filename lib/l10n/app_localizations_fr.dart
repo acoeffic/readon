@@ -3384,6 +3384,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get buyOnAmazon => 'Acheter sur Amazon';
 
   @override
+  String get amazonAffiliateDisclosure =>
+      'En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.';
+
+  @override
   String get requestToJoin => 'Demander à rejoindre';
 
   @override
