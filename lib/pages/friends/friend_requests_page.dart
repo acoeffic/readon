@@ -59,7 +59,7 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
       final requesterIds = friendsData.map((f) => f['requester_id'] as String).toList();
       final profiles = await supabase
           .from('profiles')
-          .select('id, display_name, email')
+          .select('id, display_name')
           .inFilter('id', requesterIds);
 
       final profileMap = <String, Map<String, dynamic>>{};
@@ -73,7 +73,6 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
         return {
           'request_id': f['id'],
           'display_name': profile?['display_name'] ?? 'Utilisateur',
-          'email': profile?['email'] ?? '',
         };
       }).toList();
 
@@ -171,7 +170,6 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
                     itemBuilder: (context, index) {
                       final req = _requests[index];
                       final name = req['display_name'] as String? ?? 'Utilisateur';
-                      final email = req['email'] as String? ?? '';
                       final rid = req['request_id']?.toString() ?? '';
                       final processing = _processing.contains(rid);
 
@@ -196,14 +194,7 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
                             const SizedBox(width: AppSpace.m),
 
                             Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(name, style: Theme.of(context).textTheme.titleMedium),
-                                  const SizedBox(height: AppSpace.xs),
-                                  Text(email, style: Theme.of(context).textTheme.bodyMedium),
-                                ],
-                              ),
+                              child: Text(name, style: Theme.of(context).textTheme.titleMedium),
                             ),
 
                             if (processing)

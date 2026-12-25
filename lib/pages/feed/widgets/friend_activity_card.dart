@@ -498,7 +498,6 @@ class _FriendActivityCardState extends State<FriendActivityCard> {
   Widget build(BuildContext context) {
     final displayName = widget.activity['author_name'] as String?;
     final userName = displayName ??
-                     widget.activity['author_email'] as String? ??
                      AppLocalizations.of(context).friendDefaultName;
     final userAvatar = widget.activity['author_avatar'] as String?;
     final authorId = widget.activity['author_id'] as String?;
@@ -1101,7 +1100,7 @@ class _ActivityDetailsSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final displayName = activity['author_name'] as String?;
-    final userName = displayName ?? activity['author_email'] as String? ?? AppLocalizations.of(context).friendDefaultName;
+    final userName = displayName ?? AppLocalizations.of(context).friendDefaultName;
     final payload = activity['payload'] as Map<String, dynamic>?;
     final pagesRead = payload?['pages_read'] as int?;
     final durationMinutes = (payload?['duration_minutes'] as num?)?.toDouble();

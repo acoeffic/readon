@@ -235,7 +235,7 @@ class GroupsService {
     final userIds = members.map((m) => m['user_id'] as String).toList();
     final profilesResponse = await _supabase
         .from('profiles')
-        .select('id, display_name, email, avatar_url')
+        .select('id, display_name, avatar_url')
         .inFilter('id', userIds);
 
     final profilesMap = {
@@ -248,7 +248,6 @@ class GroupsService {
       return GroupMember.fromJson({
         ...json,
         'user_name': profile?['display_name'],
-        'user_email': profile?['email'],
         'user_avatar': profile?['avatar_url'],
       });
     }).toList();

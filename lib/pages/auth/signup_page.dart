@@ -257,8 +257,9 @@ class _SignUpPageState extends State<SignUpPage> {
 
       if (user != null && res.session != null) {
         await supabase.from('profiles').upsert({
+          // L'e-mail est écrit par le trigger handle_new_user ; l'app n'a pas
+          // le droit de le lire, ce qu'un upsert exigerait.
           'id': user.id,
-          'email': email,
           'display_name': name,
           'created_at': DateTime.now().toIso8601String(),
         });

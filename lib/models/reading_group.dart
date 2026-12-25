@@ -68,7 +68,6 @@ class GroupMember {
   final String role;
   final DateTime joinedAt;
   final String? userName;
-  final String? userEmail;
   final String? userAvatar;
 
   GroupMember({
@@ -78,7 +77,6 @@ class GroupMember {
     required this.role,
     required this.joinedAt,
     this.userName,
-    this.userEmail,
     this.userAvatar,
   });
 
@@ -90,12 +88,11 @@ class GroupMember {
       role: json['role'] as String,
       joinedAt: DateTime.parse(json['joined_at'] as String),
       userName: json['user_name'] as String?,
-      userEmail: json['user_email'] as String?,
       userAvatar: json['user_avatar'] as String?,
     );
   }
 
-  String get displayName => userName ?? userEmail ?? 'Unknown';
+  String get displayName => userName ?? 'Unknown';
   bool get isAdmin => role == 'admin';
 }
 

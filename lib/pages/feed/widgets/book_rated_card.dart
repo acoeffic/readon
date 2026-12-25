@@ -229,7 +229,6 @@ class _BookRatedCardState extends State<BookRatedCard> {
     final l10n = AppLocalizations.of(context);
     final payload = _payload;
     final userName = widget.activity['author_name'] as String? ??
-        widget.activity['author_email'] as String? ??
         deviceL10n().friendDefaultName;
     final userAvatar = widget.activity['author_avatar'] as String?;
     final authorId = widget.activity['author_id'] as String?;

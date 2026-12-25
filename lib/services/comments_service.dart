@@ -12,7 +12,6 @@ class Comment {
   final String status;
   final DateTime createdAt;
   final DateTime updatedAt;
-  final String? authorEmail;
   final String? authorName;
   final String? authorAvatar;
 
@@ -25,7 +24,6 @@ class Comment {
     this.status = 'pending',
     required this.createdAt,
     required this.updatedAt,
-    this.authorEmail,
     this.authorName,
     this.authorAvatar,
   });
@@ -40,7 +38,6 @@ class Comment {
       status: json['status'] as String? ?? 'pending',
       createdAt: DateTime.parse(json['created_at'] as String),
       updatedAt: DateTime.parse(json['updated_at'] as String),
-      authorEmail: json['author_email'] as String?,
       authorName: json['author_name'] as String?,
       authorAvatar: json['author_avatar'] as String?,
     );
@@ -50,7 +47,7 @@ class Comment {
 
   bool get isPending => status == 'pending';
   bool get isApproved => status == 'approved';
-  String get displayName => authorName ?? authorEmail ?? 'Utilisateur';
+  String get displayName => authorName ?? 'Utilisateur';
 }
 
 class CommentsService {

@@ -235,12 +235,13 @@ class PushNotificationService {
 
       await Supabase.instance.client
           .from('profiles')
-          .upsert({
-        'id': userId,
+          // `update` et non `upsert` : un upsert exigerait le droit de lire
+          // fcm_token. Le profil existe toujours (trigger handle_new_user).
+          .update({
         'fcm_token': token,
         // Langue de l'app : les push/emails serveur sont localisés avec.
         'locale': PlatformDispatcher.instance.locale.languageCode,
-      });
+      }).eq('id', userId);
 
       debugPrint('FCM token saved');
     } catch (e) {

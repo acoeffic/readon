@@ -514,7 +514,6 @@ class _BookFinishedCardState extends State<BookFinishedCard>
   Widget build(BuildContext context) {
     final displayName = widget.activity['author_name'] as String?;
     final userName = displayName ??
-        widget.activity['author_email'] as String? ??
         AppLocalizations.of(context).friendDefaultName;
     final userAvatar = widget.activity['author_avatar'] as String?;
     final authorId = widget.activity['author_id'] as String?;
@@ -1365,7 +1364,7 @@ class _ActivityDetailsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final displayName = activity['author_name'] as String?;
     final userName =
-        displayName ?? activity['author_email'] as String? ?? AppLocalizations.of(context).friendDefaultName;
+        displayName ?? AppLocalizations.of(context).friendDefaultName;
     final payload = activity['payload'] as Map<String, dynamic>?;
     final pagesRead = payload?['pages_read'] as int?;
     final durationMinutes =

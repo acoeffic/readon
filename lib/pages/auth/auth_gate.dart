@@ -102,12 +102,18 @@
         // le creer maintenant avec les metadata de l'utilisateur
         if (profile == null) {
           final meta = user.userMetadata ?? {};
-          await Supabase.instance.client.from('profiles').upsert({
-            'id': userId,
-            'email': user.email,
-            'display_name': meta['display_name'] ?? meta['full_name'] ?? meta['name'] ?? '',
-            'created_at': DateTime.now().toIso8601String(),
-          }).timeout(_kAuthGateTimeout);
+          // `insert` et non `upsert` : un upsert exigerait le droit de lire
+          // l'e-mail. 23505 = profil créé entre-temps, rien à faire.
+          try {
+            await Supabase.instance.client.from('profiles').insert({
+              'id': userId,
+              'email': user.email,
+              'display_name': meta['display_name'] ?? meta['full_name'] ?? meta['name'] ?? '',
+              'created_at': DateTime.now().toIso8601String(),
+            }).timeout(_kAuthGateTimeout);
+          } on PostgrestException catch (e) {
+            if (e.code != '23505') rethrow;
+          }
 
           if (!mounted) return;
           setState(() {
