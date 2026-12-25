@@ -7180,4 +7180,29 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get badgeDescriptionError => 'No se pudo cargar la descripción.';
+
+  @override
+  String get onboardingSearchByTitleOrAuthor => 'O busca por título o autor';
+
+  @override
+  String get onboardingNoResultHint =>
+      'Revisa la ortografía, o prueba con el título del libro.';
+
+  @override
+  String get bookNotFoundAddManually => '¿No lo encuentras? Añádelo a mano';
+
+  @override
+  String get googleSignInInterrupted =>
+      'El inicio de sesión con Google no se completó. Inténtalo de nuevo o crea tu cuenta con tu email.';
+
+  @override
+  String get googleSignInFailed =>
+      'No se pudo iniciar sesión con Google. Inténtalo de nuevo o usa tu email.';
+
+  @override
+  String get googleSignInNetworkError =>
+      'Sin conexión a internet. Revisa tu red e inténtalo de nuevo.';
+
+  @override
+  String get orSignUpWithEmail => 'o con tu email';
 }

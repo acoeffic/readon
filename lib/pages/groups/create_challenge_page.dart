@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
@@ -661,6 +663,8 @@ class _BookSearchDialogState extends State<_BookSearchDialog> {
   List<GoogleBook> _searchResults = [];
   bool _isLoading = true;
   bool _isSearching = false;
+  Timer? _debounce;
+  int _searchSeq = 0;
 
   @override
   void initState() {
@@ -670,6 +674,7 @@ class _BookSearchDialogState extends State<_BookSearchDialog> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -686,20 +691,35 @@ class _BookSearchDialogState extends State<_BookSearchDialog> {
     }
   }
 
-  Future<void> _search(String query) async {
+  /// Appelé à chaque frappe : la recherche classée lance 4 requêtes Google
+  /// Books, on attend donc une pause de frappe avant de chercher.
+  void _onQueryChanged(String query) {
+    _debounce?.cancel();
     if (query.trim().length < 2) {
-      setState(() => _searchResults = []);
+      _searchSeq++;
+      setState(() {
+        _searchResults = [];
+        _isSearching = false;
+      });
       return;
     }
+    _debounce = Timer(const Duration(milliseconds: 350), () => _search(query));
+  }
 
+  Future<void> _search(String query) async {
+    final seq = ++_searchSeq;
     setState(() => _isSearching = true);
     try {
-      final results = await _googleBooksService.searchBooks(query);
+      // Même moteur que « Ajouter un livre » : titre, auteur, plein texte FR,
+      // fusion + tri par pertinence.
+      final results = await _googleBooksService.searchBooksRanked(query);
+      if (!mounted || seq != _searchSeq) return;
       setState(() {
         _searchResults = results;
         _isSearching = false;
       });
     } catch (e) {
+      if (!mounted || seq != _searchSeq) return;
       setState(() => _isSearching = false);
     }
   }
@@ -749,7 +769,7 @@ class _BookSearchDialogState extends State<_BookSearchDialog> {
                 ),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12),
               ),
-              onChanged: _search,
+              onChanged: _onQueryChanged,
             ),
             const SizedBox(height: AppSpace.m),
             SizedBox(

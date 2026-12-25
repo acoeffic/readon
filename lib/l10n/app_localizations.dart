@@ -12434,6 +12434,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La description n\'a pas pu être chargée.'**
   String get badgeDescriptionError;
+
+  /// No description provided for @onboardingSearchByTitleOrAuthor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ou recherche par titre ou auteur'**
+  String get onboardingSearchByTitleOrAuthor;
+
+  /// No description provided for @onboardingNoResultHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifie l\'orthographe, ou essaie avec le titre du livre.'**
+  String get onboardingNoResultHint;
+
+  /// No description provided for @bookNotFoundAddManually.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livre introuvable ? Ajoute-le à la main'**
+  String get bookNotFoundAddManually;
+
+  /// No description provided for @googleSignInInterrupted.
+  ///
+  /// In fr, this message translates to:
+  /// **'La connexion Google n\'a pas abouti. Réessaie, ou crée ton compte avec ton email.'**
+  String get googleSignInInterrupted;
+
+  /// No description provided for @googleSignInFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de se connecter avec Google. Réessaie, ou utilise ton email.'**
+  String get googleSignInFailed;
+
+  /// No description provided for @googleSignInNetworkError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de connexion internet. Vérifie ton réseau et réessaie.'**
+  String get googleSignInNetworkError;
+
+  /// No description provided for @orSignUpWithEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'ou avec ton email'**
+  String get orSignUpWithEmail;
 }
 
 class _AppLocalizationsDelegate

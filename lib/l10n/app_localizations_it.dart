@@ -7175,4 +7175,30 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get badgeDescriptionError => 'Impossibile caricare la descrizione.';
+
+  @override
+  String get onboardingSearchByTitleOrAuthor =>
+      'Oppure cerca per titolo o autore';
+
+  @override
+  String get onboardingNoResultHint =>
+      'Controlla l\'ortografia, o prova con il titolo del libro.';
+
+  @override
+  String get bookNotFoundAddManually => 'Non lo trovi? Aggiungilo a mano';
+
+  @override
+  String get googleSignInInterrupted =>
+      'L\'accesso con Google non è andato a buon fine. Riprova, o crea il tuo account con la tua email.';
+
+  @override
+  String get googleSignInFailed =>
+      'Impossibile accedere con Google. Riprova, o usa la tua email.';
+
+  @override
+  String get googleSignInNetworkError =>
+      'Nessuna connessione internet. Controlla la rete e riprova.';
+
+  @override
+  String get orSignUpWithEmail => 'o con la tua email';
 }

@@ -2879,5 +2879,12 @@
       }
     }
   },
-  "badgeDescriptionError": "Não foi possível carregar a descrição."
+  "badgeDescriptionError": "Não foi possível carregar a descrição.",
+  "onboardingSearchByTitleOrAuthor": "Ou pesquise por título ou autor",
+  "onboardingNoResultHint": "Verifique a ortografia ou tente com o título do livro.",
+  "bookNotFoundAddManually": "Não encontrou? Adicione manualmente",
+  "googleSignInInterrupted": "O login com o Google não foi concluído. Tente novamente ou crie sua conta com seu e-mail.",
+  "googleSignInFailed": "Não foi possível entrar com o Google. Tente novamente ou use seu e-mail.",
+  "googleSignInNetworkError": "Sem conexão com a internet. Verifique sua rede e tente novamente.",
+  "orSignUpWithEmail": "ou com seu e-mail"
 }

@@ -8,6 +8,7 @@ import '../../books/scan_book_cover_page.dart';
 import '../../books/scan_bookshelf_page.dart';
 import '../../../widgets/shelf_scan_promo_card.dart';
 import '../../../widgets/cached_book_cover.dart';
+import '../../../widgets/manual_add_book_sheet.dart';
 
 class StepManualAdd extends StatefulWidget {
   final ValueChanged<Book> onBookAdded;
@@ -34,13 +35,24 @@ class _StepManualAddState extends State<StepManualAdd> {
   bool _searching = false;
   bool _adding = false;
 
+  /// Dernière requête lancée : permet d'afficher un état « aucun résultat »
+  /// (avant : écran vide, « Suivant » grisé, aucune issue → abandon).
+  String? _lastQuery;
+
   Future<void> _search() async {
     final query = _searchController.text.trim();
     if (query.isEmpty) return;
+    FocusScope.of(context).unfocus();
 
-    setState(() => _searching = true);
+    setState(() {
+      _searching = true;
+      _lastQuery = query;
+    });
     try {
-      final results = await _googleBooksService.searchBooks(query);
+      // Même recherche que la page « Ajouter un livre » : titre exact,
+      // auteur, plein texte FR, fusion + tri par pertinence. L'appel brut
+      // `searchBooks` renvoyait des articles/revues pour un nom d'auteur.
+      final results = await _googleBooksService.searchBooksRanked(query);
       if (mounted) {
         setState(() {
           _searchResults = results;
@@ -88,6 +100,7 @@ class _StepManualAddState extends State<StepManualAdd> {
         setState(() {
           _searchResults.clear();
           _searchController.clear();
+          _lastQuery = null;
           _adding = false;
         });
       }
@@ -96,6 +109,15 @@ class _StepManualAddState extends State<StepManualAdd> {
         setState(() => _adding = false);
         _showError();
       }
+    }
+  }
+
+  /// Dernier recours : livre absent du catalogue (ou nom mal orthographié).
+  Future<void> _openManualAdd() async {
+    final created =
+        await ManualAddBookSheet.show(context, _searchController.text.trim());
+    if (created != null && mounted) {
+      await _addBook(created);
     }
   }
 
@@ -158,9 +180,9 @@ class _StepManualAddState extends State<StepManualAdd> {
             ),
           ),
           const SizedBox(height: AppSpace.l),
-          const Text(
-            'Ou recherche par titre',
-            style: TextStyle(fontSize: 14, color: Colors.black45),
+          Text(
+            l10n.onboardingSearchByTitleOrAuthor,
+            style: const TextStyle(fontSize: 14, color: Colors.black45),
           ),
           const SizedBox(height: AppSpace.s),
           Row(
@@ -201,8 +223,19 @@ class _StepManualAddState extends State<StepManualAdd> {
           if (_searchResults.isNotEmpty)
             Expanded(
               child: ListView.builder(
-                itemCount: _searchResults.length,
+                // +1 : lien « ajouter à la main » en fin de liste, au cas où
+                // le bon livre n'y est pas.
+                itemCount: _searchResults.length + 1,
                 itemBuilder: (context, index) {
+                  if (index == _searchResults.length) {
+                    return Center(
+                      child: TextButton.icon(
+                        onPressed: _adding ? null : _openManualAdd,
+                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        label: Text(l10n.bookNotFoundAddManually),
+                      ),
+                    );
+                  }
                   final gb = _searchResults[index];
                   return _SearchResultTile(
                     googleBook: gb,
@@ -212,6 +245,8 @@ class _StepManualAddState extends State<StepManualAdd> {
                 },
               ),
             )
+          else if (!_searching && _lastQuery != null)
+            Expanded(child: _buildNoResults(l10n))
           else if (!_searching && widget.addedBooks.isNotEmpty)
             Expanded(child: _buildAddedBooks())
           else
@@ -250,6 +285,45 @@ class _StepManualAddState extends State<StepManualAdd> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildNoResults(AppLocalizations l10n) {
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.m),
+        child: Column(
+          children: [
+            Text(
+              l10n.noBookFound,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Colors.black87,
+              ),
+            ),
+            const SizedBox(height: AppSpace.xs),
+            Text(
+              l10n.onboardingNoResultHint,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 14, color: Colors.black54),
+            ),
+            const SizedBox(height: AppSpace.m),
+            OutlinedButton.icon(
+              onPressed: _adding ? null : _openManualAdd,
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              label: Text(l10n.bookNotFoundAddManually),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                side: const BorderSide(color: AppColors.primary),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

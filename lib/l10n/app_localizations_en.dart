@@ -7133,4 +7133,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get badgeDescriptionError => 'The description could not be loaded.';
+
+  @override
+  String get onboardingSearchByTitleOrAuthor => 'Or search by title or author';
+
+  @override
+  String get onboardingNoResultHint =>
+      'Check the spelling, or try the book title.';
+
+  @override
+  String get bookNotFoundAddManually => 'Can\'t find it? Add it manually';
+
+  @override
+  String get googleSignInInterrupted =>
+      'Google sign-in didn\'t complete. Try again, or create your account with your email.';
+
+  @override
+  String get googleSignInFailed =>
+      'Couldn\'t sign in with Google. Try again, or use your email.';
+
+  @override
+  String get googleSignInNetworkError =>
+      'No internet connection. Check your network and try again.';
+
+  @override
+  String get orSignUpWithEmail => 'or with your email';
 }
