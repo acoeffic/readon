@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:lexday/features/badges/utils/badge_category_label.dart';
 import 'package:lexday/features/badges/services/badges_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/feature_flags.dart';
@@ -120,44 +121,8 @@ class _AllBadgesPageState extends State<AllBadgesPage> {
     return categories;
   }
 
-  String _getCategoryTitle(String category) {
-    switch (category) {
-      case 'books_completed':
-        return AppLocalizations.of(context).statsRecordBooksFinished;
-      case 'reading_time':
-        return AppLocalizations.of(context).badgeCatReadingTime;
-      case 'habit':
-        return AppLocalizations.of(context).badgeCatHabit;
-      case 'streak':
-        return 'Flows';
-      case 'goals':
-        return AppLocalizations.of(context).badgeCatGoals;
-      case 'social':
-        return AppLocalizations.of(context).badgeCatSocial;
-      case 'genres':
-        return AppLocalizations.of(context).badgeCatGenres;
-      case 'engagement':
-        return AppLocalizations.of(context).badgeCatEngagement;
-      case 'animated':
-        return AppLocalizations.of(context).badgeCatAnimated;
-      case 'secret':
-        return AppLocalizations.of(context).badgeCatSecret;
-      case 'style':
-        return AppLocalizations.of(context).badgeCatStyle;
-      case 'monthly':
-        return AppLocalizations.of(context).badgeCatMonthly;
-      case 'yearly':
-        return AppLocalizations.of(context).badgeCatYearly;
-      case 'anniversary':
-        return AppLocalizations.of(context).badgeCatAnniversary;
-      case 'annual_books':
-        return AppLocalizations.of(context).badgeCatAnnualBooks;
-      case 'occasion':
-        return AppLocalizations.of(context).badgeCatOccasion;
-      default:
-        return category;
-    }
-  }
+  String _getCategoryTitle(String category) =>
+      badgeCategoryLabel(AppLocalizations.of(context), category) ?? category;
 
   UserBadge? _getNextBadge() {
     // Trouver le prochain badge à débloquer (le plus proche d'être complété)

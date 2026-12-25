@@ -4136,5 +4136,26 @@
   "ffTitleAmbience": "Ambientes de lectura",
   "ffDescAmbience": "Lee con una chimenea, una cafetería, un arroyo o una noche de verano de fondo",
   "ffFreeAmbience": "Lluvia",
-  "ffPremAmbience": "5 ambientes"
+  "ffPremAmbience": "5 ambientes",
+  "badgeUnlockedBy": "Desbloqueada por {name}",
+  "@badgeUnlockedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeReactPrompt": "Reacciona a esta insignia",
+  "badgeReactedNotif": "{name} reaccionó a tu insignia «{badge}»",
+  "@badgeReactedNotif": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "badge": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeDescriptionError": "No se pudo cargar la descripción."
 }

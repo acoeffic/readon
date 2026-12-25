@@ -2858,5 +2858,26 @@
   "ffTitleAmbience": "Atmosfere di lettura",
   "ffDescAmbience": "Leggi con un camino, una caffetteria, un ruscello o una notte d'estate in sottofondo",
   "ffFreeAmbience": "Pioggia",
-  "ffPremAmbience": "5 atmosfere"
+  "ffPremAmbience": "5 atmosfere",
+  "badgeUnlockedBy": "Sbloccato da {name}",
+  "@badgeUnlockedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeReactPrompt": "Reagisci a questo badge",
+  "badgeReactedNotif": "{name} ha reagito al tuo badge «{badge}»",
+  "@badgeReactedNotif": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "badge": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeDescriptionError": "Impossibile caricare la descrizione."
 }

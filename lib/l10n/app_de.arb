@@ -2858,5 +2858,26 @@
   "ffTitleAmbience": "Leseklänge",
   "ffDescAmbience": "Lies mit Kaminfeuer, Café, Bach oder Sommernacht im Hintergrund",
   "ffFreeAmbience": "Regen",
-  "ffPremAmbience": "5 Klänge"
+  "ffPremAmbience": "5 Klänge",
+  "badgeUnlockedBy": "Freigeschaltet von {name}",
+  "@badgeUnlockedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeReactPrompt": "Reagiere auf dieses Badge",
+  "badgeReactedNotif": "{name} hat auf dein Badge „{badge}“ reagiert",
+  "@badgeReactedNotif": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "badge": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeDescriptionError": "Die Beschreibung konnte nicht geladen werden."
 }

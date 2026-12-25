@@ -133,6 +133,25 @@ class UserBadge {
 class BadgesService {
   final SupabaseClient _supabase = Supabase.instance.client;
 
+  static final Map<String, String> _descriptions = {};
+
+  /// Description d'un badge du catalogue. Cherche par nom si l'id manque
+  /// (anciennes activités du feed). Null si le badge n'existe plus.
+  Future<String?> getBadgeDescription(String? badgeId, String name) async {
+    final byId = badgeId != null && badgeId.isNotEmpty;
+    final key = byId ? badgeId : name;
+    final cached = _descriptions[key];
+    if (cached != null) return cached;
+
+    final rows = await _supabase
+        .from('badges')
+        .select('description')
+        .eq(byId ? 'id' : 'name', key)
+        .limit(1);
+    if (rows.isEmpty) return null;
+    return _descriptions[key] = rows.first['description'] as String;
+  }
+
   /// Récupérer les badges d'un utilisateur
   Future<List<UserBadge>> getUserBadges() async {
     try {

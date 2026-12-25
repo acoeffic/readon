@@ -71,36 +71,87 @@ class _PickerSheet extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             // Emojis row
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: ReactionService.allEmojis.map((emoji) {
-                final isSelected = currentEmoji == emoji;
-                final isPremiumEmoji = ReactionService.isPremiumEmoji(emoji);
-                final isLocked = isPremiumEmoji && !isPremium;
-
-                return _EmojiButton(
-                  emoji: emoji,
-                  isSelected: isSelected,
-                  showCrown: isLocked,
-                  onTap: () {
-                    if (isLocked) {
-                      Navigator.pop(context);
-                      NativePaywallService.present(
-                        context,
-                        trigger: 'reaction_picker',
-                        highlightedFeature: Feature.advancedReactions,
-                      );
-                    } else {
-                      Navigator.pop(context, emoji);
-                    }
-                  },
-                );
-              }).toList(),
+            ReactionEmojiRow(
+              currentEmoji: currentEmoji,
+              isPremium: isPremium,
+              onSelected: (emoji) => Navigator.pop(context, emoji),
+              onLocked: () {
+                Navigator.pop(context);
+                ReactionEmojiRow.presentPaywall(context);
+              },
             ),
             const SizedBox(height: 8),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Rangée des emojis de réaction, avec la couronne sur ceux réservés au
+/// Premium. Utilisée par le picker et par la vignette d'un badge.
+class ReactionEmojiRow extends StatelessWidget {
+  final String? currentEmoji;
+  final bool isPremium;
+
+  /// Nombre de réactions affiché sous chaque emoji ; rien si null.
+  final Map<String, int>? counts;
+  final ValueChanged<String> onSelected;
+  final VoidCallback onLocked;
+
+  const ReactionEmojiRow({
+    super.key,
+    required this.currentEmoji,
+    required this.isPremium,
+    this.counts,
+    required this.onSelected,
+    required this.onLocked,
+  });
+
+  static void presentPaywall(BuildContext context) {
+    NativePaywallService.present(
+      context,
+      trigger: 'reaction_picker',
+      highlightedFeature: Feature.advancedReactions,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: ReactionService.allEmojis.map((emoji) {
+        final isLocked = ReactionService.isPremiumEmoji(emoji) && !isPremium;
+        final button = _EmojiButton(
+          emoji: emoji,
+          isSelected: currentEmoji == emoji,
+          showCrown: isLocked,
+          onTap: () => isLocked ? onLocked() : onSelected(emoji),
+        );
+        final counts = this.counts;
+        if (counts == null) return button;
+        final count = counts[emoji] ?? 0;
+        // Flexible : la vignette est plus étroite que le picker, les emojis
+        // rétrécissent sur un petit écran au lieu de déborder.
+        return Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                button,
+                Text(
+                  count > 0 ? '$count' : '',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }).toList(),
     );
   }
 }

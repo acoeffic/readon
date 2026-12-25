@@ -7174,4 +7174,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ffPremAmbience => '5 Klänge';
+
+  @override
+  String badgeUnlockedBy(String name) {
+    return 'Freigeschaltet von $name';
+  }
+
+  @override
+  String get badgeReactPrompt => 'Reagiere auf dieses Badge';
+
+  @override
+  String badgeReactedNotif(String name, String badge) {
+    return '$name hat auf dein Badge „$badge“ reagiert';
+  }
+
+  @override
+  String get badgeDescriptionError =>
+      'Die Beschreibung konnte nicht geladen werden.';
 }

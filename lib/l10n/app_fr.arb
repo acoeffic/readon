@@ -4223,5 +4223,26 @@
   "ffTitleAmbience": "Ambiances de lecture",
   "ffDescAmbience": "Lis avec un feu de cheminée, un café, un ruisseau ou une nuit d'été en fond sonore",
   "ffFreeAmbience": "Pluie",
-  "ffPremAmbience": "5 ambiances"
+  "ffPremAmbience": "5 ambiances",
+  "badgeUnlockedBy": "Débloqué par {name}",
+  "@badgeUnlockedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeReactPrompt": "Réagis à ce badge",
+  "badgeReactedNotif": "{name} a réagi à ton badge « {badge} »",
+  "@badgeReactedNotif": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "badge": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeDescriptionError": "La description n'a pas pu être chargée."
 }
