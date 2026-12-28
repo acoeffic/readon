@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -12,6 +14,8 @@ import '../../services/groups_service.dart';
 import '../../providers/subscription_provider.dart';
 import '../../services/native_paywall_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../services/analytics_service.dart';
+import '../../widgets/club_invitations_list.dart';
 import '../../widgets/generated_club_cover.dart';
 import 'create_group_page.dart';
 import 'group_detail_page.dart';
@@ -32,6 +36,8 @@ class _GroupsPageState extends State<GroupsPage> {
 
   List<ReadingGroup> _myGroups = [];
   List<ReadingGroup> _publicGroups = [];
+  List<GroupInvitation> _invitations = [];
+  final Set<String> _answering = {};
   bool _isLoadingMyGroups = true;
   bool _isLoadingPublic = true;
   int _selectedTab = 0; // 0 = Mes clubs, 1 = Découvrir
@@ -46,8 +52,60 @@ class _GroupsPageState extends State<GroupsPage> {
     await Future.wait([
       _loadMyGroups(),
       _loadPublicGroups(),
+      _loadInvitations(),
     ]);
   }
+
+  Future<void> _loadInvitations() async {
+    if (Supabase.instance.client.auth.currentUser == null) return;
+    try {
+      final invitations = await _groupsService.getUserInvitations();
+      if (mounted) setState(() => _invitations = invitations);
+    } catch (e) {
+      debugPrint('GroupsPage._loadInvitations: $e');
+    }
+  }
+
+  Future<void> _answerInvitation(GroupInvitation inv, bool accept) async {
+    // Même limite que la création d'un club pour les comptes gratuits.
+    if (accept &&
+        !context.read<SubscriptionProvider>().isPremium &&
+        _myGroups.length >= FeatureFlags.maxFreeGroups) {
+      _showGroupLimitDialog();
+      return;
+    }
+    setState(() => _answering.add(inv.id));
+    try {
+      await _groupsService.respondToInvitation(
+          invitationId: inv.id, accept: accept);
+      unawaited(AnalyticsService().track(
+        AnalyticsEvent.clubInvitationAnswered,
+        properties: {'accepted': accept, 'source': 'clubs_page'},
+      ));
+      if (!mounted) return;
+      setState(() => _invitations.removeWhere((i) => i.id == inv.id));
+      if (!accept) return;
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (_) => GroupDetailPage(groupId: inv.groupId)),
+      );
+      if (mounted) _loadMyGroups();
+    } catch (e) {
+      debugPrint('GroupsPage._answerInvitation: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context).actionImpossible)));
+    } finally {
+      if (mounted) setState(() => _answering.remove(inv.id));
+    }
+  }
+
+  Widget _buildInvitations() => ClubInvitationsList(
+        invitations: _invitations,
+        processing: _answering,
+        onAnswer: _answerInvitation,
+      );
 
   Future<void> _loadMyGroups() async {
     setState(() => _isLoadingMyGroups = true);
@@ -306,9 +364,12 @@ class _GroupsPageState extends State<GroupsPage> {
 
     if (_myGroups.isEmpty) {
       return Center(
-        child: Column(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.l),
+          child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            ConstrainedContent(child: _buildInvitations()),
             Icon(Icons.group_off, size: 64, color: Colors.grey.shade400),
             const SizedBox(height: AppSpace.m),
             Text(
@@ -321,18 +382,20 @@ class _GroupsPageState extends State<GroupsPage> {
               style: const TextStyle(color: Colors.grey),
             ),
           ],
+          ),
         ),
       );
     }
 
     return RefreshIndicator(
-      onRefresh: _loadMyGroups,
+      onRefresh: () => Future.wait([_loadMyGroups(), _loadInvitations()]),
       child: ConstrainedContent(
         child: ListView.builder(
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.l),
-          itemCount: _myGroups.length,
+          itemCount: _myGroups.length + 1,
           itemBuilder: (context, index) {
-            final group = _myGroups[index];
+            if (index == 0) return _buildInvitations();
+            final group = _myGroups[index - 1];
             return _GroupCard(
               group: group,
               onTap: () => _navigateToGroupDetail(group),

@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../pages/feed/feed_page.dart';
 import '../pages/chat/ai_conversations_page.dart';
 import '../pages/profile/profile_page.dart';
+import '../pages/groups/club_discussion_page.dart';
 import '../pages/groups/groups_page.dart';
 import '../pages/reading/active_reading_session_page.dart';
 import '../pages/reading/book_recap_page.dart';
@@ -564,6 +565,13 @@ class _MainNavigationState extends State<MainNavigation>
     PushNotificationService.pendingInitialMessage = null;
 
     final data = message.data;
+    final clubRoute = PushNotificationService.clubRouteFor(data);
+    if (clubRoute != null) {
+      Future.delayed(const Duration(milliseconds: 300), () {
+        if (mounted) _handleDeepLinkRoute(clubRoute);
+      });
+      return;
+    }
     if (data['type'] == 'monthly_wrapped') {
       final month = int.tryParse(data['month'] ?? '');
       final year = int.tryParse(data['year'] ?? '');
@@ -607,6 +615,17 @@ class _MainNavigationState extends State<MainNavigation>
     final recapBookId = BookRecapReminderService.bookIdFromPayload(route);
     if (recapBookId != null) {
       _openBookRecap(recapBookId);
+      return;
+    }
+    final parts = route.split('/');
+    if (parts.length == 3 && parts.first == 'club') {
+      final bookId = int.tryParse(parts[2]);
+      if (bookId == null) return;
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => ClubDiscussionPage(groupId: parts[1], bookId: bookId),
+        ),
+      );
       return;
     }
     switch (route) {

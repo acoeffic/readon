@@ -7162,4 +7162,120 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orSignUpWithEmail => 'or with your email';
+
+  @override
+  String get clubDiscussions => 'Discussions';
+
+  @override
+  String get clubDiscussBook => 'Discuss';
+
+  @override
+  String get clubNewDiscussion => 'Talk about a book';
+
+  @override
+  String get clubDiscussionsEmpty =>
+      'Start the first discussion: pick a book and say what you think of it.';
+
+  @override
+  String get clubChooseCurrentBook => 'Choose a book';
+
+  @override
+  String get clubChangeCurrentBook => 'Change';
+
+  @override
+  String get clubRemoveCurrentBook => 'Remove';
+
+  @override
+  String clubMessageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages',
+      one: '1 message',
+      zero: 'No messages',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clubMessageHint => 'Your thoughts, a question…';
+
+  @override
+  String get clubNoMessagesTitle => 'No one has talked about this book yet';
+
+  @override
+  String get clubNoMessagesHint =>
+      'A question or a first impression is enough to get started.';
+
+  @override
+  String get clubSpoilerMark => 'Contains a spoiler';
+
+  @override
+  String clubSpoilerUpTo(int page) {
+    return 'Spoiler up to page $page';
+  }
+
+  @override
+  String clubSpoilerHidden(int page) {
+    return 'Spoiler: about page $page. Tap to read anyway.';
+  }
+
+  @override
+  String get clubSpoilerMaskedShort => 'Hidden message (spoiler)';
+
+  @override
+  String get clubSpoilerPageTitle => 'Up to which page?';
+
+  @override
+  String get clubSpoilerPageHelp =>
+      'Your message will be hidden from anyone who hasn\'t reached this page yet.';
+
+  @override
+  String get clubPageLabel => 'Page';
+
+  @override
+  String get clubMessageNotPublished => 'Not published';
+
+  @override
+  String get clubMessageError => 'Couldn\'t send the message. Try again.';
+
+  @override
+  String get clubMessageDelete => 'Delete message';
+
+  @override
+  String get clubMessageReport => 'Report message';
+
+  @override
+  String get clubJoinToTalk => 'Join the club to take part in the discussion.';
+
+  @override
+  String get clubPublicNotice =>
+      'Public club: any reader can read this discussion.';
+
+  @override
+  String get clubLoadOlder => 'See older messages';
+
+  @override
+  String get clubDiscussionLoadError => 'Couldn\'t load the discussion.';
+
+  @override
+  String get clubRetry => 'Try again';
+
+  @override
+  String clubInvitedYou(String club, String name) {
+    return '$name invited you to join “$club”';
+  }
+
+  @override
+  String get clubInvitationDecline => 'Decline';
+
+  @override
+  String clubTalkedAbout(String club, String name, String title) {
+    return '$name is talking about “$title” in $club';
+  }
+
+  @override
+  String clubRepliedToYou(String name, String title) {
+    return '$name replied to you about “$title”';
+  }
 }

@@ -1,6 +1,8 @@
 // lib/pages/notifications/notifications_page.dart
 // Page d'affichage des notifications
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -8,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/book.dart';
 import '../../models/reading_session.dart';
 import '../../services/activity_reactions_controller.dart';
+import '../../services/analytics_service.dart';
 import '../../services/groups_service.dart';
 import '../../services/notifications_service.dart';
 import '../../theme/app_theme.dart';
@@ -15,6 +18,8 @@ import '../../widgets/constrained_content.dart';
 import '../feed/feed_page.dart';
 import '../feed/widgets/badge_vignette.dart';
 import '../feed/widgets/comments_sheet.dart';
+import '../groups/club_discussion_page.dart';
+import '../groups/group_detail_page.dart';
 import '../sessions/session_detail_page.dart';
 
 class NotificationsPage extends StatefulWidget {
@@ -111,9 +116,55 @@ class _NotificationsPageState extends State<NotificationsPage> {
     }
   }
 
+  Future<void> _respondToGroupInvitation(
+      AppNotification notification, bool accept) async {
+    final l10n = AppLocalizations.of(context);
+    final invitationId =
+        notification.activityPayload?['invitation_id']?.toString();
+    if (invitationId == null) return;
+    setState(() => _processingRequests.add(notification.id));
+    try {
+      await GroupsService()
+          .respondToInvitation(invitationId: invitationId, accept: accept);
+      unawaited(AnalyticsService().track(
+        AnalyticsEvent.clubInvitationAnswered,
+        properties: {'accepted': accept, 'source': 'notifications'},
+      ));
+      await notificationsService.deleteNotification(notification.id);
+      if (!mounted) return;
+      setState(() =>
+          _notifications.removeWhere((n) => n.id == notification.id));
+      if (accept) _openClub(notification);
+    } catch (e) {
+      debugPrint('Erreur _respondToGroupInvitation: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.actionImpossible)),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _processingRequests.remove(notification.id));
+      }
+    }
+  }
+
+  /// Ouvre la discussion visée par la notification, sinon la page du club.
+  void _openClub(AppNotification notification) {
+    final groupId = notification.activityPayload?['group_id']?.toString();
+    if (groupId == null) return;
+    final bookId = (notification.activityPayload?['book_id'] as num?)?.toInt();
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => bookId == null
+          ? GroupDetailPage(groupId: groupId)
+          : ClubDiscussionPage(groupId: groupId, bookId: bookId),
+    ));
+  }
+
   void _handleAccept(AppNotification n) {
     HapticFeedback.mediumImpact();
-    if (n.type == NotificationType.groupJoinRequest) {
+    if (n.type == NotificationType.groupInvitation) {
+      _respondToGroupInvitation(n, true);
+    } else if (n.type == NotificationType.groupJoinRequest) {
       _respondToGroupJoinRequest(n, true);
     } else {
       _respondToFriendRequest(n, true);
@@ -122,7 +173,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   void _handleIgnore(AppNotification n) {
     HapticFeedback.selectionClick();
-    if (n.type == NotificationType.groupJoinRequest) {
+    if (n.type == NotificationType.groupInvitation) {
+      _respondToGroupInvitation(n, false);
+    } else if (n.type == NotificationType.groupJoinRequest) {
       _respondToGroupJoinRequest(n, false);
     } else {
       _respondToFriendRequest(n, false);
@@ -177,6 +230,12 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   void _onNotificationTap(AppNotification notification) {
     HapticFeedback.selectionClick();
+
+    if (notification.type == NotificationType.groupMessage ||
+        notification.type == NotificationType.groupReply) {
+      _openClub(notification);
+      return;
+    }
 
     if ((notification.type == NotificationType.comment ||
             notification.type == NotificationType.commentReply) &&
@@ -605,7 +664,11 @@ class _NotificationCard extends StatelessWidget {
       case NotificationType.friendRequest:
         return AppColors.gold;
       case NotificationType.groupJoinRequest:
+      case NotificationType.groupInvitation:
         return AppColors.primary;
+      case NotificationType.groupMessage:
+      case NotificationType.groupReply:
+        return AppColors.sageGreen;
     }
   }
 
@@ -620,9 +683,17 @@ class _NotificationCard extends StatelessWidget {
       case NotificationType.friendRequest:
         return Icons.person_add_alt_1_rounded;
       case NotificationType.groupJoinRequest:
+      case NotificationType.groupInvitation:
         return Icons.groups_rounded;
+      case NotificationType.groupMessage:
+        return Icons.forum_rounded;
+      case NotificationType.groupReply:
+        return Icons.reply_rounded;
     }
   }
+
+  String get _clubName =>
+      notification.activityPayload?['group_name']?.toString() ?? '';
 
   String _message(AppLocalizations l10n) {
     final bookTitle =
@@ -648,11 +719,20 @@ class _NotificationCard extends StatelessWidget {
             notification.activityPayload?['group_name']?.toString() ?? '';
         return l10n.sentGroupJoinRequest(
             notification.fromUserName, groupName);
+      case NotificationType.groupMessage:
+        return l10n.clubTalkedAbout(
+            _clubName, notification.fromUserName, bookTitle);
+      case NotificationType.groupReply:
+        return l10n.clubRepliedToYou(notification.fromUserName, bookTitle);
+      case NotificationType.groupInvitation:
+        return l10n.clubInvitedYou(_clubName, notification.fromUserName);
     }
   }
 
   bool get _hasActions =>
       notification.type == NotificationType.friendRequest ||
+      (notification.type == NotificationType.groupInvitation &&
+          notification.activityPayload?['invitation_id'] != null) ||
       (notification.type == NotificationType.groupJoinRequest &&
           notification.activityPayload?['request_status'] == 'pending');
 
@@ -666,7 +746,9 @@ class _NotificationCard extends StatelessWidget {
     final isTappable = onTap != null &&
         (notification.type == NotificationType.like ||
             notification.type == NotificationType.comment ||
-            notification.type == NotificationType.commentReply);
+            notification.type == NotificationType.commentReply ||
+            notification.type == NotificationType.groupMessage ||
+            notification.type == NotificationType.groupReply);
 
     // ── Couleurs / styles différenciés lu vs non-lu ──────────────────────
     // Non-lu : fond teinté sage, ombre, accent gauche épais, chip "Nouveau"

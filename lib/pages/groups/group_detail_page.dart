@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../widgets/club_discussions_section.dart';
 import '../../widgets/generated_club_cover.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -369,8 +370,12 @@ class _GroupDetailPageState extends State<GroupDetailPage> {
                   ),
                   const SizedBox(height: AppSpace.xl),
 
-                  // Current reading card
-                  _buildCurrentReadingCard(context),
+                  // Lecture du moment et discussions
+                  ClubDiscussionsSection(
+                    groupId: widget.groupId,
+                    isAdmin: _group!.isAdmin,
+                    isMember: _group!.isGroupMember,
+                  ),
                   const SizedBox(height: AppSpace.xl),
 
                   // Library section (compact preview)
@@ -707,51 +712,6 @@ class _GroupDetailPageState extends State<GroupDetailPage> {
                 ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCurrentReadingCard(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l.currentReading,
-          style: GoogleFonts.cormorantGaramond(
-            fontSize: 22,
-            fontWeight: FontWeight.w700,
-            color: _isDark ? Colors.white : Colors.black,
-          ),
-        ),
-        const SizedBox(height: AppSpace.m),
-        // Dashed empty state
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: (_isDark ? Colors.white : Colors.black).withValues(alpha: 0.15),
-              width: 1.5,
-              strokeAlign: BorderSide.strokeAlignInside,
-            ),
-          ),
-          child: Column(
-            children: [
-              Icon(Icons.menu_book_outlined, size: 36,
-                  color: (_isDark ? Colors.white : Colors.black).withValues(alpha: 0.25)),
-              const SizedBox(height: AppSpace.s),
-              Text(
-                l.noCurrentReading,
-                style: GoogleFonts.dmSans(
-                  fontSize: 14,
-                  color: (_isDark ? Colors.white : Colors.black).withValues(alpha: 0.4),
-                ),
               ),
             ],
           ),

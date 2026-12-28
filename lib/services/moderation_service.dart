@@ -23,7 +23,8 @@ enum ReportTargetType {
   comment,
   activity,
   readingSession,
-  review;
+  review,
+  groupMessage;
 
   String get dbValue {
     switch (this) {
@@ -39,6 +40,8 @@ enum ReportTargetType {
         return 'reading_session';
       case ReportTargetType.review:
         return 'review';
+      case ReportTargetType.groupMessage:
+        return 'group_message';
     }
   }
 }

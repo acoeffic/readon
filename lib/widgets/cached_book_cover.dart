@@ -1211,7 +1211,8 @@ class _GeneratedBookCover extends StatelessWidget {
                 fontWeight: FontWeight.w700,
                 height: 1.2,
               ),
-              maxLines: 4,
+              // Quatre lignes débordent d'une vignette de liste.
+              maxLines: width < 50 ? 3 : 4,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
             ),
