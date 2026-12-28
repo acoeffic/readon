@@ -216,6 +216,26 @@ class ChallengeService {
     }).toList();
   }
 
+  /// Id du défi de club que l'utilisateur vient de réussir (dernier quart
+  /// d'heure : endSession met la progression à jour juste avant l'écran de
+  /// fin). null si aucun.
+  Future<String?> getJustCompletedChallengeId() async {
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId == null) return null;
+    final since =
+        DateTime.now().toUtc().subtract(const Duration(minutes: 15));
+    final row = await _supabase
+        .from('challenge_participants')
+        .select('challenge_id')
+        .eq('user_id', userId)
+        .eq('completed', true)
+        .gte('completed_at', since.toIso8601String())
+        .order('completed_at', ascending: false)
+        .limit(1)
+        .maybeSingle();
+    return row?['challenge_id'] as String?;
+  }
+
   /// Nombre de jours (locaux) distincts, dans la fenêtre du défi, où le temps
   /// de lecture cumulé atteint [minutesPerDay]. `null` si indéterminable.
   Future<int?> _countQualifyingDays({

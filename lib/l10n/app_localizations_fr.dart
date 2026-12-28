@@ -5135,11 +5135,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get referralPageError => 'Une erreur est survenue. Réessaie.';
 
   @override
-  String get referralPromptBookTitle => 'Un bon livre se partage';
+  String get referralPromptBookTitle =>
+      'Et si vous lisiez le prochain à deux ?';
 
   @override
   String get referralPromptBookBody =>
-      'Invite un ami à lire avec toi : vous gagnez chacun 14 jours de premium dès qu\'il commence à lire.';
+      'Envoie un message à un ami qui aime lire : vous gagnez chacun 14 jours de premium dès qu\'il commence à lire.';
 
   @override
   String referralPromptStreakTitle(int days) {
@@ -5149,6 +5150,33 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get referralPromptStreakBody =>
       'C\'est plus facile de tenir à deux. Invite un ami : vous gagnez chacun 14 jours de premium dès qu\'il commence à lire.';
+
+  @override
+  String referralBookShareText(String title, String link) {
+    return '📚 Je viens de terminer « $title » ! On lit le prochain ensemble ? Je suis mes lectures avec LexDay : rejoins-moi, on gagne tous les deux 14 jours de premium quand tu commences à lire.\n$link';
+  }
+
+  @override
+  String referralStreakShareText(int days, String link) {
+    return '🔥 $days jours de lecture d\'affilée ! Tu me suis ? Je tiens le rythme avec LexDay : rejoins-moi, on gagne tous les deux 14 jours de premium quand tu commences à lire.\n$link';
+  }
+
+  @override
+  String get referralPromptChallengeTitle => 'Défi réussi 🎉';
+
+  @override
+  String get referralPromptChallengeBody =>
+      'Prêt pour le prochain ? Invite un ami à te suivre : vous gagnez chacun 14 jours de premium dès qu\'il commence à lire.';
+
+  @override
+  String referralChallengeShareText(String link) {
+    return '🎯 Je viens de réussir mon défi lecture sur LexDay ! Tu fais le prochain avec moi ? On gagne tous les deux 14 jours de premium quand tu commences à lire.\n$link';
+  }
+
+  @override
+  String referralShareCodeLine(String code) {
+    return 'Mon code de parrainage : $code';
+  }
 
   @override
   String get referralPromptCta => 'Inviter un ami';

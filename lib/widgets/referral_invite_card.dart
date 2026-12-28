@@ -78,37 +78,43 @@ class ReferralInviteCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Builder(
-                builder: (btnContext) => FilledButton.icon(
-                  onPressed: () {
-                    final box = btnContext.findRenderObject() as RenderBox?;
-                    final origin = box != null && box.hasSize
-                        ? box.localToGlobal(Offset.zero) & box.size
-                        : null;
-                    onShare(origin);
-                  },
-                  icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-                  label: Text(l.referralPromptCta),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
+          // Wrap : « Plus tard » passe à la ligne si l'écran ou la taille de
+          // texte ne laisse pas la place.
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Builder(
+                  builder: (btnContext) => FilledButton.icon(
+                    onPressed: () {
+                      final box = btnContext.findRenderObject() as RenderBox?;
+                      final origin = box != null && box.hasSize
+                          ? box.localToGlobal(Offset.zero) & box.size
+                          : null;
+                      onShare(origin);
+                    },
+                    icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+                    label: Text(l.referralPromptCta),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const Spacer(),
-              TextButton(
-                onPressed: onLater,
-                child: Text(
-                  l.firstSessionGoalLater,
-                  style: TextStyle(fontSize: 13, color: secondary),
+                TextButton(
+                  onPressed: onLater,
+                  child: Text(
+                    l.firstSessionGoalLater,
+                    style: TextStyle(fontSize: 13, color: secondary),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

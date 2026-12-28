@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../l10n/app_localizations.dart';
 import '../utils/app_constants.dart';
 
 /// Résultat de l'application d'un code de parrainage.
@@ -53,6 +54,19 @@ class ReferralService {
   /// Transforme une sortie d'app en porte d'entrée attribuée : le destinataire
   /// arrive avec le code de son parrain, et les deux gagnent 14 jours.
   static String get shareUrl => _cachedShareLink ?? kShareLandingUrl;
+
+  /// Ajoute le code de parrainage sous un message d'invitation. Sur iPhone, le
+  /// lien ne survit pas au passage par l'App Store : le code écrit dans le
+  /// message reste le seul moyen de rattacher le filleul après l'installation.
+  static String withCodeLine(AppLocalizations l, String text) {
+    final link = _cachedShareLink;
+    if (link == null) return text;
+    final code = link.substring(_referralBaseUrl.length);
+    return '$text\n${l.referralShareCodeLine(code)}';
+  }
+
+  @visibleForTesting
+  static void debugSetShareLink(String? link) => _cachedShareLink = link;
 
   /// À appeler après l'authentification. Best-effort : un échec laisse
   /// simplement le lien neutre en place.

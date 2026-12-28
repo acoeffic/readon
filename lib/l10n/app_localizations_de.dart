@@ -5129,11 +5129,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein Fehler ist aufgetreten. Versuche es erneut.';
 
   @override
-  String get referralPromptBookTitle => 'Ein gutes Buch teilt man';
+  String get referralPromptBookTitle =>
+      'Wie wäre es, das nächste zu zweit zu lesen?';
 
   @override
   String get referralPromptBookBody =>
-      'Lade einen Freund ein, mit dir zu lesen: Ihr bekommt beide 14 Tage Premium, sobald er zu lesen beginnt.';
+      'Schreib einem Freund, der gern liest: Ihr bekommt beide 14 Tage Premium, sobald er zu lesen beginnt.';
 
   @override
   String referralPromptStreakTitle(int days) {
@@ -5143,6 +5144,33 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get referralPromptStreakBody =>
       'Zu zweit hält man leichter durch. Lade einen Freund ein: Ihr bekommt beide 14 Tage Premium, sobald er zu lesen beginnt.';
+
+  @override
+  String referralBookShareText(String title, String link) {
+    return '📚 Ich habe gerade „$title“ beendet! Lesen wir das nächste zusammen? Ich verfolge meine Lektüre mit LexDay: Komm dazu, wir bekommen beide 14 Tage Premium, wenn du zu lesen beginnst.\n$link';
+  }
+
+  @override
+  String referralStreakShareText(int days, String link) {
+    return '🔥 $days Lesetage in Folge! Hältst du mit? Ich bleibe mit LexDay dran: Komm dazu, wir bekommen beide 14 Tage Premium, wenn du zu lesen beginnst.\n$link';
+  }
+
+  @override
+  String get referralPromptChallengeTitle => 'Challenge geschafft 🎉';
+
+  @override
+  String get referralPromptChallengeBody =>
+      'Bereit für die nächste? Lade einen Freund ein, mitzumachen: Ihr bekommt beide 14 Tage Premium, sobald er zu lesen beginnt.';
+
+  @override
+  String referralChallengeShareText(String link) {
+    return '🎯 Ich habe gerade meine Lese-Challenge auf LexDay geschafft! Machst du bei der nächsten mit? Wir bekommen beide 14 Tage Premium, wenn du zu lesen beginnst.\n$link';
+  }
+
+  @override
+  String referralShareCodeLine(String code) {
+    return 'Mein Einladungscode: $code';
+  }
 
   @override
   String get referralPromptCta => 'Freund einladen';
