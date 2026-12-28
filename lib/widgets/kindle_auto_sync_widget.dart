@@ -871,7 +871,10 @@ class _KindleAutoSyncWidgetState extends State<KindleAutoSyncWidget> {
     if (found.isEmpty) return;
     _extractedBooks = books
         .map((b) => found.containsKey(b.asin)
-            ? b.copyWith(percentComplete: found[b.asin]!.percent)
+            ? b.copyWith(
+                percentComplete: found[b.asin]!.percent,
+                positionSpan: found[b.asin]!.positionSpan,
+              )
             : b)
         .toList();
   }

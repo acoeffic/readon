@@ -733,8 +733,10 @@ class BooksService {
   /// Kindle). Datée au moment du sync — la session est du jour, donc elle
   /// compte pour la flamme (règle is_manual antidatée = exclue).
   ///
-  /// Sans `page_count` on ne sait pas convertir un % en pages : pas de session
-  /// (la page courante reste gérée par [getKindleCurrentPage]).
+  /// Sans `page_count`, le nombre de pages est cherché sur Google Books, puis
+  /// estimé depuis la longueur Kindle du livre ([estimatedPageCount]). Avant,
+  /// la session était abandonnée et la lecture perdue pour de bon, puisque
+  /// `kindle_percent` est déjà avancé à ce stade.
   /// Date de fin d'une session Kindle : le dernier jour lu selon le
   /// calendrier Amazon, dans la fenêtre ]dernier sync progression, maintenant].
   /// Ce jour = aujourd'hui (ou calendrier absent) → maintenant. Un jour passé
@@ -759,6 +761,8 @@ class BooksService {
     required int fromPercent,
     required int toPercent,
     required String title,
+    String? author,
+    int? estimatedPageCount,
     DateTime? endTime,
   }) async {
     final bookRow = await _supabase
@@ -766,8 +770,13 @@ class BooksService {
         .select('page_count')
         .eq('id', bookId)
         .maybeSingle();
-    final pageCount = (bookRow?['page_count'] as num?)?.toInt();
-    if (pageCount == null || pageCount <= 0) {
+    var pageCount = (bookRow?['page_count'] as num?)?.toInt() ?? 0;
+    if (pageCount <= 0) {
+      pageCount = await _findAndSavePageCount(bookId, title, author) ??
+          estimatedPageCount ??
+          0;
+    }
+    if (pageCount <= 0) {
       debugPrint(
           'importKindleBooks: pas de page_count pour "$title", session Kindle sautée');
       return false;
@@ -793,6 +802,37 @@ class BooksService {
       '($pages p., ~${duration.inMinutes} min estimées, fin ${endTime ?? 'maintenant'})',
     );
     return true;
+  }
+
+  /// Cherche le nombre de pages sur Google Books et l'enregistre sur le livre.
+  /// `null` si introuvable. Borné à 8 s : la sync en arrière-plan n'a qu'une
+  /// trentaine de secondes sur iOS.
+  Future<int?> _findAndSavePageCount(
+    int bookId,
+    String title,
+    String? author,
+  ) async {
+    if (GoogleBooksService.isCircuitOpen) return null;
+    try {
+      final metadata = await _fetchGoogleBooksMetadata(
+        _cleanBookTitle(title),
+        kindleAuthor: author,
+      ).timeout(const Duration(seconds: 8));
+      final pages = (metadata?['page_count'] as num?)?.toInt() ?? 0;
+      if (pages <= 0) return null;
+      try {
+        await _supabase.rpc('update_book_metadata', params: {
+          'p_book_id': bookId,
+          'p_page_count': pages,
+        });
+      } catch (e) {
+        debugPrint('Erreur enregistrement page_count pour "$title": $e');
+      }
+      return pages;
+    } catch (e) {
+      debugPrint('Erreur recherche page_count pour "$title": $e');
+      return null;
+    }
   }
 
   /// Page courante déduite de la progression Kindle pour [bookId], ou `null`
@@ -1146,6 +1186,8 @@ class BooksService {
                 fromPercent: previousPercent,
                 toPercent: percent,
                 title: kindleBook.title,
+                author: kindleBook.author,
+                estimatedPageCount: kindleBook.estimatedPageCount,
                 endTime: _kindleSessionEndTime(calendar, previousAt),
               )) {
                 kindleSessionsCreated++;

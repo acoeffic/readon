@@ -79,6 +79,10 @@ class KindleBookProgress {
   /// `user_books.kindle_asin` (et à terme pour la résolution des surlignages).
   final String? asin;
 
+  /// Longueur du livre en positions Kindle, connue seulement après lecture de
+  /// la page du lecteur. Non persistée.
+  final int? positionSpan;
+
   KindleBookProgress({
     required this.title,
     this.author,
@@ -86,6 +90,7 @@ class KindleBookProgress {
     this.lastReadDate,
     this.coverUrl,
     this.asin,
+    this.positionSpan,
   });
 
   factory KindleBookProgress.fromJson(Map<String, dynamic> json) {
@@ -108,13 +113,28 @@ class KindleBookProgress {
         'asin': asin,
       };
 
-  KindleBookProgress copyWith({int? percentComplete}) => KindleBookProgress(
+  /// Caractères par page, calibré sur le lecteur Kindle : 737 970 positions
+  /// pour 507 pages (un seul livre mesuré, donc un ordre de grandeur).
+  static const int _positionsPerPage = 1500;
+
+  /// Nombre de pages estimé depuis la longueur Kindle du livre, `null` si elle
+  /// est inconnue. Repli quand aucun catalogue ne donne de nombre de pages :
+  /// sert à créer la session, jamais à remplir `books.page_count`.
+  int? get estimatedPageCount {
+    final span = positionSpan;
+    if (span == null || span <= 0) return null;
+    return (span / _positionsPerPage).round().clamp(1, 3000);
+  }
+
+  KindleBookProgress copyWith({int? percentComplete, int? positionSpan}) =>
+      KindleBookProgress(
         title: title,
         author: author,
         percentComplete: percentComplete ?? this.percentComplete,
         lastReadDate: lastReadDate,
         coverUrl: coverUrl,
         asin: asin,
+        positionSpan: positionSpan ?? this.positionSpan,
       );
 }
 
@@ -158,11 +178,15 @@ class KindleReaderProgress {
   final int? kindlePage;
   final int? kindlePageCount;
 
+  /// Longueur du livre en positions Kindle (`endReadingPosition - srl`).
+  final int? positionSpan;
+
   KindleReaderProgress({
     required this.asin,
     required this.percent,
     this.kindlePage,
     this.kindlePageCount,
+    this.positionSpan,
   });
 }
 
@@ -918,7 +942,13 @@ class KindleWebViewService {
         final m = v as Map<String, dynamic>;
         final pct = (m['percent'] as num?)?.toInt();
         if (pct == null) return;
-        out[asin] = KindleReaderProgress(asin: asin, percent: pct);
+        final end = (m['end'] as num?)?.toInt();
+        final srl = (m['srl'] as num?)?.toInt() ?? 0;
+        out[asin] = KindleReaderProgress(
+          asin: asin,
+          percent: pct,
+          positionSpan: end == null ? null : end - srl,
+        );
       });
       return out;
     } catch (e) {
