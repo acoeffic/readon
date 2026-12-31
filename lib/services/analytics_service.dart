@@ -226,6 +226,11 @@ abstract final class AnalyticsEvent {
   // referral_page) → code_applied (`result` : success | invalid_code | …).
   // page_opened porte `source` (profile_header | settings | prompt). Permet de
   // lire quel déclencheur amène réellement des invitations.
+  // Clubs de lecture
+  static const clubMessageSent = 'club_message_sent';
+  static const clubCurrentBookSet = 'club_current_book_set';
+  static const clubInvitationAnswered = 'club_invitation_answered';
+
   static const referralPromptShown = 'referral_prompt_shown';
   static const referralPromptDismissed = 'referral_prompt_dismissed';
   static const referralShareTapped = 'referral_share_tapped';

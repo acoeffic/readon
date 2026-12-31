@@ -29,8 +29,8 @@ function jsonResponse(body: Record<string, unknown>, status = 200) {
   });
 }
 
-// Appelée uniquement par le trigger SQL `trigger_moderate_comment`, qui
-// présente la clé service_role (Vault) en Bearer. Comparer présence d'un
+// Appelée uniquement par les triggers SQL `trigger_moderate_comment` et
+// `trigger_moderate_group_message`, qui présentent la clé service_role (Vault) en Bearer. Comparer présence d'un
 // header ne suffit pas : la clé anon de l'app en fournit un. On exige donc
 // le service_role exact. Avec `verify_jwt = false` (config.toml), c'est ce
 // check qui protège la fonction.
@@ -70,7 +70,9 @@ serve(async (req) => {
   });
 
   try {
-    const { comment_id, content } = await req.json();
+    const { comment_id, content, target } = await req.json();
+    // Commentaires du feed par défaut, messages des clubs sur demande.
+    const table = target === "group_message" ? "group_messages" : "comments";
 
     if (!comment_id || !content) {
       return jsonResponse({ error: "comment_id and content required" }, 400);
@@ -80,7 +82,7 @@ serve(async (req) => {
     if (!OPENAI_API_KEY) {
       console.warn("OPENAI_API_KEY not set, auto-approving comment");
       await supabase
-        .from("comments")
+        .from(table)
         .update({ status: "approved" })
         .eq("id", comment_id);
       return jsonResponse({ status: "approved", reason: "auto-approved" });
@@ -103,7 +105,7 @@ serve(async (req) => {
       console.error("OpenAI error:", await openaiResponse.text());
       // Auto-approve on AI failure to not block user experience
       await supabase
-        .from("comments")
+        .from(table)
         .update({ status: "approved" })
         .eq("id", comment_id);
       return jsonResponse({ status: "approved", reason: "auto-approved (AI error)" });
@@ -115,7 +117,7 @@ serve(async (req) => {
     const newStatus = aiResponse.startsWith("REJECT") ? "rejected" : "approved";
 
     await supabase
-      .from("comments")
+      .from(table)
       .update({ status: newStatus })
       .eq("id", comment_id);
 

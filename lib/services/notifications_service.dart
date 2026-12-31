@@ -12,7 +12,10 @@ enum NotificationType {
   comment,
   commentReply,
   friendRequest,
-  groupJoinRequest;
+  groupJoinRequest,
+  groupMessage,
+  groupReply,
+  groupInvitation;
 
   static NotificationType fromString(String type) {
     switch (type) {
@@ -26,6 +29,12 @@ enum NotificationType {
         return NotificationType.friendRequest;
       case 'group_join_request':
         return NotificationType.groupJoinRequest;
+      case 'group_message':
+        return NotificationType.groupMessage;
+      case 'group_reply':
+        return NotificationType.groupReply;
+      case 'group_invitation':
+        return NotificationType.groupInvitation;
       default:
         return NotificationType.like;
     }
@@ -78,6 +87,8 @@ class AppNotification {
     );
   }
 
+  String get _clubName => activityPayload?['group_name']?.toString() ?? '';
+
   String get message {
     final bookTitle = activityPayload?['book_title']?.toString() ?? deviceL10n().notifYourReading;
 
@@ -93,6 +104,12 @@ class AppNotification {
       case NotificationType.groupJoinRequest:
         final groupName = activityPayload?['group_name']?.toString() ?? deviceL10n().notifYourClub;
         return deviceL10n().notifGroupJoin(fromUserName, groupName);
+      case NotificationType.groupMessage:
+        return deviceL10n().clubTalkedAbout(_clubName, fromUserName, bookTitle);
+      case NotificationType.groupReply:
+        return deviceL10n().clubRepliedToYou(fromUserName, bookTitle);
+      case NotificationType.groupInvitation:
+        return deviceL10n().clubInvitedYou(_clubName, fromUserName);
     }
   }
 
@@ -139,14 +156,7 @@ class NotificationsService {
       final userId = _supabase.auth.currentUser?.id;
       if (userId == null) return [];
 
-      final response = await _supabase.rpc(
-        'get_user_notifications',
-        params: {
-          'p_user_id': userId,
-          'p_limit': limit,
-          'p_offset': offset,
-        },
-      );
+      final response = await _fetchNotifications(userId, limit, offset);
 
       if (response == null || (response as List).isEmpty) return [];
 
@@ -156,6 +166,24 @@ class NotificationsService {
     } catch (e) {
       debugPrint('Erreur getNotifications: $e');
       return [];
+    }
+  }
+
+  /// v2 ajoute les notifications de club. Tant que la migration
+  /// club_discussions n'est pas en place, on retombe sur l'ancienne RPC.
+  Future<dynamic> _fetchNotifications(
+      String userId, int limit, int offset) async {
+    try {
+      return await _supabase.rpc(
+        'get_user_notifications_v2',
+        params: {'p_limit': limit, 'p_offset': offset},
+      );
+    } on PostgrestException catch (e) {
+      if (e.code != 'PGRST202') rethrow; // PGRST202 : fonction inconnue
+      return _supabase.rpc(
+        'get_user_notifications',
+        params: {'p_user_id': userId, 'p_limit': limit, 'p_offset': offset},
+      );
     }
   }
 

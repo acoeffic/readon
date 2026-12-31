@@ -7221,4 +7221,123 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get orSignUpWithEmail => 'oder mit deiner E-Mail';
+
+  @override
+  String get clubDiscussions => 'Diskussionen';
+
+  @override
+  String get clubDiscussBook => 'Diskutieren';
+
+  @override
+  String get clubNewDiscussion => 'Über ein Buch sprechen';
+
+  @override
+  String get clubDiscussionsEmpty =>
+      'Starte die erste Diskussion: Wähle ein Buch und sag, was du davon hältst.';
+
+  @override
+  String get clubChooseCurrentBook => 'Buch auswählen';
+
+  @override
+  String get clubChangeCurrentBook => 'Ändern';
+
+  @override
+  String get clubRemoveCurrentBook => 'Entfernen';
+
+  @override
+  String clubMessageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Nachrichten',
+      one: '1 Nachricht',
+      zero: 'Keine Nachrichten',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clubMessageHint => 'Deine Meinung, eine Frage…';
+
+  @override
+  String get clubNoMessagesTitle =>
+      'Noch hat niemand über dieses Buch gesprochen';
+
+  @override
+  String get clubNoMessagesHint =>
+      'Eine Frage oder ein erster Eindruck genügt für den Anfang.';
+
+  @override
+  String get clubSpoilerMark => 'Enthält einen Spoiler';
+
+  @override
+  String clubSpoilerUpTo(int page) {
+    return 'Spoiler bis Seite $page';
+  }
+
+  @override
+  String clubSpoilerHidden(int page) {
+    return 'Spoiler: betrifft Seite $page. Tippe, um trotzdem zu lesen.';
+  }
+
+  @override
+  String get clubSpoilerMaskedShort => 'Verborgene Nachricht (Spoiler)';
+
+  @override
+  String get clubSpoilerPageTitle => 'Bis zu welcher Seite?';
+
+  @override
+  String get clubSpoilerPageHelp =>
+      'Deine Nachricht bleibt für alle verborgen, die noch nicht so weit sind.';
+
+  @override
+  String get clubPageLabel => 'Seite';
+
+  @override
+  String get clubMessageNotPublished => 'Nicht veröffentlicht';
+
+  @override
+  String get clubMessageError =>
+      'Nachricht konnte nicht gesendet werden. Versuche es erneut.';
+
+  @override
+  String get clubMessageDelete => 'Nachricht löschen';
+
+  @override
+  String get clubMessageReport => 'Nachricht melden';
+
+  @override
+  String get clubJoinToTalk => 'Tritt dem Club bei, um mitzudiskutieren.';
+
+  @override
+  String get clubPublicNotice =>
+      'Öffentlicher Club: Alle können diese Diskussion lesen.';
+
+  @override
+  String get clubLoadOlder => 'Ältere Nachrichten anzeigen';
+
+  @override
+  String get clubDiscussionLoadError =>
+      'Diskussion konnte nicht geladen werden.';
+
+  @override
+  String get clubRetry => 'Erneut versuchen';
+
+  @override
+  String clubInvitedYou(String club, String name) {
+    return '$name lädt dich zu „$club“ ein';
+  }
+
+  @override
+  String get clubInvitationDecline => 'Ablehnen';
+
+  @override
+  String clubTalkedAbout(String club, String name, String title) {
+    return '$name spricht in $club über „$title“';
+  }
+
+  @override
+  String clubRepliedToYou(String name, String title) {
+    return '$name hat dir zu „$title“ geantwortet';
+  }
 }

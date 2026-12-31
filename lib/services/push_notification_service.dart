@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../features/wrapped/monthly/monthly_wrapped_screen.dart';
 import 'analytics_service.dart';
+import 'deep_link_service.dart';
 import 'monthly_notification_service.dart';
 import 'notification_permission.dart';
 import 'wrapped_banner_service.dart';
@@ -249,6 +250,23 @@ class PushNotificationService {
     }
   }
 
+  /// Route interne d'un push de club : `club/<id du club>/<id du livre>` pour
+  /// une discussion, les notifications (où l'on accepte) pour une invitation.
+  static String? clubRouteFor(Map<String, dynamic> data) {
+    switch (data['type']) {
+      case 'group_message':
+      case 'group_reply':
+        final groupId = data['groupId']?.toString() ?? '';
+        final bookId = int.tryParse(data['bookId']?.toString() ?? '');
+        if (groupId.isEmpty || bookId == null) return null;
+        return 'club/$groupId/$bookId';
+      case 'group_invitation':
+        return 'notifications';
+      default:
+        return null;
+    }
+  }
+
   /// Route the user to the correct screen based on the notification payload.
   static void _handleMessageTap(RemoteMessage message) {
     final data = message.data;
@@ -274,6 +292,11 @@ class PushNotificationService {
         // encore prêt (ex: app en cold start, splash visible), la bannière
         // dans le feed prendra le relais.
         _pushWrappedScreen(month: month, year: year);
+      case 'group_message':
+      case 'group_reply':
+      case 'group_invitation':
+        final route = clubRouteFor(data);
+        if (route != null) DeepLinkService.openRoute(route);
       // Other notification types (comment, like, friend_request, etc.)
       // are handled by in-app navigation and don't need explicit routing here.
     }

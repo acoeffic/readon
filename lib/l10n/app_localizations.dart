@@ -12482,6 +12482,192 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'ou avec ton email'**
   String get orSignUpWithEmail;
+
+  /// No description provided for @clubDiscussions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discussions'**
+  String get clubDiscussions;
+
+  /// No description provided for @clubDiscussBook.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discuter'**
+  String get clubDiscussBook;
+
+  /// No description provided for @clubNewDiscussion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parler d\'un livre'**
+  String get clubNewDiscussion;
+
+  /// No description provided for @clubDiscussionsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lance la première discussion : choisis un livre et dis ce que tu en penses.'**
+  String get clubDiscussionsEmpty;
+
+  /// No description provided for @clubChooseCurrentBook.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un livre'**
+  String get clubChooseCurrentBook;
+
+  /// No description provided for @clubChangeCurrentBook.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer'**
+  String get clubChangeCurrentBook;
+
+  /// No description provided for @clubRemoveCurrentBook.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get clubRemoveCurrentBook;
+
+  /// No description provided for @clubMessageCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun message} =1{1 message} other{{count} messages}}'**
+  String clubMessageCount(int count);
+
+  /// No description provided for @clubMessageHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton avis, une question…'**
+  String get clubMessageHint;
+
+  /// No description provided for @clubNoMessagesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne n\'a encore parlé de ce livre'**
+  String get clubNoMessagesTitle;
+
+  /// No description provided for @clubNoMessagesHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une question ou une première impression suffit pour lancer la discussion.'**
+  String get clubNoMessagesHint;
+
+  /// No description provided for @clubSpoilerMark.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contient un spoiler'**
+  String get clubSpoilerMark;
+
+  /// No description provided for @clubSpoilerUpTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Spoiler jusqu\'à la page {page}'**
+  String clubSpoilerUpTo(int page);
+
+  /// No description provided for @clubSpoilerHidden.
+  ///
+  /// In fr, this message translates to:
+  /// **'Spoiler : parle de la page {page}. Touche pour lire quand même.'**
+  String clubSpoilerHidden(int page);
+
+  /// No description provided for @clubSpoilerMaskedShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message masqué (spoiler)'**
+  String get clubSpoilerMaskedShort;
+
+  /// No description provided for @clubSpoilerPageTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu\'à quelle page ?'**
+  String get clubSpoilerPageTitle;
+
+  /// No description provided for @clubSpoilerPageHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton message sera masqué pour ceux qui n\'ont pas encore lu cette page.'**
+  String get clubSpoilerPageHelp;
+
+  /// No description provided for @clubPageLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Page'**
+  String get clubPageLabel;
+
+  /// No description provided for @clubMessageNotPublished.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non publié'**
+  String get clubMessageNotPublished;
+
+  /// No description provided for @clubMessageError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'envoyer le message. Réessaie.'**
+  String get clubMessageError;
+
+  /// No description provided for @clubMessageDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer le message'**
+  String get clubMessageDelete;
+
+  /// No description provided for @clubMessageReport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler le message'**
+  String get clubMessageReport;
+
+  /// No description provided for @clubJoinToTalk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoins le club pour participer à la discussion.'**
+  String get clubJoinToTalk;
+
+  /// No description provided for @clubPublicNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Club public : tous les lecteurs peuvent lire cette discussion.'**
+  String get clubPublicNotice;
+
+  /// No description provided for @clubLoadOlder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les messages plus anciens'**
+  String get clubLoadOlder;
+
+  /// No description provided for @clubDiscussionLoadError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger la discussion.'**
+  String get clubDiscussionLoadError;
+
+  /// No description provided for @clubRetry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get clubRetry;
+
+  /// No description provided for @clubInvitedYou.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} t\'invite à rejoindre « {club} »'**
+  String clubInvitedYou(String club, String name);
+
+  /// No description provided for @clubInvitationDecline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get clubInvitationDecline;
+
+  /// No description provided for @clubTalkedAbout.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} parle de « {title} » dans {club}'**
+  String clubTalkedAbout(String club, String name, String title);
+
+  /// No description provided for @clubRepliedToYou.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} t\'a répondu à propos de « {title} »'**
+  String clubRepliedToYou(String name, String title);
 }
 
 class _AppLocalizationsDelegate
