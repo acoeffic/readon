@@ -102,7 +102,9 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
           action: SnackBarAction(
             label: l.cancel,
             onPressed: () async {
-              setState(() => _isHidden = !newValue);
+              // Le snackbar survit à la page : « Annuler » peut être touché
+              // après un retour arrière, sur un State démonté.
+              if (mounted) setState(() => _isHidden = !newValue);
               try {
                 await ReadingSessionService().toggleSessionHidden(
                   widget.session.id,
