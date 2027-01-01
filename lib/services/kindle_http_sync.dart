@@ -249,7 +249,12 @@ class KindleHttpSync {
 
   /// % lu depuis le HTML du lecteur. `null` si le livre n'a jamais été
   /// ouvert ou si les champs manquent (refonte Amazon).
-  static int? parseReaderPercent(String html) {
+  static int? parseReaderPercent(String html) =>
+      parseReaderPosition(html)?.percent;
+
+  /// Même lecture que [parseReaderPercent], avec en plus la longueur du livre
+  /// en positions Kindle (`endReadingPosition - srl`).
+  static ({int percent, int span})? parseReaderPosition(String html) {
     final t = html.replaceAll(r'\x22', '"');
     int? num(String key) {
       final m = RegExp('"$key":(-?\\d+)').firstMatch(t);
@@ -263,8 +268,11 @@ class KindleHttpSync {
     var srl = num('srl') ?? 0;
     if (srl < 0) srl = 0;
     final span = end - srl;
-    if (span <= 0) return 0;
-    return ((pos - srl) / span * 100).round().clamp(0, 100);
+    if (span <= 0) return (percent: 0, span: 0);
+    return (
+      percent: ((pos - srl) / span * 100).round().clamp(0, 100),
+      span: span,
+    );
   }
 
   /// Jours lus (`"days_read":["2026-09-11", …]`) dans le HTML d'Insights.
@@ -520,9 +528,12 @@ class KindleHttpSync {
           if (r.statusCode != 200) continue;
           responded++;
           if (readerLayoutLooksValid(r.body)) layoutOk++;
-          final pct = parseReaderPercent(r.body);
-          if (pct == null) continue;
-          progressed.add(byAsin[asin]!.copyWith(percentComplete: pct));
+          final position = parseReaderPosition(r.body);
+          if (position == null) continue;
+          progressed.add(byAsin[asin]!.copyWith(
+            percentComplete: position.percent,
+            positionSpan: position.span,
+          ));
         } catch (e) {
           debugPrint('KindleHttpSync: $asin KO: $e');
         }

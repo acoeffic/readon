@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../features/badges/services/badges_service.dart';
 import '../models/book.dart';
 import '../models/reading_session.dart';
 import '../widgets/cached_book_cover.dart';
@@ -733,8 +734,10 @@ class BooksService {
   /// Kindle). Datée au moment du sync — la session est du jour, donc elle
   /// compte pour la flamme (règle is_manual antidatée = exclue).
   ///
-  /// Sans `page_count` on ne sait pas convertir un % en pages : pas de session
-  /// (la page courante reste gérée par [getKindleCurrentPage]).
+  /// Sans `page_count`, le nombre de pages est cherché sur Google Books, puis
+  /// estimé depuis la longueur Kindle du livre ([estimatedPageCount]). Avant,
+  /// la session était abandonnée et la lecture perdue pour de bon, puisque
+  /// `kindle_percent` est déjà avancé à ce stade.
   /// Date de fin d'une session Kindle : le dernier jour lu selon le
   /// calendrier Amazon, dans la fenêtre ]dernier sync progression, maintenant].
   /// Ce jour = aujourd'hui (ou calendrier absent) → maintenant. Un jour passé
@@ -754,11 +757,14 @@ class BooksService {
     return at21.isAfter(now) ? now : at21;
   }
 
-  Future<bool> _createKindleSession({
+  /// Renvoie l'id de la session créée, `null` si aucune ne l'a été.
+  Future<String?> _createKindleSession({
     required int bookId,
     required int fromPercent,
     required int toPercent,
     required String title,
+    String? author,
+    int? estimatedPageCount,
     DateTime? endTime,
   }) async {
     final bookRow = await _supabase
@@ -766,21 +772,26 @@ class BooksService {
         .select('page_count')
         .eq('id', bookId)
         .maybeSingle();
-    final pageCount = (bookRow?['page_count'] as num?)?.toInt();
-    if (pageCount == null || pageCount <= 0) {
+    var pageCount = (bookRow?['page_count'] as num?)?.toInt() ?? 0;
+    if (pageCount <= 0) {
+      pageCount = await _findAndSavePageCount(bookId, title, author) ??
+          estimatedPageCount ??
+          0;
+    }
+    if (pageCount <= 0) {
       debugPrint(
           'importKindleBooks: pas de page_count pour "$title", session Kindle sautée');
-      return false;
+      return null;
     }
     int toPage(int pct) => (pct / 100 * pageCount).round().clamp(0, pageCount).toInt();
     final startPage = toPage(fromPercent);
     final endPage = toPage(toPercent);
     final pages = endPage - startPage;
-    if (pages < 1) return false;
+    if (pages < 1) return null;
 
     final sessionService = ReadingSessionService();
     final duration = await sessionService.estimateDurationForPages(pages);
-    await sessionService.insertPastSession(
+    final session = await sessionService.insertPastSession(
       bookId: bookId.toString(),
       startPage: startPage,
       endPage: endPage,
@@ -792,7 +803,38 @@ class BooksService {
       'importKindleBooks: session Kindle "$title" p.$startPage→$endPage '
       '($pages p., ~${duration.inMinutes} min estimées, fin ${endTime ?? 'maintenant'})',
     );
-    return true;
+    return session.id;
+  }
+
+  /// Cherche le nombre de pages sur Google Books et l'enregistre sur le livre.
+  /// `null` si introuvable. Borné à 8 s : la sync en arrière-plan n'a qu'une
+  /// trentaine de secondes sur iOS.
+  Future<int?> _findAndSavePageCount(
+    int bookId,
+    String title,
+    String? author,
+  ) async {
+    if (GoogleBooksService.isCircuitOpen) return null;
+    try {
+      final metadata = await _fetchGoogleBooksMetadata(
+        _cleanBookTitle(title),
+        kindleAuthor: author,
+      ).timeout(const Duration(seconds: 8));
+      final pages = (metadata?['page_count'] as num?)?.toInt() ?? 0;
+      if (pages <= 0) return null;
+      try {
+        await _supabase.rpc('update_book_metadata', params: {
+          'p_book_id': bookId,
+          'p_page_count': pages,
+        });
+      } catch (e) {
+        debugPrint('Erreur enregistrement page_count pour "$title": $e');
+      }
+      return pages;
+    } catch (e) {
+      debugPrint('Erreur recherche page_count pour "$title": $e');
+      return null;
+    }
   }
 
   /// Page courante déduite de la progression Kindle pour [bookId], ou `null`
@@ -931,6 +973,8 @@ class BooksService {
       debugPrint('importKindleBooks: préchargement métadonnées KO: $e');
     }
 
+    // Sessions créées par cet import : id → livre terminé.
+    final newSessions = <String, bool>{};
     var processed = 0;
     final totalBooks = kindleBooks.length;
 
@@ -1141,14 +1185,18 @@ class BooksService {
             try {
               final previousAt = DateTime.tryParse(
                   existingUserBook['kindle_progress_at'] as String? ?? '');
-              if (await _createKindleSession(
+              final sessionId = await _createKindleSession(
                 bookId: bookId,
                 fromPercent: previousPercent,
                 toPercent: percent,
                 title: kindleBook.title,
+                author: kindleBook.author,
+                estimatedPageCount: kindleBook.estimatedPageCount,
                 endTime: _kindleSessionEndTime(calendar, previousAt),
-              )) {
+              );
+              if (sessionId != null) {
                 kindleSessionsCreated++;
+                newSessions[sessionId] = percent == 100;
               }
             } catch (e) {
               debugPrint(
@@ -1173,7 +1221,35 @@ class BooksService {
         debugPrint('Erreur import livre Kindle "${kindleBook.title}": $e');
       }
     }
+    await _checkBadgesAfterKindleImport(newSessions);
     return imported;
+  }
+
+  /// Vérifie les badges après un import Kindle, comme en fin de session au
+  /// chrono. Sans ça, une lecture faite seulement sur Kindle ne débloquait rien
+  /// avant la prochaine action dans l'app (série, temps de lecture…), et jamais
+  /// les badges d'occasion, vérifiés session par session.
+  ///
+  /// Appelé même sans nouvelle session : les jours lus du calendrier Amazon,
+  /// enregistrés juste avant l'import, peuvent suffire à prolonger la série.
+  /// Attribution silencieuse, et jamais bloquante pour la sync.
+  Future<void> _checkBadgesAfterKindleImport(
+    Map<String, bool> newSessions,
+  ) async {
+    const timeout = Duration(seconds: 6);
+    final badges = BadgesService();
+    try {
+      await Future.wait([
+        badges.checkAndAwardBadges(),
+        for (final session in newSessions.entries)
+          badges.checkSecretBadges(
+            sessionId: session.key,
+            bookFinished: session.value,
+          ),
+      ]).timeout(timeout);
+    } catch (e) {
+      debugPrint('importKindleBooks: vérification des badges KO: $e');
+    }
   }
 
   /// Échappe les métacaractères LIKE d'un titre avant de l'injecter dans un
