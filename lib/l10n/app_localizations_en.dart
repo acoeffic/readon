@@ -7286,4 +7286,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String clubRepliedToYou(String name, String title) {
     return '$name replied to you about “$title”';
   }
+
+  @override
+  String get pageCountAdd => 'Add page count';
+
+  @override
+  String get pageCountEditTitle => 'Page count';
+
+  @override
+  String get pageCountEditHint =>
+      'Fix it if it\'s wrong: the change applies to everyone reading this book.';
+
+  @override
+  String get pageCountOverTitle => 'Does this book have more pages?';
+
+  @override
+  String pageCountOverBody(int page, int total) {
+    return 'You\'re on page $page, but this book only has $total. Enter the real page count so your progress is right.';
+  }
+
+  @override
+  String get pageCountLater => 'Later';
+
+  @override
+  String get pageCountEditTooltip => 'Edit page count';
 }

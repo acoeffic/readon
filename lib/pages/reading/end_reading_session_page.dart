@@ -38,6 +38,7 @@ import '../../widgets/rate_book_sheet.dart';
 import '../../widgets/first_session_reminder_sheet.dart';
 import '../../services/first_session_reminder_service.dart';
 import '../../services/analytics_service.dart';
+import '../../widgets/page_count_dialog.dart';
 
 /// Timeout des appels réseau post-session (badges, contacts…) : sans ça, une
 /// requête qui pend (Wi-Fi « connecté sans internet ») bloque le spinner de
@@ -340,6 +341,28 @@ class _EndReadingSessionPageState extends State<EndReadingSessionPage> {
         _errorMessage = AppLocalizations.of(context)!.endPageBeforeStart;
       });
       return;
+    }
+
+    // Page atteinte au-delà du total connu : le nombre de pages importé est
+    // probablement faux (retours du 21/11 et du 30/12/2026). On propose de le
+    // corriger, sans bloquer la fin de session.
+    final book = _book;
+    final knownTotal = book?.pageCount;
+    if (book != null &&
+        knownTotal != null &&
+        knownTotal > 0 &&
+        pageNumber > knownTotal &&
+        Provider.of<ConnectivityProvider>(context, listen: false).isOnline) {
+      final saved = await editPageCount(
+        context,
+        bookId: book.id,
+        current: knownTotal,
+        currentPage: pageNumber,
+      );
+      if (!mounted) return;
+      if (saved != null) {
+        _loadBook();
+      }
     }
 
     setState(() => _isProcessing = true);

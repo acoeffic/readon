@@ -7348,4 +7348,28 @@ class AppLocalizationsDe extends AppLocalizations {
   String clubRepliedToYou(String name, String title) {
     return '$name hat dir zu „$title“ geantwortet';
   }
+
+  @override
+  String get pageCountAdd => 'Seitenzahl hinzufügen';
+
+  @override
+  String get pageCountEditTitle => 'Seitenzahl';
+
+  @override
+  String get pageCountEditHint =>
+      'Korrigiere sie, wenn sie falsch ist: Die Änderung gilt für alle, die dieses Buch lesen.';
+
+  @override
+  String get pageCountOverTitle => 'Hat das Buch mehr Seiten?';
+
+  @override
+  String pageCountOverBody(int page, int total) {
+    return 'Du bist auf Seite $page, aber dieses Buch hat nur $total. Gib die richtige Seitenzahl ein, damit dein Fortschritt stimmt.';
+  }
+
+  @override
+  String get pageCountLater => 'Später';
+
+  @override
+  String get pageCountEditTooltip => 'Seitenzahl bearbeiten';
 }

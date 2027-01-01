@@ -4218,5 +4218,12 @@
   "clubTalkedAbout": "{name} is talking about “{title}” in {club}",
   "@clubTalkedAbout": {"placeholders": {"club": {"type": "String"}, "name": {"type": "String"}, "title": {"type": "String"}}},
   "clubRepliedToYou": "{name} replied to you about “{title}”",
-  "@clubRepliedToYou": {"placeholders": {"name": {"type": "String"}, "title": {"type": "String"}}}
+  "@clubRepliedToYou": {"placeholders": {"name": {"type": "String"}, "title": {"type": "String"}}},
+  "pageCountAdd": "Add page count",
+  "pageCountEditTitle": "Page count",
+  "pageCountEditHint": "Fix it if it's wrong: the change applies to everyone reading this book.",
+  "pageCountOverTitle": "Does this book have more pages?",
+  "pageCountOverBody": "You're on page {page}, but this book only has {total}. Enter the real page count so your progress is right.",
+  "pageCountLater": "Later",
+  "pageCountEditTooltip": "Edit page count"
 }

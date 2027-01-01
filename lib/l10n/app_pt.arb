@@ -2920,5 +2920,12 @@
   "clubInvitedYou": "{name} convidou você para “{club}”",
   "clubInvitationDecline": "Recusar",
   "clubTalkedAbout": "{name} está falando de “{title}” em {club}",
-  "clubRepliedToYou": "{name} respondeu a você sobre “{title}”"
+  "clubRepliedToYou": "{name} respondeu a você sobre “{title}”",
+  "pageCountAdd": "Adicionar número de páginas",
+  "pageCountEditTitle": "Número de páginas",
+  "pageCountEditHint": "Corrige-o se estiver errado: a alteração vale para todos os leitores deste livro.",
+  "pageCountOverTitle": "O livro tem mais páginas?",
+  "pageCountOverBody": "Estás na página {page}, mas este livro só tem {total}. Indica o número real de páginas para que o teu progresso fique certo.",
+  "pageCountLater": "Mais tarde",
+  "pageCountEditTooltip": "Editar número de páginas"
 }

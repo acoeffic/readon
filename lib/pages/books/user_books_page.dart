@@ -53,6 +53,7 @@ import 'scan_bookshelf_page.dart';
 import '../../services/google_books_service.dart';
 import 'reading_sheet_share_service.dart';
 import '../../widgets/amazon_disclosure.dart';
+import '../../widgets/page_count_dialog.dart';
 
 class UserBooksPage extends StatefulWidget {
   const UserBooksPage({super.key});
@@ -1402,6 +1403,19 @@ class BookDetailPage extends StatefulWidget {
 
 class _BookDetailPageState extends State<BookDetailPage> {
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+  /// Nombre de pages corrigé sur cette fiche (sinon celui du livre).
+  int? _pageCountOverride;
+  int? get _pageCount => _pageCountOverride ?? widget.book.pageCount;
+
+  Future<void> _editPageCount() async {
+    final saved = await editPageCount(
+      context,
+      bookId: widget.book.id,
+      current: _pageCount,
+    );
+    if (saved == null || !mounted) return;
+    setState(() => _pageCountOverride = saved);
+  }
   final ReadingSessionService _sessionService = ReadingSessionService();
   final BooksService _booksService = BooksService();
   final AnnotationService _annotationService = AnnotationService();
@@ -1945,7 +1959,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
       // % lu depuis la dernière page connue
       int? percent;
       final currentPage = _stats?.currentPage;
-      final pageCount = widget.book.pageCount;
+      final pageCount = _pageCount;
       if (currentPage != null && pageCount != null && pageCount > 0) {
         percent = ((currentPage / pageCount) * 100).clamp(0, 100).round();
       }
@@ -2122,13 +2136,32 @@ class _BookDetailPageState extends State<BookDetailPage> {
                     ),
                   ],
                 ),
-                if (widget.book.pageCount != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    '${widget.book.pageCount} pages',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+                const SizedBox(height: 4),
+                InkWell(
+                  onTap: _editPageCount,
+                  borderRadius: BorderRadius.circular(6),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          (_pageCount != null && _pageCount! > 0)
+                              ? AppLocalizations.of(context).nPages(_pageCount!)
+                              : AppLocalizations.of(context).pageCountAdd,
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.edit_outlined,
+                          size: 14,
+                          semanticLabel: AppLocalizations.of(context).pageCountEditTooltip,
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                        ),
+                      ],
+                    ),
                   ),
-                ],
+                ),
                 const SizedBox(height: 8),
                 GestureDetector(
                   onTap: _showGenrePicker,
