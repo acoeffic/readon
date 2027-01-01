@@ -1155,7 +1155,22 @@ class _LibrarySectionState extends State<_LibrarySection> {
     _load();
   }
 
+  @override
+  void didUpdateWidget(covariant _LibrarySection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Vient de rejoindre le club : les listes deviennent visibles.
+    if (widget.isMember && !oldWidget.isMember) _load();
+  }
+
   Future<void> _load() async {
+    // get_group_reading_lists ne renvoie des listes qu'aux membres, et un
+    // visiteur non connecté n'a pas le droit de l'appeler (401 / 42501 à
+    // chaque ouverture d'un club public en mode invité). Pas d'appel inutile.
+    if (!widget.isMember ||
+        Supabase.instance.client.auth.currentUser == null) {
+      if (mounted) setState(() => _loading = false);
+      return;
+    }
     try {
       final lists = await _service.getGroupReadingLists(widget.groupId);
       if (!mounted) return;
