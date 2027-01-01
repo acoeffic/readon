@@ -244,15 +244,22 @@ class GlobalReadingSessionFAB extends StatelessWidget {
       await _startSession(context, book);
       return;
     }
-    await Navigator.push(
+    final result = await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => ActiveReadingSessionPage(
           activeSession: session,
           book: book!,
+          quickStart: true,
         ),
       ),
     );
+    // « Changer » sur le bandeau : la session vient d'être annulée, on
+    // reprend par le parcours complet (choix du livre, puis de la page).
+    if (result == ActiveReadingSessionPage.quickStartChangeResult &&
+        context.mounted) {
+      await _selectFromLibraryAndStart(context);
+    }
   }
 
   /// Démarre la session sans écran intermédiaire : dernière page connue
@@ -415,7 +422,7 @@ class GlobalReadingSessionFAB extends StatelessWidget {
     String sessionId,
   ) async {
     try {
-      await sessionService.cancelSession(sessionId);
+      await sessionService.cancelSession(sessionId, reason: 'replaced_from_fab');
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

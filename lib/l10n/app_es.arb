@@ -400,6 +400,8 @@
   },
   "endSessionSlide": "Terminar la sesión",
   "abandonButton": "Abandonar",
+  "quickStartBanner": "Leyendo {title}, p. {page}",
+  "quickStartChange": "Cambiar",
   "newAnnotation": "Nueva anotación",
   "annotationText": "Texto",
   "annotationPhoto": "Foto",

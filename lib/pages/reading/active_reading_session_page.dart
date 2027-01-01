@@ -35,10 +35,23 @@ class ActiveReadingSessionPage extends StatefulWidget {
   final ReadingSession activeSession;
   final Book book;
 
+  /// Session lancée en un tap depuis le bouton central (livre en cours,
+  /// dernière page connue, sans écran intermédiaire). Affiche quelques
+  /// secondes un bandeau « Lecture de Titre, p. X · Changer ».
+  final bool quickStart;
+
+  /// Résultat de la route quand l'utilisateur touche « Changer » : la
+  /// session est déjà annulée, l'appelant relance le choix du livre.
+  static const quickStartChangeResult = 'quick_start_change';
+
+  /// Durée d'affichage du bandeau de démarrage en un tap.
+  static const quickStartBannerDuration = Duration(seconds: 6);
+
   const ActiveReadingSessionPage({
     super.key,
     required this.activeSession,
     required this.book,
+    this.quickStart = false,
   });
 
   @override
@@ -59,9 +72,23 @@ class _ActiveReadingSessionPageState extends State<ActiveReadingSessionPage>
 
   final _pauseService = SessionPauseService();
 
+  // Bandeau du démarrage en un tap (voir [ActiveReadingSessionPage.quickStart]).
+  bool _showQuickStartBanner = false;
+  bool _changingQuickStart = false;
+  Timer? _quickStartBannerTimer;
+
   @override
   void initState() {
     super.initState();
+    if (widget.quickStart) {
+      _showQuickStartBanner = true;
+      _quickStartBannerTimer =
+          Timer(ActiveReadingSessionPage.quickStartBannerDuration, () {
+        if (mounted && !_changingQuickStart) {
+          setState(() => _showQuickStartBanner = false);
+        }
+      });
+    }
     WidgetsBinding.instance.addObserver(this);
     // Reflète en direct une pause/reprise venue d'ailleurs (Apple Watch,
     // Live Activity) pendant que la page est affichée.
@@ -99,7 +126,87 @@ class _ActiveReadingSessionPageState extends State<ActiveReadingSessionPage>
     ReadingSessionService.pauseStateVersion
         .removeListener(_onPauseStateChanged);
     _timer?.cancel();
+    _quickStartBannerTimer?.cancel();
     super.dispose();
+  }
+
+  /// « Changer » du bandeau : mauvais livre ou mauvaise page. La session
+  /// n'a que quelques secondes, on l'annule sans la feuille d'abandon et on
+  /// rend la main à l'appelant, qui ouvre le choix du livre puis de la page.
+  Future<void> _changeQuickStart() async {
+    if (_changingQuickStart) return;
+    setState(() => _changingQuickStart = true);
+    try {
+      await ReadingSessionService().cancelSession(
+        widget.activeSession.id,
+        startTime: widget.activeSession.startTime,
+        startOrigin: 'fab_one_tap',
+        reason: 'quick_change',
+      );
+    } catch (e) {
+      debugPrint('quick start change failed: $e');
+      if (!mounted) return;
+      setState(() => _changingQuickStart = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).errorOccurred)),
+      );
+      return;
+    }
+    if (!mounted) return;
+    Navigator.of(context).pop(ActiveReadingSessionPage.quickStartChangeResult);
+  }
+
+  Widget _buildQuickStartBanner(AppLocalizations l) {
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+      child: !_showQuickStartBanner
+          ? const SizedBox(width: double.infinity)
+          : Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.only(left: 14, right: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l.quickStartBanner(
+                          widget.book.title,
+                          widget.activeSession.startPage,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: _changingQuickStart ? null : _changeQuickStart,
+                      child: _changingQuickStart
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(
+                              l.quickStartChange,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+    );
   }
 
   @override
@@ -249,7 +356,12 @@ class _ActiveReadingSessionPageState extends State<ActiveReadingSessionPage>
 
     if (mounted) {
       try {
-        await ReadingSessionService().cancelSession(widget.activeSession.id);
+        await ReadingSessionService().cancelSession(
+          widget.activeSession.id,
+          startTime: widget.activeSession.startTime,
+          startOrigin: widget.quickStart ? 'fab_one_tap' : null,
+          reason: 'discard',
+        );
       } catch (e) {
         debugPrint('cancelSession failed: $e');
         if (!mounted) return;
@@ -525,6 +637,8 @@ class _ActiveReadingSessionPageState extends State<ActiveReadingSessionPage>
                     ),
                   ],
                 ),
+
+                if (widget.quickStart) _buildQuickStartBanner(l),
 
                 // Scrollable content
                 Expanded(

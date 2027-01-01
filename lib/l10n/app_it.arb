@@ -260,6 +260,8 @@
   "streakDays": "{days} giorni",
   "endSessionSlide": "Termina la sessione",
   "abandonButton": "Abbandona",
+  "quickStartBanner": "Stai leggendo {title}, p. {page}",
+  "quickStartChange": "Cambia",
   "newAnnotation": "Nuova annotazione",
   "annotationText": "Testo",
   "annotationPhoto": "Foto",
