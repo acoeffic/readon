@@ -12680,6 +12680,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{name} t\'a répondu à propos de « {title} »'**
   String clubRepliedToYou(String name, String title);
+
+  /// No description provided for @pageCountAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter le nombre de pages'**
+  String get pageCountAdd;
+
+  /// No description provided for @pageCountEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre de pages'**
+  String get pageCountEditTitle;
+
+  /// No description provided for @pageCountEditHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corrige-le s\'il est faux : la correction vaut pour tous les lecteurs de ce livre.'**
+  String get pageCountEditHint;
+
+  /// No description provided for @pageCountOverTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le livre a plus de pages ?'**
+  String get pageCountOverTitle;
+
+  /// No description provided for @pageCountOverBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu es page {page}, mais ce livre n\'en compte que {total}. Indique le vrai nombre de pages pour que ta progression soit juste.'**
+  String pageCountOverBody(int page, int total);
+
+  /// No description provided for @pageCountLater.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tard'**
+  String get pageCountLater;
+
+  /// No description provided for @pageCountEditTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le nombre de pages'**
+  String get pageCountEditTooltip;
 }
 
 class _AppLocalizationsDelegate

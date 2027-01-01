@@ -2920,5 +2920,12 @@
   "clubInvitedYou": "{name} lädt dich zu „{club}“ ein",
   "clubInvitationDecline": "Ablehnen",
   "clubTalkedAbout": "{name} spricht in {club} über „{title}“",
-  "clubRepliedToYou": "{name} hat dir zu „{title}“ geantwortet"
+  "clubRepliedToYou": "{name} hat dir zu „{title}“ geantwortet",
+  "pageCountAdd": "Seitenzahl hinzufügen",
+  "pageCountEditTitle": "Seitenzahl",
+  "pageCountEditHint": "Korrigiere sie, wenn sie falsch ist: Die Änderung gilt für alle, die dieses Buch lesen.",
+  "pageCountOverTitle": "Hat das Buch mehr Seiten?",
+  "pageCountOverBody": "Du bist auf Seite {page}, aber dieses Buch hat nur {total}. Gib die richtige Seitenzahl ein, damit dein Fortschritt stimmt.",
+  "pageCountLater": "Später",
+  "pageCountEditTooltip": "Seitenzahl bearbeiten"
 }

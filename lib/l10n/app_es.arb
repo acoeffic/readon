@@ -4204,5 +4204,12 @@
   "clubTalkedAbout": "{name} habla de «{title}» en {club}",
   "@clubTalkedAbout": {"placeholders": {"club": {"type": "String"}, "name": {"type": "String"}, "title": {"type": "String"}}},
   "clubRepliedToYou": "{name} te respondió sobre «{title}»",
-  "@clubRepliedToYou": {"placeholders": {"name": {"type": "String"}, "title": {"type": "String"}}}
+  "@clubRepliedToYou": {"placeholders": {"name": {"type": "String"}, "title": {"type": "String"}}},
+  "pageCountAdd": "Añadir el número de páginas",
+  "pageCountEditTitle": "Número de páginas",
+  "pageCountEditHint": "Corrígelo si es incorrecto: el cambio vale para todos los lectores de este libro.",
+  "pageCountOverTitle": "¿El libro tiene más páginas?",
+  "pageCountOverBody": "Estás en la página {page}, pero este libro solo tiene {total}. Indica el número real de páginas para que tu progreso sea correcto.",
+  "pageCountLater": "Más tarde",
+  "pageCountEditTooltip": "Editar el número de páginas"
 }
