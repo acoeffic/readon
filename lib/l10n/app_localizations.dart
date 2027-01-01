@@ -1528,6 +1528,18 @@ abstract class AppLocalizations {
   /// **'Aucun livre trouvé'**
   String get noBookFound;
 
+  /// No description provided for @bookSearchUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'La recherche est momentanément indisponible'**
+  String get bookSearchUnavailable;
+
+  /// No description provided for @bookSearchUnavailableHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoute ton livre à la main, ou réessaie dans un moment.'**
+  String get bookSearchUnavailableHint;
+
   /// No description provided for @abandonSessionTitle.
   ///
   /// In fr, this message translates to:

@@ -180,7 +180,11 @@ class _AddBookToListPageState extends State<AddBookToListPage>
       }
     } catch (e) {
       debugPrint('Erreur _searchBooks: $e');
-      if (mounted && seq == _searchSeq) setState(() => _isSearching = false);
+      if (!mounted || seq != _searchSeq) return;
+      setState(() => _isSearching = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).bookSearchUnavailable)),
+      );
     }
   }
 

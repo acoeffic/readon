@@ -179,7 +179,7 @@ class _ManualBookSearchPageState extends State<ManualBookSearchPage> {
       final l10n = AppLocalizations.of(context);
       setState(() {
         _isSearching = false;
-        _errorMessage = l10n.errorGoogleBooks;
+        _errorMessage = l10n.bookSearchUnavailable;
       });
     }
   }
@@ -611,7 +611,7 @@ class _BookResultCard extends StatelessWidget {
               CachedBookCover(
                 imageUrl: book.coverUrl,
                 isbn: book.isbn13,
-                googleId: book.id,
+                googleId: book.googleVolumeId,
                 title: book.title,
                 author: book.authorsString,
                 width: 60,

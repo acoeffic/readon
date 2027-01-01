@@ -9,6 +9,17 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/env.dart';
+import 'analytics_service.dart';
+
+/// Aucune source de livres ne répond (quota Google Books épuisé et Open
+/// Library sans résultat ou injoignable). À distinguer d'une recherche qui a
+/// abouti sans rien trouver.
+class BookSearchUnavailableException implements Exception {
+  const BookSearchUnavailableException();
+
+  @override
+  String toString() => 'BookSearchUnavailableException';
+}
 
 class GoogleBooksService {
   /// Langue préférée pour restreindre/classer les résultats : langue de
@@ -57,11 +68,32 @@ class GoogleBooksService {
   static int _consecutive5xxCount = 0;
   static DateTime? _circuitOpenUntil;
 
+  /// --- Quota ---
+  /// Le quota Google Books est journalier (remis à zéro à minuit, heure du
+  /// Pacifique). Après un 429, on cesse d'appeler Google pendant ce délai :
+  /// les recherches passent tout de suite par Open Library.
+  static const Duration _quotaCooldown = Duration(minutes: 5);
+  static DateTime? _quotaExceededUntil;
+
+  static bool get _isQuotaExceeded =>
+      _quotaExceededUntil != null &&
+      DateTime.now().isBefore(_quotaExceededUntil!);
+
+  /// Remet à zéro l'état partagé (disjoncteur, quota, cache de recherche).
+  @visibleForTesting
+  static void resetForTest() {
+    _circuitOpenUntil = null;
+    _consecutive5xxCount = 0;
+    _quotaExceededUntil = null;
+    _searchCache.clear();
+  }
+
   /// Public getter to check if the API is currently unavailable.
   static bool get isCircuitOpen => _isCircuitOpen;
 
   /// Returns true if the circuit breaker is currently open (API calls blocked).
   static bool get _isCircuitOpen {
+    if (_isQuotaExceeded) return true;
     if (_circuitOpenUntil == null) return false;
     if (DateTime.now().isAfter(_circuitOpenUntil!)) {
       // Cooldown expired — close the circuit, reset counter
@@ -127,6 +159,12 @@ class GoogleBooksService {
       final response = await http
           .get(uri, headers: headers)
           .timeout(const Duration(seconds: 12));
+      if (response.statusCode == 429) {
+        _quotaExceededUntil = DateTime.now().add(_quotaCooldown);
+        AnalyticsService()
+            .reportError('google_books_quota', 'HTTP 429 (quota Google Books)');
+        return response;
+      }
       if (response.statusCode < 500) {
         // Success — reset circuit breaker counter
         _consecutive5xxCount = 0;
@@ -204,6 +242,15 @@ class GoogleBooksService {
   /// [fast] : bypasse la file d'attente sérialisée (recherche interactive).
   Future<List<GoogleBook>> searchBooks(String query,
       {bool langRestrict = false, bool fast = false, int maxResults = 10}) async {
+    return await _fetchBooks(query,
+            langRestrict: langRestrict, fast: fast, maxResults: maxResults) ??
+        [];
+  }
+
+  /// Comme [searchBooks], mais renvoie null si Google n'a pas répondu (quota,
+  /// panne, réseau) au lieu de le confondre avec « aucun résultat ».
+  Future<List<GoogleBook>?> _fetchBooks(String query,
+      {bool langRestrict = false, bool fast = false, int maxResults = 10}) async {
     try {
       final langParam = langRestrict ? '&langRestrict=$preferredLanguage' : '';
       final uri = Uri.parse(
@@ -223,11 +270,11 @@ class GoogleBooksService {
         return items.map((item) => GoogleBook.fromJson(item)).toList();
       } else {
         debugPrint('Erreur Google Books API: ${response.statusCode}');
-        return [];
+        return null;
       }
     } catch (e) {
       debugPrint('Erreur searchBooks: $e');
-      return [];
+      return null;
     }
   }
 
@@ -353,10 +400,13 @@ class GoogleBooksService {
   static final Map<String, List<GoogleBook>> _searchCache = {};
   static const int _searchCacheMax = 40;
 
-  /// Recherche interactive optimisée : 4 requêtes lancées en VRAI parallèle
-  /// (titre FR, titre toutes langues, brute FR, auteur) via la voie rapide, puis
-  /// fusion, déduplication et tri par pertinence. Les résultats sont mis en
-  /// cache en mémoire (retaper/corriger une requête est instantané).
+  /// Recherche interactive, en deux temps pour ménager le quota journalier :
+  /// d'abord 2 requêtes en parallèle (titre FR, brute FR), puis 2 autres
+  /// (titre toutes langues, auteur) seulement si le titre cherché n'est pas
+  /// déjà trouvé. Fusion, déduplication, tri par pertinence, cache mémoire.
+  ///
+  /// Si Google ne répond pas, repli sur Open Library. Lève
+  /// [BookSearchUnavailableException] si cette source ne donne rien non plus.
   Future<List<GoogleBook>> searchBooksRanked(String query) async {
     final q = query.trim();
     if (q.isEmpty) return [];
@@ -368,7 +418,7 @@ class GoogleBooksService {
     // Google Books indexe le texte intégral : « un coup de hache » sans
     // guillemets matche des dictionnaires numérisés du XIXe qui contiennent
     // ces mots. Et `intitle:un coup de hache` n'applique intitle qu'au 1er
-    // mot. On lance donc 3 requêtes en parallèle :
+    // mot. D'où ces requêtes (1 et 3 d'abord, 2 et 4 si besoin) :
     //  1. phrase exacte dans le titre, FR  → le bon livre en tête
     //  2. phrase exacte dans le titre, toutes langues
     //  3. requête brute FR → tolère un dernier mot incomplet pendant la frappe
@@ -376,24 +426,102 @@ class GoogleBooksService {
     //     (« Mounir Laggoune ») : sans ça, la requête brute plein texte
     //     renvoie des articles qui *citent* l'auteur plutôt que ses livres.
     final phrase = q.replaceAll('"', '');
-    final results = await Future.wait([
-      searchBooks('intitle:"$phrase"', langRestrict: true, fast: true),
-      searchBooks('intitle:"$phrase"', fast: true),
-      searchBooks(q, langRestrict: true, fast: true),
-      searchBooks('inauthor:"$phrase"', fast: true),
+    final first = await Future.wait([
+      _fetchBooks('intitle:"$phrase"', langRestrict: true, fast: true),
+      _fetchBooks(q, langRestrict: true, fast: true),
     ]);
+    final titleMatches = first[0] ?? const <GoogleBook>[];
+    final rawMatches = first[1] ?? const <GoogleBook>[];
+
+    var second = const <List<GoogleBook>?>[];
+    if (!isTitleFound(q, [...titleMatches, ...rawMatches])) {
+      second = await Future.wait([
+        _fetchBooks('intitle:"$phrase"', fast: true),
+        _fetchBooks('inauthor:"$phrase"', fast: true),
+      ]);
+    }
 
     final merged = mergeAndRank(
-        [...results[0], ...results[1], ...results[3]], results[2],
+        [...titleMatches, for (final r in second) ...?r], rawMatches,
         query: q);
 
-    if (merged.isNotEmpty) {
+    final incomplete = [...first, ...second].contains(null);
+    if (merged.isEmpty && incomplete) {
+      final fallback = await _searchOpenLibrary(q);
+      if (fallback.isEmpty) throw const BookSearchUnavailableException();
+      return fallback;
+    }
+
+    // Une réponse partielle n'est pas mise en cache : on réessaiera.
+    if (merged.isNotEmpty && !incomplete) {
       _searchCache[cacheKey] = merged;
       if (_searchCache.length > _searchCacheMax) {
         _searchCache.remove(_searchCache.keys.first);
       }
     }
     return merged;
+  }
+
+  /// Vrai si [results] contient déjà le titre cherché. Faux dès qu'un auteur
+  /// correspond à la requête : c'est alors sans doute un nom d'auteur, et il
+  /// faut la requête `inauthor`.
+  @visibleForTesting
+  static bool isTitleFound(String query, List<GoogleBook> results) {
+    final q = _normalize(query);
+    if (q.isEmpty) return false;
+    if (results.any((b) => _normalize(b.authors.join(' ')).contains(q))) {
+      return false;
+    }
+    return results.any((b) => _normalize(b.title).startsWith(q));
+  }
+
+  static const _openLibraryLanguages = {
+    'fre': 'fr',
+    'eng': 'en',
+    'spa': 'es',
+    'ger': 'de',
+    'ita': 'it',
+    'por': 'pt',
+  };
+
+  /// Source de secours, sans clé ni quota journalier.
+  Future<List<GoogleBook>> _searchOpenLibrary(String query) async {
+    try {
+      final uri = Uri.https('openlibrary.org', '/search.json', {
+        'q': query,
+        'limit': '20',
+        // Fait remonter l'édition dans la langue du lecteur.
+        'lang': preferredLanguage,
+        'fields': 'key,title,author_name,cover_i,number_of_pages_median,'
+            'editions,editions.title,editions.isbn,editions.cover_i,'
+            'editions.language,editions.publisher',
+      });
+      final response = await http.get(uri).timeout(const Duration(seconds: 10));
+      if (response.statusCode != 200) return [];
+      final data =
+          jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+      final docs = data['docs'] as List<dynamic>? ?? const [];
+      final books = docs
+          .map((d) => GoogleBook.fromOpenLibrary(d as Map<String, dynamic>))
+          .whereType<GoogleBook>()
+          .where((b) => _matchesQuery(query, b))
+          .toList();
+      return mergeAndRank(books, const [], query: query);
+    } catch (e) {
+      debugPrint('Erreur recherche Open Library: $e');
+      return [];
+    }
+  }
+
+  /// Open Library cherche aussi dans les sujets et les sommaires : on exige
+  /// qu'au moins la moitié des mots soient dans le titre ou l'auteur.
+  static bool _matchesQuery(String query, GoogleBook book) {
+    final all = _normalize(query).split(' ');
+    final long = all.where((w) => w.length >= 3).toList();
+    final words = long.isEmpty ? all : long;
+    final text = _normalize('${book.title} ${book.authorsString}');
+    final hits = words.where(text.contains).length;
+    return hits * 2 >= words.length;
   }
 
   /// Fusionne deux listes de résultats, déduplique (id Google, ISBN,
@@ -616,6 +744,47 @@ class GoogleBook {
     this.language,
     this.categories = const [],
   });
+
+  /// Résultat de la recherche Open Library, ou null s'il est inexploitable.
+  static GoogleBook? fromOpenLibrary(Map<String, dynamic> doc) {
+    final key = (doc['key'] as String?)?.split('/').last;
+    final editions = (doc['editions'] as Map<String, dynamic>?)?['docs'] as List?;
+    final edition = editions == null || editions.isEmpty
+        ? const <String, dynamic>{}
+        : editions.first as Map<String, dynamic>;
+    final title = (edition['title'] ?? doc['title']) as String?;
+    if (key == null || key.isEmpty || title == null || title.isEmpty) {
+      return null;
+    }
+    List<String> strings(Object? v) =>
+        v is List ? v.whereType<String>().toList() : const [];
+
+    final authors = strings(doc['author_name']);
+    final cover = edition['cover_i'] ?? doc['cover_i'];
+    final languages = strings(edition['language']);
+    return GoogleBook(
+      id: '$_openLibraryPrefix$key',
+      title: title,
+      authors: authors.isEmpty ? ['Auteur inconnu'] : authors,
+      publisher: strings(edition['publisher']).firstOrNull,
+      pageCount: (doc['number_of_pages_median'] as num?)?.toInt(),
+      coverUrl: cover == null
+          ? null
+          : 'https://covers.openlibrary.org/b/id/$cover-L.jpg',
+      isbns: strings(edition['isbn']),
+      language: languages.isEmpty
+          ? null
+          : GoogleBooksService._openLibraryLanguages[languages.first],
+    );
+  }
+
+  static const _openLibraryPrefix = 'ol-';
+
+  /// Identifiant Google Books réel, ou null pour un livre venu d'ailleurs
+  /// (saisie manuelle, Open Library). C'est lui, et non [id], qu'il faut
+  /// enregistrer en base ou utiliser pour une couverture Google.
+  String? get googleVolumeId =>
+      id.isEmpty || RegExp(r'^ol-OL\d+[A-Z]$').hasMatch(id) ? null : id;
 
   factory GoogleBook.fromJson(Map<String, dynamic> json) {
     final volumeInfo = json['volumeInfo'] as Map<String, dynamic>? ?? {};

@@ -67,7 +67,7 @@ class _BookSearchSheetState extends State<BookSearchSheet> {
                   'cover_url': b.coverUrl,
                   'page_count': b.pageCount,
                   'description': b.description,
-                  'google_id': b.id,
+                  'google_id': b.googleVolumeId,
                   'publisher': b.publisher,
                   'language': b.language ?? 'fr',
                   'published_date': b.publishedDate,
@@ -79,7 +79,7 @@ class _BookSearchSheetState extends State<BookSearchSheet> {
       if (!mounted) return;
       setState(() => _searching = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).errorGeneric(e.toString()))),
+        SnackBar(content: Text(AppLocalizations.of(context).bookSearchUnavailable)),
       );
     }
   }
@@ -98,7 +98,7 @@ class _BookSearchSheetState extends State<BookSearchSheet> {
             (r['pageCount'] as num?)?.toInt(),
         description: r['description'] as String?,
         googleId: r['google_id'] as String? ?? r['id'] as String?,
-        source: 'google_books',
+        source: r['google_id'] == null ? 'manual' : 'google_books',
         publisher: r['publisher'] as String?,
         language: r['language'] as String? ?? 'fr',
         publishedDate: r['published_date'] as String? ??

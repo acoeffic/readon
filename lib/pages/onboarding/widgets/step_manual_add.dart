@@ -39,6 +39,10 @@ class _StepManualAddState extends State<StepManualAdd> {
   /// (avant : écran vide, « Suivant » grisé, aucune issue → abandon).
   String? _lastQuery;
 
+  /// La dernière recherche n'a pas abouti (catalogues injoignables) : ne pas
+  /// affirmer que le livre n'existe pas.
+  bool _searchFailed = false;
+
   Future<void> _search() async {
     final query = _searchController.text.trim();
     if (query.isEmpty) return;
@@ -47,6 +51,7 @@ class _StepManualAddState extends State<StepManualAdd> {
     setState(() {
       _searching = true;
       _lastQuery = query;
+      _searchFailed = false;
     });
     try {
       // Même recherche que la page « Ajouter un livre » : titre exact,
@@ -61,8 +66,11 @@ class _StepManualAddState extends State<StepManualAdd> {
       }
     } catch (_) {
       if (mounted) {
-        setState(() => _searching = false);
-        _showError();
+        setState(() {
+          _searchResults = [];
+          _searching = false;
+          _searchFailed = true;
+        });
       }
     }
   }
@@ -296,7 +304,8 @@ class _StepManualAddState extends State<StepManualAdd> {
         child: Column(
           children: [
             Text(
-              l10n.noBookFound,
+              _searchFailed ? l10n.bookSearchUnavailable : l10n.noBookFound,
+              textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -305,7 +314,9 @@ class _StepManualAddState extends State<StepManualAdd> {
             ),
             const SizedBox(height: AppSpace.xs),
             Text(
-              l10n.onboardingNoResultHint,
+              _searchFailed
+                  ? l10n.bookSearchUnavailableHint
+                  : l10n.onboardingNoResultHint,
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 14, color: Colors.black54),
             ),
@@ -402,7 +413,7 @@ class _SearchResultTile extends StatelessWidget {
       leading: CachedBookCover(
         imageUrl: googleBook.coverUrl,
         isbn: googleBook.isbn13,
-        googleId: googleBook.id,
+        googleId: googleBook.googleVolumeId,
         width: 40,
         height: 60,
         borderRadius: BorderRadius.circular(AppRadius.s),

@@ -75,11 +75,14 @@ class BooksService {
 
     try {
       // Vérifier si le livre existe déjà (par Google ID)
-      final existingByGoogle = await _supabase
-          .from('books')
-          .select()
-          .eq('google_id', googleBook.id)
-          .maybeSingle();
+      final googleId = googleBook.googleVolumeId;
+      final existingByGoogle = googleId == null
+          ? null
+          : await _supabase
+              .from('books')
+              .select()
+              .eq('google_id', googleId)
+              .maybeSingle();
 
       if (existingByGoogle != null) {
         final book = Book.fromJson(existingByGoogle);
@@ -237,11 +240,14 @@ class BooksService {
   Future<Book> findOrCreateBook(GoogleBook googleBook) async {
     try {
       // Vérifier par Google ID
-      final existingByGoogle = await _supabase
-          .from('books')
-          .select()
-          .eq('google_id', googleBook.id)
-          .maybeSingle();
+      final googleId = googleBook.googleVolumeId;
+      final existingByGoogle = googleId == null
+          ? null
+          : await _supabase
+              .from('books')
+              .select()
+              .eq('google_id', googleId)
+              .maybeSingle();
 
       if (existingByGoogle != null) {
         return Book.fromJson(existingByGoogle);
@@ -2341,8 +2347,8 @@ class BooksService {
         googleBook.pageCount! > 0) {
       updates['page_count'] = googleBook.pageCount;
     }
-    if (existing.googleId == null && googleBook.id.isNotEmpty) {
-      updates['google_id'] = googleBook.id;
+    if (existing.googleId == null && googleBook.googleVolumeId != null) {
+      updates['google_id'] = googleBook.googleVolumeId;
     }
     if (updates.isNotEmpty) {
       await _supabase.from('books').update(updates).eq('id', existing.id);
@@ -2357,7 +2363,7 @@ class BooksService {
       'cover_url': book.coverUrl,
       'description': book.description,
       'page_count': book.pageCount,
-      'google_id': book.id,
+      'google_id': book.googleVolumeId,
       'genre': book.genre,
       'isbn': book.isbn13,
     };

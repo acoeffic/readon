@@ -796,6 +796,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noBookFound => 'No book found';
 
   @override
+  String get bookSearchUnavailable => 'Search is temporarily unavailable';
+
+  @override
+  String get bookSearchUnavailableHint =>
+      'Add your book by hand, or try again in a moment.';
+
+  @override
   String get abandonSessionTitle => 'Abandon session';
 
   @override

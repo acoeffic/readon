@@ -349,7 +349,7 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
       if (!mounted || seq != _bookSearchSeq) return;
       setState(() => _loading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).errorGoogleBooks)),
+        SnackBar(content: Text(AppLocalizations.of(context).bookSearchUnavailable)),
       );
     }
   }

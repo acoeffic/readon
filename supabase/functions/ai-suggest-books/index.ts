@@ -214,10 +214,12 @@ async function checkOpenLibrary(s: Suggestion): Promise<BookCheck> {
 
 async function verifySuggestion(s: Suggestion): Promise<BookCheck> {
   try {
-    const g = await checkGoogleBooks(s);
-    if (g === "valid") return "valid";
+    // Open Library d'abord : le quota Google Books (1 000 requêtes/jour) est
+    // partagé avec la recherche de livres de l'app.
     const o = await checkOpenLibrary(s);
     if (o === "valid") return "valid";
+    const g = await checkGoogleBooks(s);
+    if (g === "valid") return "valid";
     if (g === "invalid" && o === "invalid") return "invalid";
     return "unknown"; // au moins une source injoignable → on ne sanctionne pas
   } catch (_) {

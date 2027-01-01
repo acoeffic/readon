@@ -363,6 +363,8 @@
   "myLibraryFab": "Ma bibliothèque",
   "searchEllipsis": "Rechercher...",
   "noBookFound": "Aucun livre trouvé",
+  "bookSearchUnavailable": "La recherche est momentanément indisponible",
+  "bookSearchUnavailableHint": "Ajoute ton livre à la main, ou réessaie dans un moment.",
   "abandonSessionTitle": "Abandonner la session",
   "abandonSessionMessage": "Voulez-vous vraiment abandonner cette session de lecture ?",
   "no": "Non",

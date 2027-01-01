@@ -721,6 +721,9 @@ class _BookSearchDialogState extends State<_BookSearchDialog> {
     } catch (e) {
       if (!mounted || seq != _searchSeq) return;
       setState(() => _isSearching = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).bookSearchUnavailable)),
+      );
     }
   }
 
