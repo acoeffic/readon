@@ -9097,13 +9097,13 @@ abstract class AppLocalizations {
   /// No description provided for @referralPromptBookTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Un bon livre se partage'**
+  /// **'Et si vous lisiez le prochain à deux ?'**
   String get referralPromptBookTitle;
 
   /// No description provided for @referralPromptBookBody.
   ///
   /// In fr, this message translates to:
-  /// **'Invite un ami à lire avec toi : vous gagnez chacun 14 jours de premium dès qu\'il commence à lire.'**
+  /// **'Envoie un message à un ami qui aime lire : vous gagnez chacun 14 jours de premium dès qu\'il commence à lire.'**
   String get referralPromptBookBody;
 
   /// No description provided for @referralPromptStreakTitle.
@@ -9117,6 +9117,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'C\'est plus facile de tenir à deux. Invite un ami : vous gagnez chacun 14 jours de premium dès qu\'il commence à lire.'**
   String get referralPromptStreakBody;
+
+  /// No description provided for @referralBookShareText.
+  ///
+  /// In fr, this message translates to:
+  /// **'📚 Je viens de terminer « {title} » ! On lit le prochain ensemble ? Je suis mes lectures avec LexDay : rejoins-moi, on gagne tous les deux 14 jours de premium quand tu commences à lire.\n{link}'**
+  String referralBookShareText(String title, String link);
+
+  /// No description provided for @referralStreakShareText.
+  ///
+  /// In fr, this message translates to:
+  /// **'🔥 {days} jours de lecture d\'affilée ! Tu me suis ? Je tiens le rythme avec LexDay : rejoins-moi, on gagne tous les deux 14 jours de premium quand tu commences à lire.\n{link}'**
+  String referralStreakShareText(int days, String link);
+
+  /// No description provided for @referralPromptChallengeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Défi réussi 🎉'**
+  String get referralPromptChallengeTitle;
+
+  /// No description provided for @referralPromptChallengeBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prêt pour le prochain ? Invite un ami à te suivre : vous gagnez chacun 14 jours de premium dès qu\'il commence à lire.'**
+  String get referralPromptChallengeBody;
+
+  /// No description provided for @referralChallengeShareText.
+  ///
+  /// In fr, this message translates to:
+  /// **'🎯 Je viens de réussir mon défi lecture sur LexDay ! Tu fais le prochain avec moi ? On gagne tous les deux 14 jours de premium quand tu commences à lire.\n{link}'**
+  String referralChallengeShareText(String link);
+
+  /// No description provided for @referralShareCodeLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon code de parrainage : {code}'**
+  String referralShareCodeLine(String code);
 
   /// No description provided for @referralPromptCta.
   ///

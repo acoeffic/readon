@@ -18,7 +18,9 @@ import '../../services/books_service.dart';
 import '../../services/app_review_service.dart';
 import '../../services/analytics_service.dart';
 import '../../services/first_session_goal_offer.dart';
+import '../../services/challenge_service.dart';
 import '../../services/friend_challenge_offer.dart';
+import '../../services/friend_challenge_service.dart';
 import '../../services/referral_prompt.dart';
 import '../../services/referral_service.dart';
 import '../../services/focus_mode_service.dart';
@@ -92,6 +94,9 @@ class _ReadingSessionSummaryPageState
   /// Déclencheur de l'invitation parrainage affichée (streak_7, …), null si
   /// aucune. Voir ReferralPrompt.
   String? _referralTrigger;
+
+  /// Fin de la décision « Lis avec un ami », prioritaire sur l'invitation.
+  late final Future<void> _friendChallengeDecision;
   bool _goalBusy = false;
   bool _goalSaved = false;
   FirstSessionGoalPreset? _goalPreset;
@@ -115,10 +120,10 @@ class _ReadingSessionSummaryPageState
         duration: const Duration(milliseconds: 2500),
       );
     }
+    _friendChallengeDecision = _maybeOfferFriendChallenge();
     _loadData();
     _maybeShowFocusSuggestion();
     _maybeOfferFirstSessionGoal();
-    _maybeOfferFriendChallenge();
     // Lancée après le premier frame, pour partir d'un écran layouté et
     // pouvoir lire le réglage d'accessibilité « réduire les animations ».
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -243,16 +248,31 @@ class _ReadingSessionSummaryPageState
     Share.share(text, sharePositionOrigin: origin);
   }
 
-  /// Invitation parrainage aux paliers de flow (7, 14, 30 jours). Jamais en
-  /// même temps que la carte d'objectif ou le défi à deux, qui sont prioritaires.
-  Future<void> _maybeOfferReferralForStreak() async {
+  /// Invitation parrainage après un défi réussi ou à un palier de flow (voir
+  /// ReferralPrompt.streakMilestones). Jamais en même temps que la carte
+  /// d'objectif ou le défi à deux, qui sont prioritaires.
+  Future<void> _maybeOfferReferral() async {
     try {
       if (widget.session.isExcludedFromStats) return;
-      if (!ReferralPrompt.streakMilestones.contains(_currentStreak)) return;
-      final trigger = ReferralPrompt.streak(_currentStreak);
-      if (!await ReferralPrompt.shouldPrompt(trigger) || !mounted) return;
-      if (_showGoalOffer || _showFriendChallenge) return;
-      await ReferralPrompt.markShown(trigger);
+      await _friendChallengeDecision;
+      if (!mounted || _showGoalOffer || _showFriendChallenge) return;
+
+      final challengeId = await _justCompletedChallengeId();
+      final String trigger;
+      final String key;
+      if (challengeId != null &&
+          await ReferralPrompt.shouldPrompt(
+              ReferralPrompt.challengeKey(challengeId))) {
+        trigger = ReferralPrompt.challengeCompleted;
+        key = ReferralPrompt.challengeKey(challengeId);
+      } else if (ReferralPrompt.streakMilestones.contains(_currentStreak)) {
+        trigger = key = ReferralPrompt.streak(_currentStreak);
+        if (!await ReferralPrompt.shouldPrompt(key)) return;
+      } else {
+        return;
+      }
+      if (!mounted || _showGoalOffer || _showFriendChallenge) return;
+      await ReferralPrompt.markShown(key);
       if (!mounted) return;
       setState(() => _referralTrigger = trigger);
       unawaited(AnalyticsService().track(
@@ -260,8 +280,24 @@ class _ReadingSessionSummaryPageState
         properties: {'source': trigger},
       ));
     } catch (e) {
-      debugPrint('Erreur _maybeOfferReferralForStreak: $e');
+      debugPrint('Erreur _maybeOfferReferral: $e');
     }
+  }
+
+  /// Défi de club réussi avec cette session, ou défi à deux mené au bout.
+  /// Best-effort : une erreur réseau ne doit pas masquer le palier de flow.
+  Future<String?> _justCompletedChallengeId() async {
+    try {
+      final clubChallenge =
+          await ChallengeService().getJustCompletedChallengeId();
+      if (clubChallenge != null) return clubChallenge;
+    } catch (e) {
+      debugPrint('Erreur défi de club réussi: $e');
+    }
+    for (final c in await FriendChallengeService().fetchMine()) {
+      if ((c.isActive || c.isFinished) && c.iSucceeded) return c.id;
+    }
+    return null;
   }
 
   void _onReferralShare(Rect? origin) {
@@ -270,9 +306,13 @@ class _ReadingSessionSummaryPageState
       AnalyticsEvent.referralShareTapped,
       properties: {'source': trigger},
     ));
-    final text = AppLocalizations.of(context)
-        .referralPromptShareText(ReferralService.shareUrl);
-    Share.share(text, sharePositionOrigin: origin);
+    final l = AppLocalizations.of(context);
+    final url = ReferralService.shareUrl;
+    final text = trigger == ReferralPrompt.challengeCompleted
+        ? l.referralChallengeShareText(url)
+        : l.referralStreakShareText(_currentStreak, url);
+    Share.share(ReferralService.withCodeLine(l, text),
+        sharePositionOrigin: origin);
   }
 
   void _onReferralLater() {
@@ -454,7 +494,7 @@ class _ReadingSessionSummaryPageState
       });
       _maybeAskReviewForStreakMilestone();
       _maybeAskReviewAfterSession();
-      _maybeOfferReferralForStreak();
+      _maybeOfferReferral();
     } catch (_) {
       // Non-critical — page still renders with fallback data
     }
@@ -587,8 +627,14 @@ class _ReadingSessionSummaryPageState
                         const SizedBox(height: 12),
                         ReferralInviteCard(
                           isDark: isDark,
-                          title: l.referralPromptStreakTitle(_currentStreak),
-                          body: l.referralPromptStreakBody,
+                          title: _referralTrigger ==
+                                  ReferralPrompt.challengeCompleted
+                              ? l.referralPromptChallengeTitle
+                              : l.referralPromptStreakTitle(_currentStreak),
+                          body: _referralTrigger ==
+                                  ReferralPrompt.challengeCompleted
+                              ? l.referralPromptChallengeBody
+                              : l.referralPromptStreakBody,
                           onShare: _onReferralShare,
                           onLater: _onReferralLater,
                         ),

@@ -5131,11 +5131,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get referralPageError => 'Ha ocurrido un error. Inténtalo de nuevo.';
 
   @override
-  String get referralPromptBookTitle => 'Un buen libro se comparte';
+  String get referralPromptBookTitle => '¿Y si leéis el próximo juntos?';
 
   @override
   String get referralPromptBookBody =>
-      'Invita a un amigo a leer contigo: ambos ganáis 14 días de premium en cuanto empiece a leer.';
+      'Envía un mensaje a un amigo al que le guste leer: ambos ganáis 14 días de premium en cuanto empiece a leer.';
 
   @override
   String referralPromptStreakTitle(int days) {
@@ -5145,6 +5145,33 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get referralPromptStreakBody =>
       'Es más fácil seguir juntos. Invita a un amigo: ambos ganáis 14 días de premium en cuanto empiece a leer.';
+
+  @override
+  String referralBookShareText(String title, String link) {
+    return '📚 ¡Acabo de terminar «$title»! ¿Leemos el próximo juntos? Sigo mis lecturas con LexDay: únete y ambos ganamos 14 días de premium cuando empieces a leer.\n$link';
+  }
+
+  @override
+  String referralStreakShareText(int days, String link) {
+    return '🔥 ¡$days días seguidos leyendo! ¿Me sigues el ritmo? Uso LexDay para no parar: únete y ambos ganamos 14 días de premium cuando empieces a leer.\n$link';
+  }
+
+  @override
+  String get referralPromptChallengeTitle => 'Reto superado 🎉';
+
+  @override
+  String get referralPromptChallengeBody =>
+      '¿Listo para el próximo? Invita a un amigo a acompañarte: ambos ganáis 14 días de premium en cuanto empiece a leer.';
+
+  @override
+  String referralChallengeShareText(String link) {
+    return '🎯 ¡Acabo de superar mi reto de lectura en LexDay! ¿Haces el próximo conmigo? Ambos ganamos 14 días de premium cuando empieces a leer.\n$link';
+  }
+
+  @override
+  String referralShareCodeLine(String code) {
+    return 'Mi código de invitación: $code';
+  }
 
   @override
   String get referralPromptCta => 'Invitar a un amigo';

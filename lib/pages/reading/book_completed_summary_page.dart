@@ -130,15 +130,15 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
   }
 
   /// Invitation parrainage : un livre terminé est le meilleur moment pour
-  /// proposer d'inviter un ami. Une seule fois par compte (ReferralPrompt).
+  /// proposer d'inviter un ami. Seulement si le livre VIENT d'être terminé
+  /// ([lastSession] présent) : cette page sert aussi à revoir d'anciens livres.
   Future<void> _maybeOfferReferral() async {
     try {
-      if (widget.lastSession?.isExcludedFromStats == true) return;
-      if (!await ReferralPrompt.shouldPrompt(ReferralPrompt.bookFinished) ||
-          !mounted) {
-        return;
-      }
-      await ReferralPrompt.markShown(ReferralPrompt.bookFinished);
+      final lastSession = widget.lastSession;
+      if (lastSession == null || lastSession.isExcludedFromStats) return;
+      final key = ReferralPrompt.bookKey(widget.book.id);
+      if (!await ReferralPrompt.shouldPrompt(key) || !mounted) return;
+      await ReferralPrompt.markShown(key);
       if (!mounted) return;
       setState(() => _showReferralPrompt = true);
       unawaited(AnalyticsService().track(
@@ -155,8 +155,11 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
       AnalyticsEvent.referralShareTapped,
       properties: {'source': ReferralPrompt.bookFinished},
     ));
-    final text = AppLocalizations.of(context)
-        .referralPromptShareText(ReferralService.shareUrl);
+    final l = AppLocalizations.of(context);
+    final text = ReferralService.withCodeLine(
+      l,
+      l.referralBookShareText(widget.book.title, ReferralService.shareUrl),
+    );
     Share.share(text, sharePositionOrigin: origin);
   }
 
@@ -362,6 +365,18 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
                                 const SizedBox(height: 24),
                                 _buildBookCard(isDark),
                                 const SizedBox(height: 16),
+                                if (_showReferralPrompt) ...[
+                                  ReferralInviteCard(
+                                    isDark: isDark,
+                                    title: AppLocalizations.of(context)
+                                        .referralPromptBookTitle,
+                                    body: AppLocalizations.of(context)
+                                        .referralPromptBookBody,
+                                    onShare: _onReferralShare,
+                                    onLater: _onReferralLater,
+                                  ),
+                                  const SizedBox(height: 16),
+                                ],
                                 NextVolumeCard(book: widget.book, isDark: isDark),
                                 if (_myRating != null) ...[
                                   _buildMyRatingCard(isDark),
@@ -376,18 +391,6 @@ class _BookCompletedSummaryPageState extends State<BookCompletedSummaryPage>
                                 const SizedBox(height: 20),
                                 if (_unlockedBadges.isNotEmpty) ...[
                                   _buildBadgesSection(isDark),
-                                  const SizedBox(height: 24),
-                                ],
-                                if (_showReferralPrompt) ...[
-                                  ReferralInviteCard(
-                                    isDark: isDark,
-                                    title: AppLocalizations.of(context)
-                                        .referralPromptBookTitle,
-                                    body: AppLocalizations.of(context)
-                                        .referralPromptBookBody,
-                                    onShare: _onReferralShare,
-                                    onLater: _onReferralLater,
-                                  ),
                                   const SizedBox(height: 24),
                                 ],
                               ],
