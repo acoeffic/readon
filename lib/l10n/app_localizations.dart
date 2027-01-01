@@ -1666,6 +1666,18 @@ abstract class AppLocalizations {
   /// **'Abandonner'**
   String get abandonButton;
 
+  /// Bandeau affiché quelques secondes après un démarrage en un tap
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture de {title}, p. {page}'**
+  String quickStartBanner(String title, int page);
+
+  /// No description provided for @quickStartChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer'**
+  String get quickStartChange;
+
   /// No description provided for @newAnnotation.
   ///
   /// In fr, this message translates to:

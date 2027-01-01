@@ -400,6 +400,15 @@
   },
   "endSessionSlide": "Terminer la session",
   "abandonButton": "Abandonner",
+  "quickStartBanner": "Lecture de {title}, p. {page}",
+  "@quickStartBanner": {
+    "description": "Bandeau affiché quelques secondes après un démarrage en un tap",
+    "placeholders": {
+      "title": {"type": "String"},
+      "page": {"type": "int"}
+    }
+  },
+  "quickStartChange": "Changer",
   "newAnnotation": "Nouvelle annotation",
   "annotationText": "Texte",
   "annotationPhoto": "Photo",

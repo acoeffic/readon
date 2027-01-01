@@ -879,6 +879,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get abandonButton => 'Abandonar';
 
   @override
+  String quickStartBanner(String title, int page) {
+    return 'Leyendo $title, p. $page';
+  }
+
+  @override
+  String get quickStartChange => 'Cambiar';
+
+  @override
   String get newAnnotation => 'Nueva anotación';
 
   @override

@@ -1161,14 +1161,29 @@ class ReadingSessionService {
   };
 
   /// Annuler une session active
-  Future<void> cancelSession(String sessionId) async {
+  ///
+  /// [startTime] ajoute `elapsed_seconds` à l'event, [startOrigin] dit d'où
+  /// venait la session (`fab_one_tap` pour le démarrage en un tap) et
+  /// [reason] pourquoi elle part (`quick_change` : « Changer » du bandeau).
+  Future<void> cancelSession(
+    String sessionId, {
+    DateTime? startTime,
+    String? startOrigin,
+    String? reason,
+  }) async {
     try {
       // Combien de temps de lecture part à la poubelle : c'est la mesure qui
       // dira si l'abandon reste un cas rare et volontaire, ou s'il sert de
       // porte de sortie à un écran de fin trop exigeant.
       unawaited(AnalyticsService().track(
         AnalyticsEvent.sessionAbandoned,
-        properties: {'session_id': sessionId},
+        properties: {
+          'session_id': sessionId,
+          if (startTime != null)
+            'elapsed_seconds': DateTime.now().difference(startTime).inSeconds,
+          if (startOrigin != null) 'start_origin': startOrigin,
+          if (reason != null) 'reason': reason,
+        },
       ));
 
       // Session démarrée hors ligne : elle n'existe que dans la file locale

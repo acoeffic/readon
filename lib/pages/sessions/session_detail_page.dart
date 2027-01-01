@@ -145,7 +145,11 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
 
     if (confirm == true && mounted) {
       try {
-        await ReadingSessionService().cancelSession(widget.session.id);
+        await ReadingSessionService().cancelSession(
+          widget.session.id,
+          startTime: widget.session.startTime,
+          reason: 'deleted_from_detail',
+        );
         if (mounted) {
           Navigator.of(context).pop(true);
         }
