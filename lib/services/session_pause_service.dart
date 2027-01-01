@@ -63,27 +63,56 @@ class SessionPauseService {
 
   /// Total pause time = accumulated finalized pauses + the ongoing pause
   /// (if currently paused). Use this when computing effective reading time.
-  Future<Duration> getTotalPauseDuration() async {
+  ///
+  /// With [sessionStart], state that cannot belong to that session is
+  /// ignored: an ongoing pause that began before the session started, or an
+  /// accumulated total longer than the session itself. Such leftovers (state
+  /// not reset from an earlier session) used to push `end_time` before
+  /// `start_time`, and the server refused the end of the session (23514,
+  /// `reading_sessions_check1`). The result never exceeds the elapsed time.
+  Future<Duration> getTotalPauseDuration({DateTime? sessionStart}) async {
     final prefs = await SharedPreferences.getInstance();
-    final accumulated = prefs.getInt(_kAccumulatedSecs) ?? 0;
+    final now = DateTime.now();
+    var accumulated = prefs.getInt(_kAccumulatedSecs) ?? 0;
     final pausedAtRaw = prefs.getString(_kPausedAt);
     int ongoing = 0;
     if (pausedAtRaw != null) {
       final pausedAt = DateTime.tryParse(pausedAtRaw);
-      if (pausedAt != null) {
-        final delta = DateTime.now().difference(pausedAt).inSeconds;
+      final stale = pausedAt != null &&
+          sessionStart != null &&
+          pausedAt.isBefore(sessionStart);
+      if (pausedAt != null && !stale) {
+        final delta = now.difference(pausedAt).inSeconds;
         if (delta > 0) ongoing = delta;
       }
     }
-    return Duration(seconds: accumulated + ongoing);
+    if (sessionStart == null) {
+      return Duration(seconds: accumulated + ongoing);
+    }
+    final elapsed = now.difference(sessionStart).inSeconds;
+    if (elapsed <= 0) return Duration.zero;
+    if (accumulated < 0 || accumulated > elapsed) accumulated = 0;
+    final total = accumulated + ongoing;
+    return Duration(seconds: total > elapsed ? elapsed : total);
   }
 
   /// Temps de lecture effectif depuis [startTime] : temps écoulé moins toutes
   /// les pauses (terminées + en cours). Figé tant que la session est en pause.
   Future<Duration> effectiveElapsed(DateTime startTime) async {
-    final pause = await getTotalPauseDuration();
+    final pause = await getTotalPauseDuration(sessionStart: startTime);
     final d = DateTime.now().difference(startTime) - pause;
     return d.isNegative ? Duration.zero : d;
+  }
+
+  /// `end_time` à enregistrer pour une session commencée à [startTime] :
+  /// maintenant moins les pauses de cette session, jamais avant [startTime].
+  /// Sans [startTime] connu, retombe sur l'ancien calcul.
+  Future<DateTime> effectiveEnd(DateTime? startTime) async {
+    final now = DateTime.now();
+    final pause = await getTotalPauseDuration(sessionStart: startTime);
+    final end = now.subtract(pause);
+    if (startTime != null && end.isBefore(startTime)) return startTime;
+    return end;
   }
 
   /// Clear all pause state — call when the session ends or is cancelled.

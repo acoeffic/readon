@@ -456,8 +456,15 @@ class _MainNavigationState extends State<MainNavigation>
         if (alreadyPaused == null) {
           // Preserve any previously accumulated pause duration — only mark
           // the start of this new auto-pause (backdated to when the app
-          // went to background).
-          await _pauseService.savePauseStart(backgroundedAt!);
+          // went to background), never before the session itself started:
+          // a pause older than the session would push end_time before
+          // start_time.
+          final sessionStart = _activeSession!.startTime;
+          await _pauseService.savePauseStart(
+            backgroundedAt!.isBefore(sessionStart)
+                ? sessionStart
+                : backgroundedAt,
+          );
         }
       }
     }

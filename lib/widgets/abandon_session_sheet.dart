@@ -35,7 +35,8 @@ String formatSessionDuration(Duration d) {
 
 /// Durée réellement lue : temps écoulé moins le cumul des pauses.
 Future<Duration> effectiveSessionDuration(ReadingSession session) async {
-  final pause = await SessionPauseService().getTotalPauseDuration();
+  final pause = await SessionPauseService()
+      .getTotalPauseDuration(sessionStart: session.startTime);
   final elapsed = DateTime.now().difference(session.startTime) - pause;
   return elapsed.isNegative ? Duration.zero : elapsed;
 }

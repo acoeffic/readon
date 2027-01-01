@@ -22,7 +22,8 @@ import 'session_pause_service.dart';
 /// Effective reading time helper: total elapsed since [startTime] minus the
 /// cumulative pause duration persisted by [SessionPauseService].
 Future<int> _effectiveSecondsFor(DateTime startTime) async {
-  final pause = await SessionPauseService().getTotalPauseDuration();
+  final pause =
+      await SessionPauseService().getTotalPauseDuration(sessionStart: startTime);
   final secs = DateTime.now().difference(startTime).inSeconds - pause.inSeconds;
   return secs < 0 ? 0 : secs;
 }
@@ -154,6 +155,7 @@ class ReadingSessionService {
         _notifyActiveSessionsChanged();
         _trackSessionStarted(
             offline: true, imagePath: imagePath, pageSource: pageSource);
+        await SessionPauseService().clearAll();
         return result;
       }
 
@@ -203,6 +205,7 @@ class ReadingSessionService {
           _notifyActiveSessionsChanged();
           _trackSessionStarted(
             offline: true, imagePath: imagePath, pageSource: pageSource);
+          await SessionPauseService().clearAll();
           return result;
         }
         rethrow;
@@ -234,6 +237,12 @@ class ReadingSessionService {
         debugPrint('Erreur reprise livre abandonné (non bloquante): $e');
       }
 
+      // Repart d'un état de pause vierge pour cette session. Avant, ce
+      // nettoyage vivait dans _startLiveActivityFor, après le test
+      // `isAvailable()` : sans Live Activity (Android, iPad, Live Activities
+      // désactivées), une pause restée d'une session précédente survivait.
+      await SessionPauseService().clearAll();
+
       // Démarre la Live Activity iOS (no-op ailleurs).
       _startLiveActivityFor(session).catchError((e) {
         debugPrint('Live Activity start a échoué (non bloquant): $e');
@@ -244,6 +253,24 @@ class ReadingSessionService {
     } catch (e) {
       debugPrint('Erreur startSession: $e');
       rethrow;
+    }
+  }
+
+  /// `start_time` d'une session, pour borner sa fin quand l'appelant ne
+  /// fournit pas la session active. Best-effort : null si la lecture échoue.
+  Future<DateTime?> _fetchStartTime(String sessionId) async {
+    try {
+      final row = await _supabase
+          .from('reading_sessions')
+          .select('start_time')
+          .eq('id', sessionId)
+          .maybeSingle()
+          .timeout(_kSessionWriteTimeout);
+      final raw = row?['start_time'] as String?;
+      return raw == null ? null : DateTime.tryParse(raw);
+    } catch (e) {
+      debugPrint('_fetchStartTime: $e');
+      return null;
     }
   }
 
@@ -298,9 +325,6 @@ class ReadingSessionService {
         }
       }
     } catch (_) {}
-
-    // Réinitialise les compteurs de pause pour cette session.
-    await SessionPauseService().clearAll();
 
     await _liveActivity.start(
       sessionId: session.id,
@@ -398,8 +422,9 @@ class ReadingSessionService {
       // sans réseau — sinon elle restait affichée après une fin en mode avion).
       Future<ReadingSession> queueOfflineEnd(ReadingSession active) async {
         final pauseService = SessionPauseService();
-        final totalPause = await pauseService.getTotalPauseDuration();
-        final adjustedEnd = DateTime.now().subtract(totalPause);
+        // Borné à start_time : un état de pause périmé ne doit jamais
+        // produire une fin avant le début (refusée par le serveur).
+        final adjustedEnd = await pauseService.effectiveEnd(active.startTime);
         final result = await _offlineQueue.queueEndSession(
           activeSession: active,
           endPage: endPageNumber,
@@ -444,9 +469,14 @@ class ReadingSessionService {
       // `end_time` = maintenant - cumul des pauses, pour que la durée
       // calculée (endTime - startTime) reflète uniquement la lecture effective.
       // Inclut la pause en cours, le cas échéant.
+      // Borné à start_time : un état de pause périmé (pause d'une session
+      // précédente jamais effacée) donnait une fin AVANT le début, refusée
+      // par `reading_sessions_check1` (23514) à chaque essai, et la session
+      // était perdue. Seules les pauses de CETTE session sont déduites.
       final pauseService = SessionPauseService();
-      final totalPause = await pauseService.getTotalPauseDuration();
-      final adjustedEnd = DateTime.now().subtract(totalPause);
+      final startTime =
+          activeSession?.startTime ?? await _fetchStartTime(effectiveSessionId);
+      final adjustedEnd = await pauseService.effectiveEnd(startTime);
 
       // L'état de pause et la Live Activity ne sont nettoyés qu'APRÈS
       // l'écriture serveur (ou la mise en file offline) : si l'UPDATE échoue
