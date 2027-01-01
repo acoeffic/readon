@@ -1519,6 +1519,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
   }
 
   Future<void> _loadSessionData() async {
+    if (!mounted) return;
     setState(() => _isLoading = true);
 
     try {
@@ -1561,6 +1562,12 @@ class _BookDetailPageState extends State<BookDetailPage> {
         } catch (_) {}
       }
 
+      // La page peut avoir été fermée pendant les requêtes : c'est le cas à
+      // chaque fin de session lancée depuis cette fiche (l'écran de fin
+      // remplace toute la pile). setState sur un State démonté = « Null
+      // check operator used on a null value » en release (silent_error,
+      // 33 fois chez 14 personnes du 18/12/2026 au 01/01/2027).
+      if (!mounted) return;
       setState(() {
         _activeSession = activeSession;
         _stats = stats;
@@ -1576,6 +1583,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
       });
     } catch (e) {
       debugPrint('Erreur loadSessionData: $e');
+      if (!mounted) return;
       setState(() => _isLoading = false);
     }
   }
@@ -1613,6 +1621,9 @@ class _BookDetailPageState extends State<BookDetailPage> {
           ),
         ),
       );
+      // Fin de session : l'écran de fin a remplacé toute la pile, cette
+      // fiche n'existe plus. Ne recharger que si elle est encore affichée.
+      if (!mounted) return;
       _loadSessionData();
     }
   }
