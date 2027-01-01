@@ -121,16 +121,19 @@ async function loadGoogleFont(
   const cssUrl = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(
     family
   )}:wght@${weight}&display=swap`;
-  const cssRes = await fetch(cssUrl, {
-    headers: {
-      "User-Agent":
-        "Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-    },
-  });
+  // PAS de User-Agent de navigateur : Google Fonts répond alors en WOFF2,
+  // que satori (og_edge) ne sait pas lire (« Unsupported OpenType signature
+  // wOF2 ») — toutes les cartes de badge échouaient en 500. Sans User-Agent,
+  // Google sert un seul fichier TrueType (.ttf) par graisse (vérifié le
+  // 01/01/2027 pour les 5 polices ci-dessous).
+  const cssRes = await fetch(cssUrl);
   const css = await cssRes.text();
-  const match = css.match(/src: url\((.+?)\) format\('(woff2|truetype)'\)/);
+  const match = css.match(/src: url\((.+?)\) format\('(truetype|opentype)'\)/);
   if (!match) throw new Error(`Font not found: ${family} ${weight}`);
   const fontRes = await fetch(match[1]);
+  if (!fontRes.ok) {
+    throw new Error(`Font download failed: ${family} ${weight} (${fontRes.status})`);
+  }
   return fontRes.arrayBuffer();
 }
 
