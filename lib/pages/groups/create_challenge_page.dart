@@ -11,6 +11,7 @@ import '../../services/books_service.dart';
 import '../../services/google_books_service.dart';
 import '../../services/monthly_notification_service.dart';
 import '../../widgets/constrained_content.dart';
+import '../../widgets/search_further_button.dart';
 
 class CreateChallengePage extends StatefulWidget {
   final String groupId;
@@ -661,6 +662,7 @@ class _BookSearchDialogState extends State<_BookSearchDialog> {
 
   List<Book> _userBooks = [];
   List<GoogleBook> _searchResults = [];
+  String _lastQuery = '';
   bool _isLoading = true;
   bool _isSearching = false;
   Timer? _debounce;
@@ -706,21 +708,26 @@ class _BookSearchDialogState extends State<_BookSearchDialog> {
     _debounce = Timer(const Duration(milliseconds: 350), () => _search(query));
   }
 
-  Future<void> _search(String query) async {
+  Future<void> _search(String query, {bool everywhere = false}) async {
     final seq = ++_searchSeq;
     setState(() => _isSearching = true);
     try {
       // Même moteur que « Ajouter un livre » : titre, auteur, plein texte FR,
       // fusion + tri par pertinence.
-      final results = await _googleBooksService.searchBooksRanked(query);
+      final results = await _googleBooksService.searchBooksRanked(query,
+          everywhere: everywhere);
       if (!mounted || seq != _searchSeq) return;
       setState(() {
         _searchResults = results;
+        _lastQuery = query;
         _isSearching = false;
       });
     } catch (e) {
       if (!mounted || seq != _searchSeq) return;
       setState(() => _isSearching = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).bookSearchUnavailable)),
+      );
     }
   }
 
@@ -818,8 +825,14 @@ class _BookSearchDialogState extends State<_BookSearchDialog> {
     }
 
     return ListView.builder(
-      itemCount: _searchResults.length,
+      itemCount: _searchResults.length +
+          (GoogleBooksService.canSearchFurther(_lastQuery) ? 1 : 0),
       itemBuilder: (context, index) {
+        if (index == _searchResults.length) {
+          return SearchFurtherButton(
+            onPressed: () => _search(_lastQuery, everywhere: true),
+          );
+        }
         final book = _searchResults[index];
         return _BookListTile(
           title: book.title,

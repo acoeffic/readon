@@ -89,7 +89,7 @@ class Book {
   factory Book.fromGoogleBook(GoogleBook googleBook) {
     return Book(
       id: 0, // Sera assigné par Supabase
-      googleId: googleBook.id,
+      googleId: googleBook.googleVolumeId,
       title: googleBook.title,
       author: googleBook.authorsString,
       description: googleBook.description,
@@ -97,7 +97,8 @@ class Book {
       pageCount: googleBook.pageCount,
       publishedDate: googleBook.publishedDate,
       isbn: googleBook.isbn13,
-      source: 'google_books',
+      // Open Library n'a pas de valeur dédiée (contrainte CHECK en base).
+      source: googleBook.googleVolumeId == null ? 'manual' : 'google_books',
       publisher: googleBook.publisher,
       language: googleBook.language ?? 'fr',
       genre: googleBook.genre,

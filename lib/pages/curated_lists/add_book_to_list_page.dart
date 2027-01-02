@@ -13,6 +13,7 @@ import '../../widgets/constrained_content.dart';
 import '../../widgets/google_book_preview_sheet.dart';
 import '../../widgets/google_book_result_card.dart';
 import '../books/author_books_page.dart';
+import '../../widgets/search_further_button.dart';
 
 class AddBookToListPage extends StatefulWidget {
   final int listId;
@@ -153,7 +154,7 @@ class _AddBookToListPageState extends State<AddBookToListPage>
     });
   }
 
-  Future<void> _searchBooks(String query) async {
+  Future<void> _searchBooks(String query, {bool everywhere = false}) async {
     final trimmed = query.trim();
     if (trimmed.length < 2) {
       setState(() => _searchResults = []);
@@ -166,7 +167,8 @@ class _AddBookToListPageState extends State<AddBookToListPage>
     try {
       // Recherche optimisée : 2 requêtes en parallèle (voie rapide),
       // fusion + tri par pertinence, cache mémoire — voir GoogleBooksService.
-      final merged = await _googleBooksService.searchBooksRanked(trimmed);
+      final merged = await _googleBooksService.searchBooksRanked(trimmed,
+          everywhere: everywhere);
 
       // Ignorer les réponses obsolètes (l'utilisateur a continué à taper)
       if (mounted && seq == _searchSeq) {
@@ -180,7 +182,11 @@ class _AddBookToListPageState extends State<AddBookToListPage>
       }
     } catch (e) {
       debugPrint('Erreur _searchBooks: $e');
-      if (mounted && seq == _searchSeq) setState(() => _isSearching = false);
+      if (!mounted || seq != _searchSeq) return;
+      setState(() => _isSearching = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).bookSearchUnavailable)),
+      );
     }
   }
 
@@ -549,7 +555,10 @@ class _AddBookToListPageState extends State<AddBookToListPage>
           Expanded(
             child: ListView.builder(
               itemCount: _searchResults.length +
-                  (_detectedAuthor != null ? 1 : 0),
+                  (_detectedAuthor != null ? 1 : 0) +
+                  (GoogleBooksService.canSearchFurther(_searchController.text)
+                      ? 1
+                      : 0),
               itemBuilder: (context, index) {
                 // Carte auteur en tête quand la requête est un nom d'auteur
                 if (_detectedAuthor != null && index == 0) {
@@ -558,8 +567,16 @@ class _AddBookToListPageState extends State<AddBookToListPage>
                     onTap: () => _openAuthorBooks(_detectedAuthor!),
                   );
                 }
-                final googleBook = _searchResults[
-                    _detectedAuthor != null ? index - 1 : index];
+                final bookIndex = _detectedAuthor != null ? index - 1 : index;
+                if (bookIndex == _searchResults.length) {
+                  return SearchFurtherButton(
+                    onPressed: _isSearching
+                        ? null
+                        : () => _searchBooks(_searchController.text,
+                            everywhere: true),
+                  );
+                }
+                final googleBook = _searchResults[bookIndex];
                 final isAdded = _addedGoogleIds.contains(googleBook.id);
 
                 return GoogleBookResultCard(

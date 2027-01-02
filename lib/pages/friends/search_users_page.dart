@@ -27,6 +27,7 @@ import 'people_you_may_know_page.dart';
 import '../../widgets/constrained_content.dart';
 import '../../services/analytics_service.dart';
 import '../../services/referral_service.dart';
+import '../../widgets/search_further_button.dart';
 
 class SearchUsersPage extends StatefulWidget {
   const SearchUsersPage({super.key, this.initialBookQuery});
@@ -314,7 +315,7 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
     return clean.length == 10 && RegExp(r'^\d{9}[\dXx]$').hasMatch(clean);
   }
 
-  Future<void> _runBookSearch(String query) async {
+  Future<void> _runBookSearch(String query, {bool everywhere = false}) async {
     final seq = ++_bookSearchSeq;
     setState(() {
       _loading = true;
@@ -328,7 +329,8 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
         results =
             book != null ? [book] : await _googleBooksService.searchBooks(clean);
       } else {
-        results = await _googleBooksService.searchBooksRanked(query);
+        results = await _googleBooksService.searchBooksRanked(query,
+            everywhere: everywhere);
         if (results.length > 1) {
           final popularity = await _trendingService.getPopularity(results);
           if (seq == _bookSearchSeq) {
@@ -349,7 +351,7 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
       if (!mounted || seq != _bookSearchSeq) return;
       setState(() => _loading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).errorGoogleBooks)),
+        SnackBar(content: Text(AppLocalizations.of(context).bookSearchUnavailable)),
       );
     }
   }
@@ -666,9 +668,13 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
       );
     }
     final hasAuthorCard = _detectedAuthor != null;
+    final canSearchFurther =
+        GoogleBooksService.canSearchFurther(_lastBookQuery);
     return ListView.builder(
       padding: EdgeInsets.zero,
-      itemCount: _bookResults.length + (hasAuthorCard ? 1 : 0),
+      itemCount: _bookResults.length +
+          (hasAuthorCard ? 1 : 0) +
+          (canSearchFurther ? 1 : 0),
       itemBuilder: (context, index) {
         if (hasAuthorCard && index == 0) {
           return AuthorResultCard(
@@ -677,7 +683,15 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
             onTap: () => _openAuthorBooks(_detectedAuthor!),
           );
         }
-        final googleBook = _bookResults[hasAuthorCard ? index - 1 : index];
+        final bookIndex = hasAuthorCard ? index - 1 : index;
+        if (bookIndex == _bookResults.length) {
+          return SearchFurtherButton(
+            onPressed: _loading
+                ? null
+                : () => _runBookSearch(_lastBookQuery, everywhere: true),
+          );
+        }
+        final googleBook = _bookResults[bookIndex];
         return GoogleBookResultCard(
           googleBook: googleBook,
           isAdded: _libraryGoogleIds.contains(googleBook.id),

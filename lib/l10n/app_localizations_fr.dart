@@ -806,6 +806,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noBookFound => 'Aucun livre trouvé';
 
   @override
+  String get bookSearchUnavailable =>
+      'La recherche est momentanément indisponible';
+
+  @override
+  String get bookSearchUnavailableHint =>
+      'Ajoute ton livre à la main, ou réessaie dans un moment.';
+
+  @override
+  String get bookSearchFurther => 'Chercher d’autres livres';
+
+  @override
   String get abandonSessionTitle => 'Abandonner la session';
 
   @override

@@ -13,6 +13,7 @@ import '../../widgets/cached_book_cover.dart';
 import '../../widgets/constrained_content.dart';
 import '../../widgets/manual_add_book_sheet.dart';
 import 'author_books_page.dart';
+import '../../widgets/search_further_button.dart';
 
 /// Page de recherche manuelle de livre (titre, auteur, ISBN).
 /// Pop renvoie un [GoogleBook] sélectionné, ou null si annulée.
@@ -133,7 +134,8 @@ class _ManualBookSearchPageState extends State<ManualBookSearchPage> {
     return false;
   }
 
-  Future<void> _runSearch(String rawQuery, {bool immediate = false}) async {
+  Future<void> _runSearch(String rawQuery,
+      {bool immediate = false, bool everywhere = false}) async {
     final query = rawQuery.trim();
     if (query.isEmpty) return;
 
@@ -153,7 +155,8 @@ class _ManualBookSearchPageState extends State<ManualBookSearchPage> {
       } else {
         // Recherche optimisée : 2 requêtes en parallèle (FR + toutes
         // langues), fusion + tri par pertinence, cache — GoogleBooksService.
-        results = await _service.searchBooksRanked(query);
+        results = await _service.searchBooksRanked(query,
+            everywhere: everywhere);
         // Boost communautaire : les livres déjà lus par des membres LexDay
         // remontent en premier (best-effort, tri stable sinon).
         if (results.length > 1) {
@@ -179,7 +182,7 @@ class _ManualBookSearchPageState extends State<ManualBookSearchPage> {
       final l10n = AppLocalizations.of(context);
       setState(() {
         _isSearching = false;
-        _errorMessage = l10n.errorGoogleBooks;
+        _errorMessage = l10n.bookSearchUnavailable;
       });
     }
   }
@@ -559,6 +562,8 @@ class _ManualBookSearchPageState extends State<ManualBookSearchPage> {
 
   Widget _buildResults() {
     final hasAuthorCard = _detectedAuthor != null;
+    final canSearchFurther =
+        GoogleBooksService.canSearchFurther(_lastSubmittedQuery);
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(
         AppSpace.l,
@@ -566,7 +571,9 @@ class _ManualBookSearchPageState extends State<ManualBookSearchPage> {
         AppSpace.l,
         AppSpace.xl,
       ),
-      itemCount: _results.length + (hasAuthorCard ? 1 : 0),
+      itemCount: _results.length +
+          (hasAuthorCard ? 1 : 0) +
+          (canSearchFurther ? 1 : 0),
       separatorBuilder: (_, __) => const SizedBox(height: AppSpace.s),
       itemBuilder: (context, index) {
         // Carte auteur en tête quand la requête est un nom d'auteur
@@ -577,7 +584,16 @@ class _ManualBookSearchPageState extends State<ManualBookSearchPage> {
             onTap: () => _openAuthorBooks(_detectedAuthor!),
           );
         }
-        final book = _results[hasAuthorCard ? index - 1 : index];
+        final bookIndex = hasAuthorCard ? index - 1 : index;
+        if (bookIndex == _results.length) {
+          return SearchFurtherButton(
+            onPressed: _isSearching
+                ? null
+                : () => _runSearch(_lastSubmittedQuery,
+                    immediate: true, everywhere: true),
+          );
+        }
+        final book = _results[bookIndex];
         return _BookResultCard(
           book: book,
           onTap: () => Navigator.of(context).pop(book),
@@ -611,7 +627,7 @@ class _BookResultCard extends StatelessWidget {
               CachedBookCover(
                 imageUrl: book.coverUrl,
                 isbn: book.isbn13,
-                googleId: book.id,
+                googleId: book.googleVolumeId,
                 title: book.title,
                 author: book.authorsString,
                 width: 60,

@@ -47,7 +47,7 @@ class GoogleBookResultCard extends StatelessWidget {
                 CachedBookCover(
                   imageUrl: googleBook.coverUrl,
                   isbn: googleBook.isbn13,
-                  googleId: googleBook.id,
+                  googleId: googleBook.googleVolumeId,
                   title: googleBook.title,
                   author: googleBook.authorsString,
                   width: 48,
