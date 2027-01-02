@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/book.dart';
 import '../models/book_suggestion.dart';
+import 'book_catalog_service.dart';
 import 'google_books_service.dart';
 import 'books_service.dart';
 import 'reco_events_service.dart';
@@ -36,6 +37,20 @@ class SuggestionsService {
     return results;
   }
 
+  /// Suggestions du feed déjà calculées. Le préchargement et le feed les
+  /// demandent au même moment, et chaque calcul peut interroger Google Books :
+  /// on partage donc le même résultat pendant [_feedTtl].
+  static const Duration _feedTtl = Duration(hours: 1);
+  static Future<List<BookSuggestion>>? _feedSuggestions;
+  static String? _feedKey;
+  static DateTime? _feedAt;
+
+  static void _clearFeedCache() {
+    _feedSuggestions = null;
+    _feedKey = null;
+    _feedAt = null;
+  }
+
   /// Générer des suggestions personnalisées (approche hybride)
   ///
   /// Combine plusieurs sources :
@@ -46,9 +61,56 @@ class SuggestionsService {
     int limit = 10,
     Book? basedOnBook, // Pour suggestions après avoir fini un livre
   }) async {
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId == null) return [];
+    if (basedOnBook != null) {
+      return _buildSuggestions(userId, limit: limit, basedOnBook: basedOnBook);
+    }
+
+    final key = '$userId|$limit';
+    final shared = _feedSuggestions;
+    if (shared != null &&
+        _feedKey == key &&
+        DateTime.now().difference(_feedAt!) < _feedTtl) {
+      // Un livre a pu rejoindre la bibliothèque depuis le calcul.
+      return _withoutOwned(await shared, _booksService.getUserBooks());
+    }
+
+    final fresh = _buildSuggestions(userId, limit: limit);
+    _feedSuggestions = fresh;
+    _feedKey = key;
+    _feedAt = DateTime.now();
+    final result = await fresh;
+    // Rien trouvé (réseau, panne) : on réessaiera au prochain chargement.
+    if (result.isEmpty && identical(_feedSuggestions, fresh)) _clearFeedCache();
+    return result;
+  }
+
+  /// Retire les livres déjà dans la bibliothèque.
+  Future<List<BookSuggestion>> _withoutOwned(
+    List<BookSuggestion> suggestions,
+    Future<List<Book>> userBooks,
+  ) async {
     try {
-      final userId = _supabase.auth.currentUser?.id;
-      if (userId == null) return [];
+      final owned = <String>{
+        for (final b in await userBooks) ...RecoEventsService.matchKeys(b),
+      };
+      return suggestions
+          .where(
+              (s) => !RecoEventsService.matchKeys(s.book).any(owned.contains))
+          .toList();
+    } catch (e) {
+      debugPrint('Erreur filtrage user books: $e');
+      return suggestions;
+    }
+  }
+
+  Future<List<BookSuggestion>> _buildSuggestions(
+    String userId, {
+    required int limit,
+    Book? basedOnBook,
+  }) async {
+    try {
 
       // Lancer toutes les sources de suggestions en parallèle
       final List<Future<List<BookSuggestion>>> futures = [
@@ -91,19 +153,7 @@ class SuggestionsService {
       }).toList();
 
       // Exclure les livres déjà dans la bibliothèque (mêmes clés)
-      try {
-        final userBooks = await userBooksFuture;
-        final owned = <String>{};
-        for (final b in userBooks) {
-          owned.addAll(RecoEventsService.matchKeys(b));
-        }
-        suggestions = suggestions
-            .where((s) =>
-                !RecoEventsService.matchKeys(s.book).any(owned.contains))
-            .toList();
-      } catch (e) {
-        debugPrint('Erreur filtrage user books: $e');
-      }
+      suggestions = await _withoutOwned(suggestions, userBooksFuture);
 
       // Limiter au nombre demandé en réservant des places aux recos IA
       suggestions = _mergeWithAiSlots(suggestions, limit);
@@ -161,7 +211,8 @@ class SuggestionsService {
   }
 
   /// Enrichit les suggestions dont le livre n'a pas de coverUrl
-  /// en cherchant sur Google Books par ISBN ou titre+auteur.
+  /// en cherchant par titre+auteur. Avec un ISBN, CachedBookCover trouve la
+  /// couverture tout seul, sans passer par Google Books.
   Future<List<BookSuggestion>> _enrichMissingCovers(
     List<BookSuggestion> suggestions,
   ) async {
@@ -180,8 +231,8 @@ class SuggestionsService {
               score: suggestions[i].score,
               metadata: suggestions[i].metadata,
             );
-            continue;
           }
+          continue;
         }
         needsEnrichment[i] = suggestions[i];
       }
@@ -195,9 +246,6 @@ class SuggestionsService {
       entries.map((entry) {
         return () {
           final book = entry.value.book;
-          if (book.isbn != null && book.isbn!.isNotEmpty) {
-            return _googleBooksService.searchByISBN(book.isbn!);
-          }
           if (book.title.isNotEmpty) {
             return _googleBooksService
                 .searchByTitleAuthor(book.title, book.author ?? '')
@@ -304,7 +352,8 @@ class SuggestionsService {
     }
   }
 
-  /// Suggestions via Google Books API basées sur un livre
+  /// Autres livres du même auteur ou proches : ceux de LexDay d'abord, Google
+  /// Books seulement s'il n'y en a aucun.
   Future<List<BookSuggestion>> _getGoogleBooksSuggestions({
     required Book basedOnBook,
     int limit = 3,
@@ -318,13 +367,21 @@ class SuggestionsService {
         query += ' ${basedOnBook.author}';
       }
 
-      final googleBooks = await _googleBooksService.searchBooks(query);
-
       // Filtrer pour éviter le livre exact
-      final filtered = googleBooks.where((gb) {
-        return gb.id != basedOnBook.googleId &&
-            gb.title.toLowerCase() != basedOnBook.title.toLowerCase();
-      }).take(limit).toList();
+      List<GoogleBook> others(List<GoogleBook> books) => books
+          .where((gb) =>
+              gb.id != basedOnBook.googleId &&
+              gb.title.toLowerCase() != basedOnBook.title.toLowerCase())
+          .take(limit)
+          .toList();
+
+      final author = basedOnBook.author ?? '';
+      var filtered = author.isEmpty || author == 'Auteur inconnu'
+          ? <GoogleBook>[]
+          : others(await BookCatalogService.search(author));
+      if (filtered.isEmpty) {
+        filtered = others(await _googleBooksService.searchBooks(query));
+      }
 
       return filtered.map((googleBook) {
         return BookSuggestion(
@@ -453,7 +510,7 @@ class SuggestionsService {
       // Prendre les 2 genres les plus lus
       final topGenres = sortedGenres.take(2).map((e) => e.key).toList();
 
-      // Lancer les recherches Google Books en parallèle pour chaque genre
+      // Livres de ces genres : LexDay d'abord, Google Books à défaut
       final genreSubjects = <MapEntry<String, String>>[];
       for (final genre in topGenres) {
         final subject = _genreToGoogleSubject(genre);
@@ -464,7 +521,11 @@ class SuggestionsService {
 
       final googleResults = await _batchedWait<List<GoogleBook>>(
         genreSubjects
-            .map((e) => () => _googleBooksService.searchBooks('subject:${e.value}'))
+            .map((e) => () async {
+                  final known = await BookCatalogService.byGenre(e.key);
+                  if (known.isNotEmpty) return known..shuffle();
+                  return _googleBooksService.searchBooks('subject:${e.value}');
+                })
             .toList(),
       );
 
@@ -520,14 +581,13 @@ class SuggestionsService {
 
       final aiSuggestions = parsed['suggestions'] as List<dynamic>? ?? [];
 
-      // Lancer tous les lookups Google Books en parallèle
       final validItems = aiSuggestions
           .where((item) => (item['title'] as String? ?? '').isNotEmpty)
           .toList();
 
       final googleResults = await _batchedWait<List<GoogleBook>>(
         validItems
-            .map((item) => () => _googleBooksService.searchByTitleAuthor(
+            .map((item) => () => _googleBooksService.findBook(
                   item['title'] as String? ?? '',
                   item['author'] as String? ?? '',
                 ))
@@ -542,7 +602,7 @@ class SuggestionsService {
         final reason = item['reason'] as String? ?? '';
         final googleBooks = googleResults[i];
 
-        // Pas de correspondance Google Books → livre probablement inventé par
+        // Introuvable dans tous les catalogues → livre probablement inventé par
         // le modèle : on ne l'affiche pas (avant : carte sans couverture).
         final match = googleBooks.where((g) => _looksLikeAiPick(g, title, author));
         if (match.isNotEmpty) {

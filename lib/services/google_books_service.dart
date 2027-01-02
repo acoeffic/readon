@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/env.dart';
 import 'analytics_service.dart';
+import 'book_catalog_service.dart';
 
 /// Aucune source de livres ne répond (quota Google Books épuisé et Open
 /// Library sans résultat ou injoignable). À distinguer d'une recherche qui a
@@ -86,6 +87,7 @@ class GoogleBooksService {
     _consecutive5xxCount = 0;
     _quotaExceededUntil = null;
     _searchCache.clear();
+    _catalogOnly.clear();
   }
 
   /// Public getter to check if the API is currently unavailable.
@@ -234,6 +236,7 @@ class GoogleBooksService {
   static void clearCache() {
     _isbnCache.clear();
     _searchCache.clear();
+    _catalogOnly.clear();
     _persistentCoverCache?.clear();
     _savePersistentCache();
   }
@@ -280,11 +283,18 @@ class GoogleBooksService {
 
   /// Rechercher par ISBN (1 appel, pas de restriction de langue).
   /// Les résultats sont cachés en mémoire et la coverUrl est persistée sur disque.
-  Future<GoogleBook?> searchByISBN(String isbn) async {
+  /// [catalog] : cherche d'abord parmi les livres déjà dans LexDay. À couper
+  /// pour compléter un livre de la base avec des données de Google.
+  Future<GoogleBook?> searchByISBN(String isbn, {bool catalog = true}) async {
     final clean = isbn.replaceAll(RegExp(r'[\s-]'), '');
     // Vérifier le cache mémoire d'abord
     if (_isbnCache.containsKey(clean)) return _isbnCache[clean];
     if (_isbnCache.containsKey(isbn)) return _isbnCache[isbn];
+
+    if (catalog) {
+      final known = await BookCatalogService.byIsbn(clean);
+      if (known != null) return _isbnCache[clean] = known;
+    }
 
     final normIsbn = _normalizeIsbn(clean);
 
@@ -352,6 +362,19 @@ class GoogleBooksService {
               .toList() ??
           const <String>[];
 
+      // Google au repos (quota, panne) : la fiche Open Library suffit.
+      if (_isCircuitOpen) {
+        final key = (entry['key'] as String?)?.split('/').last;
+        return GoogleBook(
+          id: key == null ? '' : '${GoogleBook._openLibraryPrefix}$key',
+          title: title,
+          authors: authors.isEmpty ? ['Auteur inconnu'] : authors,
+          pageCount: (entry['number_of_pages'] as num?)?.toInt(),
+          coverUrl: (entry['cover'] as Map?)?['large'] as String?,
+          isbns: [isbn],
+        );
+      }
+
       // Même édition si possible, sinon le meilleur candidat titre+auteur.
       final q = authors.isEmpty
           ? 'intitle:"$title"'
@@ -390,30 +413,86 @@ class GoogleBooksService {
     _savePersistentCache();
   }
 
-  /// Rechercher par titre et auteur (1 appel)
-  Future<List<GoogleBook>> searchByTitleAuthor(String title, String author) async {
+  /// Rechercher par titre et auteur : livres déjà dans LexDay, puis Google
+  /// (1 appel). [catalog] : voir [searchByISBN].
+  Future<List<GoogleBook>> searchByTitleAuthor(String title, String author,
+      {bool catalog = true}) async {
+    if (catalog) {
+      final known = await BookCatalogService.search('$title $author');
+      if (known.isNotEmpty) return known;
+    }
     final query = 'intitle:$title+inauthor:$author';
     return searchBooks(query);
+  }
+
+  /// Retrouve un livre précis sans consommer le quota si possible : LexDay,
+  /// Open Library, puis Google en dernier.
+  Future<List<GoogleBook>> findBook(String title, String author) async {
+    final known = await BookCatalogService.search('$title $author');
+    if (known.isNotEmpty) return known;
+
+    final t = _normalize(title);
+    final surname = _normalize(author).split(' ').last;
+    final open = (await _searchOpenLibrary('$title $author')).where((b) {
+      final bt = _normalize(b.title);
+      return bt.isNotEmpty &&
+          (bt.startsWith(t) || t.startsWith(bt)) &&
+          _normalize(b.authorsString).contains(surname);
+    }).toList();
+    if (open.isNotEmpty) return open;
+
+    return searchByTitleAuthor(title, author, catalog: false);
   }
 
   /// --- Recherche interactive : cache mémoire des requêtes ---
   static final Map<String, List<GoogleBook>> _searchCache = {};
   static const int _searchCacheMax = 40;
 
-  /// Recherche interactive, en deux temps pour ménager le quota journalier :
-  /// d'abord 2 requêtes en parallèle (titre FR, brute FR), puis 2 autres
+  /// Recherches servies par les seuls livres de LexDay, sans appel à Google.
+  static final Set<String> _catalogOnly = {};
+
+  /// Vrai si [query] n'a été cherchée que dans LexDay : proposer alors
+  /// [searchBooksRanked] avec `everywhere: true`.
+  static bool canSearchFurther(String query) =>
+      _catalogOnly.contains(query.trim().toLowerCase());
+
+  /// Livres d'un même auteur à partir desquels LexDay suffit.
+  static const int _enoughByAuthor = 5;
+
+  static bool _isCatalogEnough(String query, List<GoogleBook> books) {
+    if (isTitleFound(query, books)) return true;
+    final q = _normalize(query);
+    return q.length >= 4 &&
+        books.where((b) => _normalize(b.authorsString).contains(q)).length >=
+            _enoughByAuthor;
+  }
+
+  /// Recherche interactive. Les livres déjà dans LexDay répondent seuls s'ils
+  /// contiennent le titre cherché, sauf si [everywhere] est vrai.
+  ///
+  /// Sinon Google, en deux temps pour ménager le quota journalier : d'abord
+  /// 2 requêtes en parallèle (titre FR, brute FR), puis 2 autres
   /// (titre toutes langues, auteur) seulement si le titre cherché n'est pas
   /// déjà trouvé. Fusion, déduplication, tri par pertinence, cache mémoire.
   ///
   /// Si Google ne répond pas, repli sur Open Library. Lève
   /// [BookSearchUnavailableException] si cette source ne donne rien non plus.
-  Future<List<GoogleBook>> searchBooksRanked(String query) async {
+  Future<List<GoogleBook>> searchBooksRanked(String query,
+      {bool everywhere = false}) async {
     final q = query.trim();
     if (q.isEmpty) return [];
 
     final cacheKey = q.toLowerCase();
     final cached = _searchCache[cacheKey];
-    if (cached != null) return cached;
+    if (cached != null && !(everywhere && _catalogOnly.contains(cacheKey))) {
+      return cached;
+    }
+
+    final known = await BookCatalogService.search(q);
+    if (!everywhere && _isCatalogEnough(q, known)) {
+      _catalogOnly.add(cacheKey);
+      return _remember(cacheKey, mergeAndRank(known, const [], query: q));
+    }
 
     // Google Books indexe le texte intégral : « un coup de hache » sans
     // guillemets matche des dictionnaires numérisés du XIXe qui contiennent
@@ -442,24 +521,32 @@ class GoogleBooksService {
     }
 
     final merged = mergeAndRank(
-        [...titleMatches, for (final r in second) ...?r], rawMatches,
+        [...known, ...titleMatches, for (final r in second) ...?r], rawMatches,
         query: q);
 
     final incomplete = [...first, ...second].contains(null);
-    if (merged.isEmpty && incomplete) {
-      final fallback = await _searchOpenLibrary(q);
+    final googleFailed = first.every((r) => r == null);
+    if (incomplete && (merged.isEmpty || googleFailed)) {
+      final fallback =
+          mergeAndRank(known, await _searchOpenLibrary(q), query: q);
       if (fallback.isEmpty) throw const BookSearchUnavailableException();
       return fallback;
     }
 
     // Une réponse partielle n'est pas mise en cache : on réessaiera.
     if (merged.isNotEmpty && !incomplete) {
-      _searchCache[cacheKey] = merged;
-      if (_searchCache.length > _searchCacheMax) {
-        _searchCache.remove(_searchCache.keys.first);
-      }
+      _catalogOnly.remove(cacheKey);
+      _remember(cacheKey, merged);
     }
     return merged;
+  }
+
+  static List<GoogleBook> _remember(String key, List<GoogleBook> books) {
+    _searchCache[key] = books;
+    if (_searchCache.length > _searchCacheMax) {
+      _searchCache.remove(_searchCache.keys.first);
+    }
+    return books;
   }
 
   /// Vrai si [results] contient déjà le titre cherché. Faux dès qu'un auteur
@@ -781,10 +868,13 @@ class GoogleBook {
   static const _openLibraryPrefix = 'ol-';
 
   /// Identifiant Google Books réel, ou null pour un livre venu d'ailleurs
-  /// (saisie manuelle, Open Library). C'est lui, et non [id], qu'il faut
+  /// (saisie manuelle, Open Library, entrée provisoire d'une liste). C'est lui, et non [id], qu'il faut
   /// enregistrer en base ou utiliser pour une couverture Google.
   String? get googleVolumeId =>
-      id.isEmpty || RegExp(r'^ol-OL\d+[A-Z]$').hasMatch(id) ? null : id;
+      id.isEmpty || _notGoogle.hasMatch(id) ? null : id;
+
+  static final _notGoogle =
+      RegExp(r'^(ol-OL\d+[A-Z]|(ol|none|cached)-[\dXx-]{10,})$');
 
   factory GoogleBook.fromJson(Map<String, dynamic> json) {
     final volumeInfo = json['volumeInfo'] as Map<String, dynamic>? ?? {};

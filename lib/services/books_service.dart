@@ -1534,7 +1534,8 @@ class BooksService {
 
   /// Enrichir les descriptions manquantes pour tous les livres de l'utilisateur
   /// Retourne le nombre de livres mis à jour
-  Future<int> enrichMissingDescriptions() async {
+  Future<int> enrichMissingDescriptions(
+      {int maxBooks = _maxEnrichPerSession}) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) return 0;
 
@@ -1553,8 +1554,15 @@ class BooksService {
 
       if (booksWithoutDescription.isEmpty) return 0;
 
+      // Un livre introuvable n'est retenté qu'après 30 jours : sinon chaque
+      // ouverture de la bibliothèque relançait toutes les recherches.
+      final tried = await _EnrichAttempts.load('description');
+
       int updated = 0;
-      for (final item in booksWithoutDescription) {
+      for (final item in booksWithoutDescription
+          .where((i) => !tried.contains(i['books']['id'] as int))
+          .take(maxBooks)) {
+        if (GoogleBooksService.isCircuitOpen) break;
         final book = item['books'] as Map<String, dynamic>;
         final bookId = book['id'] as int;
         final title = book['title'] as String;
@@ -1565,6 +1573,7 @@ class BooksService {
             _cleanBookTitle(title),
             kindleAuthor: author,
           );
+          if (!GoogleBooksService.isCircuitOpen) tried.add(bookId);
           final description = metadata?['description'] as String?;
 
           if (description != null && description.isNotEmpty) {
@@ -1579,6 +1588,7 @@ class BooksService {
         }
       }
 
+      await tried.save();
       return updated;
     } catch (e) {
       debugPrint('Erreur enrichMissingDescriptions: $e');
@@ -1627,6 +1637,8 @@ class BooksService {
 
       int updated = 0;
       for (final item in missing) {
+        // Quota épuisé : ne pas noter le livre comme introuvable.
+        if (GoogleBooksService.isCircuitOpen) break;
         final book = item['books'] as Map<String, dynamic>;
         final bookId = book['id'] as int;
         final title = book['title'] as String;
@@ -1636,7 +1648,8 @@ class BooksService {
         try {
           int pages = 0;
           if (isbn != null && isbn.isNotEmpty) {
-            final gb = await _googleBooksService.searchByISBN(isbn);
+            final gb = await _googleBooksService.searchByISBN(isbn,
+                catalog: false);
             pages = gb?.pageCount ?? 0;
           }
           if (pages <= 0) {
@@ -1654,7 +1667,7 @@ class BooksService {
             });
             tried.remove('$bookId');
             updated++;
-          } else {
+          } else if (!GoogleBooksService.isCircuitOpen) {
             tried['$bookId'] = now;
           }
         } catch (e) {
@@ -2203,7 +2216,7 @@ class BooksService {
 
   /// Enrichir les genres manquants pour tous les livres de l'utilisateur
   /// Retourne le nombre de livres mis à jour
-  Future<int> enrichMissingGenres() async {
+  Future<int> enrichMissingGenres({int maxBooks = _maxEnrichPerSession}) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) return 0;
 
@@ -2221,8 +2234,15 @@ class BooksService {
 
       if (booksWithoutGenre.isEmpty) return 0;
 
+      // Un livre introuvable n'est retenté qu'après 30 jours : sinon chaque
+      // ouverture de la bibliothèque relançait toutes les recherches.
+      final tried = await _EnrichAttempts.load('genre');
+
       int updated = 0;
-      for (final item in booksWithoutGenre) {
+      for (final item in booksWithoutGenre
+          .where((i) => !tried.contains(i['books']['id'] as int))
+          .take(maxBooks)) {
+        if (GoogleBooksService.isCircuitOpen) break;
         final book = item['books'] as Map<String, dynamic>;
         final bookId = book['id'] as int;
         final title = book['title'] as String;
@@ -2233,6 +2253,7 @@ class BooksService {
             _cleanBookTitle(title),
             kindleAuthor: author,
           );
+          if (!GoogleBooksService.isCircuitOpen) tried.add(bookId);
           var genre = metadata?['genre'] as String?;
 
           // Fallback : inférer le genre depuis le titre si Google Books n'a rien
@@ -2250,6 +2271,7 @@ class BooksService {
         }
       }
 
+      await tried.save();
       return updated;
     } catch (e) {
       debugPrint('Erreur enrichMissingGenres: $e');
@@ -2302,7 +2324,8 @@ class BooksService {
 
       // Stratégie 0 : Chercher par ISBN (le plus fiable)
       if (isbn != null && isbn.isNotEmpty) {
-        final book = await _googleBooksService.searchByISBN(isbn);
+        final book =
+            await _googleBooksService.searchByISBN(isbn, catalog: false);
         if (book != null && book.coverUrl != null) {
           return _googleBookToMetadata(book);
         }
@@ -2310,7 +2333,9 @@ class BooksService {
 
       // Stratégie 1 : Si on a l'auteur Kindle, chercher avec titre + auteur
       if (kindleAuthor != null && kindleAuthor.isNotEmpty) {
-        results = await _googleBooksService.searchByTitleAuthor(title, kindleAuthor);
+        results = await _googleBooksService.searchByTitleAuthor(
+            title, kindleAuthor,
+            catalog: false);
         final match = _bestMatch(results, title, expectedAuthor: kindleAuthor);
         if (match != null) return _googleBookToMetadata(match);
       }
@@ -2512,4 +2537,38 @@ class _UserLibraryIndex {
     required this.byTitle,
     required this.entries,
   });
+}
+
+/// Livres déjà cherchés sans attendre de mieux, par type de donnée manquante.
+class _EnrichAttempts {
+  _EnrichAttempts._(this._key, this._at);
+
+  static const _retryAfter = Duration(days: 30);
+
+  final String _key;
+  final Map<int, int> _at;
+
+  static Future<_EnrichAttempts> load(String kind) async {
+    final key = 'books_${kind}_tried';
+    final prefs = await SharedPreferences.getInstance();
+    final oldest = DateTime.now().subtract(_retryAfter).millisecondsSinceEpoch;
+    final at = <int, int>{};
+    for (final e in prefs.getStringList(key) ?? const <String>[]) {
+      final parts = e.split(':'); // "bookId:timestampMs"
+      final id = int.tryParse(parts.first);
+      final ms = int.tryParse(parts.last);
+      if (id != null && ms != null && ms > oldest) at[id] = ms;
+    }
+    return _EnrichAttempts._(key, at);
+  }
+
+  bool contains(int bookId) => _at.containsKey(bookId);
+
+  void add(int bookId) => _at[bookId] = DateTime.now().millisecondsSinceEpoch;
+
+  Future<void> save() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+        _key, [for (final e in _at.entries) '${e.key}:${e.value}']);
+  }
 }

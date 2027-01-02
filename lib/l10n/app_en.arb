@@ -365,6 +365,7 @@
   "noBookFound": "No book found",
   "bookSearchUnavailable": "Search is temporarily unavailable",
   "bookSearchUnavailableHint": "Add your book by hand, or try again in a moment.",
+  "bookSearchFurther": "Search for more books",
   "abandonSessionTitle": "Abandon session",
   "abandonSessionMessage": "Do you really want to abandon this reading session?",
   "no": "No",

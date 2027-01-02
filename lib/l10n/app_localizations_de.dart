@@ -814,6 +814,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Füge dein Buch von Hand hinzu oder versuche es gleich noch einmal.';
 
   @override
+  String get bookSearchFurther => 'Weitere Bücher suchen';
+
+  @override
   String get abandonSessionTitle => 'Session abbrechen';
 
   @override

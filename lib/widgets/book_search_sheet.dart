@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import '../services/books_service.dart';
 import '../services/google_books_service.dart';
 import 'cached_book_cover.dart';
+import 'search_further_button.dart';
 
 const _kSageGreen = Color(0xFF6B988D);
 
@@ -34,6 +35,7 @@ class _BookSearchSheetState extends State<BookSearchSheet> {
   bool _searching = false;
   int? _addingIndex;
   List<Map<String, dynamic>> _results = [];
+  String _lastQuery = '';
 
   @override
   void dispose() {
@@ -47,7 +49,7 @@ class _BookSearchSheetState extends State<BookSearchSheet> {
     _debounce = Timer(const Duration(milliseconds: 300), () => _search(q));
   }
 
-  Future<void> _search(String query) async {
+  Future<void> _search(String query, {bool everywhere = false}) async {
     final q = query.trim();
     if (q.length < 2) {
       setState(() => _results = []);
@@ -56,9 +58,11 @@ class _BookSearchSheetState extends State<BookSearchSheet> {
     setState(() => _searching = true);
     try {
       // Même moteur que « Ajouter un livre » (titre, auteur, pertinence).
-      final books = await _googleBooksService.searchBooksRanked(q);
+      final books = await _googleBooksService.searchBooksRanked(q,
+          everywhere: everywhere);
       if (!mounted) return;
       setState(() {
+        _lastQuery = q;
         _results = books
             .map((b) => <String, dynamic>{
                   'title': b.title,
@@ -175,8 +179,19 @@ class _BookSearchSheetState extends State<BookSearchSheet> {
                     : ListView.builder(
                         controller: scrollController,
                         padding: const EdgeInsets.symmetric(horizontal: 8),
-                        itemCount: _results.length,
+                        itemCount: _results.length +
+                            (_results.isNotEmpty &&
+                                    GoogleBooksService.canSearchFurther(
+                                        _lastQuery)
+                                ? 1
+                                : 0),
                         itemBuilder: (_, i) {
+                          if (i == _results.length) {
+                            return SearchFurtherButton(
+                              onPressed: () =>
+                                  _search(_lastQuery, everywhere: true),
+                            );
+                          }
                           final r = _results[i];
                           final cover = r['cover_url'] as String? ??
                               r['thumbnail'] as String?;

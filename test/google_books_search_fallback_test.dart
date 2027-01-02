@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:lexday/models/book.dart';
+import 'package:lexday/services/book_catalog_service.dart';
 import 'package:lexday/services/google_books_service.dart';
 
 http.Response _json(Object body) => http.Response.bytes(
@@ -37,15 +38,21 @@ const _openLibraryDoc = {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUp(GoogleBooksService.resetForTest);
+  setUp(() {
+    GoogleBooksService.resetForTest();
+    BookCatalogService.searchOverride = (_) async => [];
+  });
+  tearDown(() => BookCatalogService.searchOverride = null);
 
   Future<List<GoogleBook>> search(
     String query,
     List<Uri> calls,
-    http.Response Function(Uri) handler,
-  ) =>
+    http.Response Function(Uri) handler, {
+    bool everywhere = false,
+  }) =>
       http.runWithClient(
-        () => GoogleBooksService().searchBooksRanked(query),
+        () => GoogleBooksService()
+            .searchBooksRanked(query, everywhere: everywhere),
         () => MockClient((request) async {
           calls.add(request.url);
           return handler(request.url);
@@ -125,5 +132,83 @@ void main() {
     final results = await search('zzzz', calls, (_) => _json({}));
     expect(results, isEmpty);
     expect(calls.every((u) => u.host == 'www.googleapis.com'), isTrue);
+  });
+
+  GoogleBook known(String id, String title, String author) => GoogleBook(
+      id: id, title: title, authors: [author], isbns: const []);
+
+  test('titre déjà dans LexDay : aucun appel, puis Google à la demande',
+      () async {
+    BookCatalogService.searchOverride =
+        (_) async => [known('k', 'Dune', 'Frank Herbert')];
+    final calls = <Uri>[];
+    http.Response handler(Uri _) =>
+        _json({'items': [_volume('g', 'Dune', 'Autre Auteur')]});
+
+    final first = await search('Dune', calls, handler);
+    expect(first.single.id, 'k');
+    expect(calls, isEmpty);
+    expect(GoogleBooksService.canSearchFurther('Dune '), isTrue);
+
+    final all = await search('Dune', calls, handler, everywhere: true);
+    expect(all.map((b) => b.id), containsAll(['k', 'g']));
+    expect(calls, isNotEmpty);
+    expect(GoogleBooksService.canSearchFurther('Dune'), isFalse);
+  });
+
+  test('livres de LexDay sans le titre cherché : Google est interrogé',
+      () async {
+    BookCatalogService.searchOverride =
+        (_) async => [known('k', 'Le Messie de Dune', 'Frank Herbert')];
+    final calls = <Uri>[];
+    final results = await search('Dune', calls,
+        (_) => _json({'items': [_volume('g', 'Dune', 'Frank Herbert')]}));
+    expect(calls, isNotEmpty);
+    expect(results.map((b) => b.id), containsAll(['k', 'g']));
+  });
+
+  test('auteur bien représenté dans LexDay : aucun appel', () async {
+    BookCatalogService.searchOverride = (_) async =>
+        [for (var i = 0; i < 5; i++) known('$i', 'Livre $i', 'Freida McFadden')];
+    final calls = <Uri>[];
+    expect(await search('mcfadden', calls, (_) => _json({})), hasLength(5));
+    expect(calls, isEmpty);
+  });
+
+  test('Google en panne : les livres de LexDay restent affichés', () async {
+    BookCatalogService.searchOverride =
+        (_) async => [known('k', 'Le Messie de Dune', 'Frank Herbert')];
+    final results =
+        await search('Dune', [], (_) => http.Response('{}', 429));
+    expect(results.single.id, 'k');
+  });
+
+  test('suggestion : Open Library avant Google', () async {
+    final calls = <Uri>[];
+    Future<List<GoogleBook>> find(String title, String author) =>
+        http.runWithClient(
+          () => GoogleBooksService().findBook(title, author),
+          () => MockClient((r) async {
+            calls.add(r.url);
+            return r.url.host == 'openlibrary.org'
+                ? _json({'docs': [_openLibraryDoc]})
+                : _json({});
+          }),
+        );
+
+    final found =
+        await find('Un coup de hache dans la tête', 'Raphaël Gaillard');
+    expect(found.single.title, 'Un coup de hache dans la tête');
+    expect(calls.map((u) => u.host), ['openlibrary.org']);
+
+    // Le même titre par quelqu'un d'autre ne compte pas.
+    calls.clear();
+    await find('Un coup de hache dans la tête', 'Jean Dupont');
+    expect(calls.last.host, 'www.googleapis.com');
+  });
+
+  test("une entrée provisoire de liste n'a pas d'identifiant Google", () {
+    expect(known('none-9782246829577', 'x', 'y').googleVolumeId, isNull);
+    expect(known('zyTCAlFPjgYC', 'x', 'y').googleVolumeId, 'zyTCAlFPjgYC');
   });
 }

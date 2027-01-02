@@ -1540,6 +1540,12 @@ abstract class AppLocalizations {
   /// **'Ajoute ton livre à la main, ou réessaie dans un moment.'**
   String get bookSearchUnavailableHint;
 
+  /// No description provided for @bookSearchFurther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher d’autres livres'**
+  String get bookSearchFurther;
+
   /// No description provided for @abandonSessionTitle.
   ///
   /// In fr, this message translates to:

@@ -803,6 +803,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add your book by hand, or try again in a moment.';
 
   @override
+  String get bookSearchFurther => 'Search for more books';
+
+  @override
   String get abandonSessionTitle => 'Abandon session';
 
   @override

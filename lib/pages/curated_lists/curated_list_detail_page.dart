@@ -79,6 +79,8 @@ class _CuratedListDetailPageState extends State<CuratedListDetailPage> {
   static String _entryCacheKey(CuratedBookEntry book) =>
       'curated|${book.isbn}|${_normalizeForMatch(book.title)}';
 
+  static final Set<String> _notFound = {};
+
   Future<void> _loadGoogleBooksData() async {
     // Phase 1 : Afficher immédiatement les couvertures depuis le cache persistant
     for (final book in widget.list.books) {
@@ -101,9 +103,11 @@ class _CuratedListDetailPageState extends State<CuratedListDetailPage> {
     // Phase 2 : Charger les données complètes en arrière-plan pour les ISBN non cachés
     for (final book in widget.list.books) {
       if (!mounted) return;
-      // Skip si déjà chargé depuis le cache mémoire complet (pas juste le persistant)
-      if (_googleBooks.containsKey(book.isbn) &&
-          !_googleBooks[book.isbn]!.id.startsWith('cached-')) {
+      // Couverture déjà connue : le reste (pages, résumé) n'est cherché qu'au
+      // tap, voir _onBookTap. Sans résultat : pas de nouvel essai avant le
+      // prochain lancement de l'app.
+      if (_googleBooks.containsKey(book.isbn) ||
+          _notFound.contains(_entryCacheKey(book))) {
         continue;
       }
       try {
@@ -158,6 +162,8 @@ class _CuratedListDetailPageState extends State<CuratedListDetailPage> {
         // sous une clé propre à l'entrée — jamais sous l'ISBN brut.
         if (result.coverUrl != null) {
           _googleBooksService.cacheBook(_entryCacheKey(book), result);
+        } else if (!GoogleBooksService.isCircuitOpen) {
+          _notFound.add(_entryCacheKey(book));
         }
 
         if (mounted) {
@@ -306,7 +312,7 @@ class _CuratedListDetailPageState extends State<CuratedListDetailPage> {
 
   void _onBookTap(CuratedBookEntry book) {
     final googleBook = _googleBooks[book.isbn];
-    if (googleBook != null) {
+    if (googleBook != null && !googleBook.id.startsWith('cached-')) {
       _showBookDetailSheet(book, googleBook);
     } else {
       // Données pas encore chargées, on les charge à la volée
@@ -351,8 +357,8 @@ class _CuratedListDetailPageState extends State<CuratedListDetailPage> {
         googleBook = _bestMatchForCuratedBook(results, book.title, book.author);
       }
 
-      // 4) objet minimal Open Library
-      googleBook ??= GoogleBook(
+      // 4) couverture déjà connue, sinon objet minimal Open Library
+      googleBook ??= _googleBooks[book.isbn] ?? GoogleBook(
         id: 'ol-${book.isbn}',
         title: book.title,
         authors: [book.author],
@@ -369,7 +375,7 @@ class _CuratedListDetailPageState extends State<CuratedListDetailPage> {
       if (mounted) {
         Navigator.pop(context);
         // Même en erreur, on ouvre avec couverture Open Library
-        final fallback = GoogleBook(
+        final fallback = _googleBooks[book.isbn] ?? GoogleBook(
           id: 'ol-${book.isbn}',
           title: book.title,
           authors: [book.author],

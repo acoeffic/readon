@@ -808,6 +808,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Adicione seu livro manualmente ou tente de novo daqui a pouco.';
 
   @override
+  String get bookSearchFurther => 'Buscar mais livros';
+
+  @override
   String get abandonSessionTitle => 'Abandonar a sessão';
 
   @override

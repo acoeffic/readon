@@ -9,6 +9,7 @@ import '../../books/scan_bookshelf_page.dart';
 import '../../../widgets/shelf_scan_promo_card.dart';
 import '../../../widgets/cached_book_cover.dart';
 import '../../../widgets/manual_add_book_sheet.dart';
+import '../../../widgets/search_further_button.dart';
 
 class StepManualAdd extends StatefulWidget {
   final ValueChanged<Book> onBookAdded;
@@ -43,8 +44,9 @@ class _StepManualAddState extends State<StepManualAdd> {
   /// affirmer que le livre n'existe pas.
   bool _searchFailed = false;
 
-  Future<void> _search() async {
-    final query = _searchController.text.trim();
+  Future<void> _search({bool everywhere = false}) async {
+    final query =
+        everywhere ? _lastQuery ?? '' : _searchController.text.trim();
     if (query.isEmpty) return;
     FocusScope.of(context).unfocus();
 
@@ -57,7 +59,8 @@ class _StepManualAddState extends State<StepManualAdd> {
       // Même recherche que la page « Ajouter un livre » : titre exact,
       // auteur, plein texte FR, fusion + tri par pertinence. L'appel brut
       // `searchBooks` renvoyait des articles/revues pour un nom d'auteur.
-      final results = await _googleBooksService.searchBooksRanked(query);
+      final results = await _googleBooksService.searchBooksRanked(query,
+          everywhere: everywhere);
       if (mounted) {
         setState(() {
           _searchResults = results;
@@ -236,12 +239,21 @@ class _StepManualAddState extends State<StepManualAdd> {
                 itemCount: _searchResults.length + 1,
                 itemBuilder: (context, index) {
                   if (index == _searchResults.length) {
-                    return Center(
-                      child: TextButton.icon(
-                        onPressed: _adding ? null : _openManualAdd,
-                        icon: const Icon(Icons.edit_outlined, size: 18),
-                        label: Text(l10n.bookNotFoundAddManually),
-                      ),
+                    return Column(
+                      children: [
+                        if (GoogleBooksService.canSearchFurther(
+                            _lastQuery ?? ''))
+                          SearchFurtherButton(
+                            onPressed: _adding || _searching
+                                ? null
+                                : () => _search(everywhere: true),
+                          ),
+                        TextButton.icon(
+                          onPressed: _adding ? null : _openManualAdd,
+                          icon: const Icon(Icons.edit_outlined, size: 18),
+                          label: Text(l10n.bookNotFoundAddManually),
+                        ),
+                      ],
                     );
                   }
                   final gb = _searchResults[index];

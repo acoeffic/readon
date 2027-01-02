@@ -239,6 +239,7 @@
   "noBookFound": "Kein Buch gefunden",
   "bookSearchUnavailable": "Die Suche ist vorübergehend nicht verfügbar",
   "bookSearchUnavailableHint": "Füge dein Buch von Hand hinzu oder versuche es gleich noch einmal.",
+  "bookSearchFurther": "Weitere Bücher suchen",
   "abandonSessionTitle": "Session abbrechen",
   "abandonSessionMessage": "Möchtest du diese Lesesession wirklich abbrechen?",
   "no": "Nein",
